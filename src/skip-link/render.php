@@ -13,6 +13,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// Where the link lands: the beginning of the main content, `<main id="main-content">`,
+// which has no tabindex. Keep it that way.
+//
+// An audit check reads `document.activeElement` after Enter, finds `<body>`,
+// and asks for `tabindex="-1"` on `<main>`. That was tried on 2026-12-11 and
+// undone the same day. With focus on `<main>`, VoiceOver in Chrome announced
+// "group" and stopped there. Without it, Chrome and Safari both point
+// VoiceOver at the target, and it starts reading the first text in the main
+// content (checked with VoiceOver in both). The next Tab reaches the first
+// control in the main content either way, because both browsers continue from
+// the link's target.
+//
+// Nor should the link go to the first focusable element. That often scrolls
+// the page past the heading and opening text, and a screen reader user needs
+// extra steps to get back to them. Landing at the beginning of the main
+// content lets a screen reader read straight on.
+
 $target_id = isset( $attributes['targetId'] ) && $attributes['targetId'] !== ''
 	? (string) $attributes['targetId']
 	: 'main-content';
