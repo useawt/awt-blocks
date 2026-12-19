@@ -4,7 +4,7 @@ Tags: accessibility, blocks, carbon-design-system, block-editor
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2026.12.0
+Stable tag: 2026.12.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -330,6 +330,11 @@ Known limitations: page builders (Elementor, Beaver Builder) work alongside AWT,
 == Changelog ==
 
 <!-- CHANGELOG_START -->
+= 2026.12.1 (2026-12-19) =
+* [Improvement] Clicking a Pricing tile's button text in the editor lets you edit it.
+* [Improvement] Clicking the label of a Text input, Password input, Text area, Select, Checkbox, Radio button or Toggle in the editor lets you edit it.
+* [Improvement] If you add a Side nav to a post or page, the editor shows it where the text starts, without a grey box, and keeps it visible when the editor is narrow.
+
 = 2026.12.0 (2026-12-19) =
 * [Improvement] If you add a Side nav to a post or page, its links now move into the header menu on small screens.
 * [Improvement] On tablets, Side nav links no longer cover the page: the header shows its menu button instead.
@@ -365,8 +370,4 @@ Known limitations: page builders (Elementor, Beaver Builder) work alongside AWT,
 * [A11y] In sortable Data table blocks, the sort announcements are translated, and with more than one table on a page, only the table you sorted announces it.
 * [A11y] In Code snippet block, a snippet is a stop for the Tab key only while its code is too wide or too long to show, and screen readers then hear it as a region named "Code snippet".
 * [A11y] In Code snippet block, Copy shows a "Copied" tooltip beside the button for two seconds, and screen readers announce it. The button keeps its name.
-
-= 2026.10.10 (2026-10-15) =
-* [A11y] In Notification block, screen readers read its type, such as "Warning:", before its title.
-* [A11y] In Safari, lists in the List, Accordion, Breadcrumb, Pagination, Side navigation and footer blocks are announced as lists, with their number of items.
 <!-- CHANGELOG_END -->
