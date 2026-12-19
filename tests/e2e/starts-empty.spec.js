@@ -69,9 +69,9 @@ test( 'a new tag shows a hint, and typing gives only what was typed', async ( {
 	page,
 } ) => {
 	await admin.createNewPost();
-	await editor.canvas
-		.getByRole( 'button', { name: 'Add default block' } )
-		.click();
+	// A button up to WordPress 7.1, an empty paragraph from 7.2; both carry
+	// this label.
+	await editor.canvas.getByLabel( 'Add default block' ).click();
 	await page.keyboard.type( '/tag' );
 	await expect(
 		page.locator( '.components-autocomplete__result' ).first()
@@ -138,9 +138,9 @@ test( 'Enter in a tag starts the next tag, never a second line', async ( {
 	page,
 } ) => {
 	await admin.createNewPost();
-	await editor.canvas
-		.getByRole( 'button', { name: 'Add default block' } )
-		.click();
+	// A button up to WordPress 7.1, an empty paragraph from 7.2; both carry
+	// this label.
+	await editor.canvas.getByLabel( 'Add default block' ).click();
 	await page.keyboard.type( '/tag' );
 	await expect(
 		page.locator( '.components-autocomplete__result' ).first()

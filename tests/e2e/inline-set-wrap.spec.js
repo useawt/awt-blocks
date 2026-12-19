@@ -70,9 +70,9 @@ test.describe( 'Loose inline blocks get an Inline set', () => {
 
 	test( 'the slash inserter wraps too', async ( { admin, editor, page } ) => {
 		await admin.createNewPost();
-		await editor.canvas
-			.getByRole( 'button', { name: 'Add default block' } )
-			.click();
+		// A button up to WordPress 7.1, an empty paragraph from 7.2; both carry
+		// this label.
+		await editor.canvas.getByLabel( 'Add default block' ).click();
 		await page.keyboard.type( '/toggletip' );
 		await expect(
 			page.getByRole( 'option', { name: 'Toggletip', exact: true } )

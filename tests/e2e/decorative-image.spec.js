@@ -41,6 +41,18 @@ const selectOuterBlock = ( page ) =>
 		dispatch( 'core/block-editor' ).selectBlock( block.clientId );
 	} );
 
+// WordPress 7.2 opens a block's sidebar on a Content tab. The Image block
+// keeps its alt text and "Mark as decorative" there; on the Cover block they
+// are under Settings. Earlier versions open on Settings, or show no tabs for
+// the block at all. So: Settings, only if what the test needs is not showing.
+const showInSidebar = async ( page, target ) => {
+	await page.getByRole( 'tab' ).first().waitFor();
+	const tab = page.getByRole( 'tab', { name: 'Settings', exact: true } );
+	if ( ! ( await target.isVisible() ) && ( await tab.count() ) ) {
+		await tab.click();
+	}
+};
+
 test.describe( 'Decorative images', () => {
 	for ( const block of [ IMAGE, COVER ] ) {
 		test( `marking a ${ block.name } decorative clears the missing-alt error`, async ( {
@@ -52,6 +64,10 @@ test.describe( 'Decorative images', () => {
 			await editor.insertBlock( block );
 			await selectOuterBlock( page );
 			await editor.openDocumentSettingsSidebar();
+			await showInSidebar(
+				page,
+				page.getByLabel( 'Mark as decorative' )
+			);
 
 			await expect
 				.poll( async () => page.evaluate( ALT_FINDINGS ), {
@@ -126,6 +142,7 @@ test.describe( 'Decorative images', () => {
 
 		await selectOuterBlock( page );
 		await editor.openDocumentSettingsSidebar();
+		await showInSidebar( page, page.getByLabel( 'Mark as decorative' ) );
 		await expect( page.getByLabel( 'Mark as decorative' ) ).toBeChecked();
 	} );
 
@@ -138,6 +155,10 @@ test.describe( 'Decorative images', () => {
 		await editor.insertBlock( COVER );
 		await selectOuterBlock( page );
 		await editor.openDocumentSettingsSidebar();
+		await showInSidebar(
+			page,
+			page.getByRole( 'link', { name: /Alt text decision tree/ } )
+		);
 
 		await expect(
 			page.getByRole( 'link', { name: /Alt text decision tree/ } )

@@ -20,6 +20,9 @@ test.describe( 'WooCommerce — Floor A coexistence', () => {
 	test.beforeAll( () => {
 		test.setTimeout( 300_000 );
 		bash( 'wp plugin install woocommerce --activate' );
+		// Fails here, with WP-CLI's own message, if WooCommerce did not
+		// activate, rather than at the first WooCommerce call below.
+		wp( 'plugin is-active woocommerce' );
 		// A brand-new store sends the next admin page load to WooCommerce's
 		// setup wizard, so the first attempt at opening the block editor never
 		// reaches the editor at all. It only happens once per store, which is
@@ -31,14 +34,23 @@ test.describe( 'WooCommerce — Floor A coexistence', () => {
 		wp(
 			`option update woocommerce_onboarding_profile --format=json '{"skipped":true}'`
 		);
-		bash( 'wp wc tool run install_pages --user=admin' );
+		// A new store is "coming soon" (hidden from visitors) from the first
+		// time an administrator loads WooCommerce, which the logged-in tests
+		// do. Its pages then lose their Add to cart button and a checkout
+		// stops at "Your cart changed during checkout". Launch it.
+		wp( 'option update woocommerce_coming_soon no' );
+		// WooCommerce's PHP functions, not its WP-CLI commands: on CI's
+		// fresh WordPress 7.2 site (2026-12-11 on) `wp wc` was not
+		// registered although the plugin was active, which locally never
+		// happened. The pages and the product are the same either way.
+		wp( `eval 'WC_Install::create_pages();'` );
 		wp( 'option update woocommerce_enable_guest_checkout yes' );
 		wp( 'option update woocommerce_calc_taxes no' );
 		wp(
 			`option update woocommerce_cod_settings --format=json '{"enabled":"yes","title":"Cash on delivery"}'`
 		);
 		const id = wp(
-			`wc product create --name='Compat test product' --type=simple --virtual=true --regular_price=19 --user=admin --porcelain`
+			`eval '$p = new WC_Product_Simple(); $p->set_name( "Compat test product" ); $p->set_virtual( true ); $p->set_regular_price( "19" ); $p->set_status( "publish" ); echo $p->save();'`
 		);
 		productUrl = wp( `post url ${ id }` );
 	} );
