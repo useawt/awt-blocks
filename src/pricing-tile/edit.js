@@ -156,9 +156,15 @@ export default function Edit( { attributes, setAttributes } ) {
 				{ /* Mirrors render.php → classes_for('button', {kind, size:'lg'}): kind + size
 				     modifier + the cds--layout--size-lg the resolver emits, so the editor CTA
 				     matches the published button exactly (editor previews stay Carbon-styled). */ }
+				{ /* A click on the button text is for editing it, never for
+				     following the link: the canvas is a document of its own, so
+				     following `#` loaded the admin page into it and the editor
+				     lost its canvas (found 2026-12-19). Every other block that
+				     draws a link in the editor already did this. */ }
 				<a
 					className={ `cds--btn cds--btn--${ ctaKind } cds--btn--lg cds--layout--size-lg awt-pricing-tile__cta` }
 					href={ ctaHref }
+					onClick={ ( e ) => e.preventDefault() }
 				>
 					<RichText
 						identifier="ctaText"

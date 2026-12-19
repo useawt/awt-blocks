@@ -10,6 +10,13 @@
      markdownlint enforces the structure in CI. Newest release first.
      The Unreleased section accumulates entries between releases. -->
 
+## Unreleased
+
+### [Improvement]
+
+- In the editor, clicking a Pricing tile's button text no longer loads another page in place of
+  your content.
+
 ## 2026.12.0 (2026-12-19)
 
 ### [Improvement]
