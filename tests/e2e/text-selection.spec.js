@@ -162,37 +162,16 @@ test.describe( 'Selecting text with the keyboard', () => {
 			const block = await box.evaluate(
 				( el ) => el.closest( '[data-type]' ).dataset.type
 			);
-			// From WordPress 7.2 the canvas becomes one editable area while a
-			// block is selected, and focus() on a field inside it moves
-			// nothing: every keystroke went to the field that had the caret
-			// last. With no block selected, focus() lands in the field, as
-			// before. (Not a click: clicking a field's label moves focus to its
-			// input, which is the browser's and not what this checks.)
-			await page.evaluate( () =>
-				window.wp.data
-					.dispatch( 'core/block-editor' )
-					.clearSelectedBlock()
-			);
-			await box.focus();
+			// A click, as an author does. Until 2026-12-19 this used focus(),
+			// which never clicks, and so missed two editor bugs a click finds:
+			// the Pricing tile's button text followed its link, and a form
+			// field's label handed the click to its input. focus() also stopped
+			// working on WordPress 7.2, where the canvas becomes one editable
+			// area while a block is selected.
+			await box.click();
 			await page.keyboard.press( 'End' );
 			await page.keyboard.type( 'abcd' );
 			await page.keyboard.press( 'ArrowLeft' );
-			// Two frames for the caret move to reach the editor. In WebKit on
-			// WordPress 7.2, a Shift+ArrowLeft pressed in the same instant was
-			// read as pressed at the field's edge and selected two blocks; a
-			// person never types that fast, and which field it hit moved with
-			// the block order.
-			await box.evaluate(
-				( el ) =>
-					new Promise( ( resolve ) =>
-						el.ownerDocument.defaultView.requestAnimationFrame(
-							() =>
-								el.ownerDocument.defaultView.requestAnimationFrame(
-									resolve
-								)
-						)
-					)
-			);
 			await page.keyboard.press( 'Shift+ArrowLeft' );
 			const { text, blocks } = await selection( editor, page );
 			const focused = await box.evaluate(
