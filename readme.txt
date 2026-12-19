@@ -4,7 +4,7 @@ Tags: accessibility, blocks, carbon-design-system, block-editor
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2026.12.1
+Stable tag: 2026.12.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -330,6 +330,9 @@ Known limitations: page builders (Elementor, Beaver Builder) work alongside AWT,
 == Changelog ==
 
 <!-- CHANGELOG_START -->
+= 2026.12.2 (2026-12-19) =
+* [A11y] Links in Data table cells that open in a new tab say so to screen readers.
+
 = 2026.12.1 (2026-12-19) =
 * [Improvement] Clicking a Pricing tile's button text in the editor lets you edit it.
 * [Improvement] Clicking the label of a Text input, Password input, Text area, Select, Checkbox, Radio button or Toggle in the editor lets you edit it.
@@ -363,11 +366,4 @@ Known limitations: page builders (Elementor, Beaver Builder) work alongside AWT,
 * [A11y] In Accordion block, each section title is a heading: Heading 3 unless you choose another level.
 * [A11y] In Tooltip block, the trigger text has a dotted underline.
 * [A11y] In selectable Tile blocks outside a group, the icon is an empty box until the tile is selected.
-
-= 2026.10.11 (2026-10-16) =
-* [A11y] In Tag block with Filter on, the dismiss button removes the tag and moves focus to the next control, and screen readers hear which tag it removes.
-* [A11y] In sortable Data table blocks, screen readers name each column by its label alone, such as "Name", not "Sort by Name" and the sort instructions.
-* [A11y] In sortable Data table blocks, the sort announcements are translated, and with more than one table on a page, only the table you sorted announces it.
-* [A11y] In Code snippet block, a snippet is a stop for the Tab key only while its code is too wide or too long to show, and screen readers then hear it as a region named "Code snippet".
-* [A11y] In Code snippet block, Copy shows a "Copied" tooltip beside the button for two seconds, and screen readers announce it. The button keeps its name.
 <!-- CHANGELOG_END -->
