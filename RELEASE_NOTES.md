@@ -1,6 +1,6 @@
-## 2026.11.1 (2026-11-18)
+## 2026.12.0 (2026-12-19)
 
 ### [Improvement]
 
-- Shift with an arrow key selects text in AWT blocks instead of whole blocks, and in a Data table the selection stays in the cell.
-- Data table columns keep their widths while you type in the editor.
+- If you add a Side nav to a post or page, its links now move into the header menu on small screens.
+- On tablets, Side nav links no longer cover the page: the header shows its menu button instead.

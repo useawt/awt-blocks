@@ -10,12 +10,13 @@
      markdownlint enforces the structure in CI. Newest release first.
      The Unreleased section accumulates entries between releases. -->
 
-## Unreleased
+## 2026.12.0 (2026-12-19)
 
-### [A11y]
+### [Improvement]
 
-- A Side nav placed in a post or page moves its links into the header menu on small screens, as
-  one in the header already did.
+- If you add a Side nav to a post or page, its links now move into the header menu on small
+  screens.
+- On tablets, Side nav links no longer cover the page: the header shows its menu button instead.
 
 ## 2026.11.1 (2026-11-18)
 
