@@ -16,6 +16,8 @@
 
 - In the editor, clicking a Pricing tile's button text no longer loads another page in place of
   your content.
+- In the editor, clicking the label of a Text input, Password input, Text area, Select, Checkbox,
+  Radio button or Toggle puts the cursor in the label, so you can edit it.
 
 ## 2026.12.0 (2026-12-19)
 

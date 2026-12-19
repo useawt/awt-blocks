@@ -6,6 +6,7 @@ import {
 } from '@wordpress/block-editor';
 import { PanelBody, TextControl, ToggleControl } from '@wordpress/components';
 import { useEffect, useRef } from '@wordpress/element';
+import { keepClickInLabel } from '../shared/label-click';
 
 export default function Edit( { attributes, setAttributes, clientId } ) {
 	const {
@@ -121,7 +122,12 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					// nothing here.
 					tabIndex={ -1 }
 				/>
-				<label htmlFor={ id } className="cds--checkbox-label">
+				{ /* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- cancels the label's hand-off of a click to its input (src/shared/label-click.js); adds no behaviour of its own. */ }
+				<label
+					htmlFor={ id }
+					className="cds--checkbox-label"
+					onClick={ keepClickInLabel }
+				>
 					<RichText
 						identifier="label"
 						tagName="span"

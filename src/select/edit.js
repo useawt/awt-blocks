@@ -14,6 +14,7 @@ import CarbonDefaultToggle, {
 	fieldFrameClass,
 } from '../shared/carbon-default-toggle';
 import OptionsField from '../shared/options-field';
+import { keepClickInLabel } from '../shared/label-click';
 
 export default function Edit( { attributes, setAttributes, clientId } ) {
 	const {
@@ -130,6 +131,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					identifier="label"
 					tagName="label"
 					htmlFor={ id }
+					onClick={ keepClickInLabel }
 					className={ [
 						'cds--label',
 						hideLabel ? 'cds--visually-hidden' : null,

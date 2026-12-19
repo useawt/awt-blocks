@@ -10,6 +10,7 @@ import {
 	SelectControl,
 	ToggleControl,
 } from '@wordpress/components';
+import { keepClickInLabel } from '../shared/label-click';
 
 const SIZE_OPTIONS = [
 	{ label: 'Small (sm)', value: 'sm' },
@@ -119,7 +120,12 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						// does nothing here.
 						tabIndex={ -1 }
 					/>
-					<label htmlFor={ id } className="cds--toggle__label">
+					{ /* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- cancels the label's hand-off of a click to its input (src/shared/label-click.js); adds no behaviour of its own. */ }
+					<label
+						htmlFor={ id }
+						className="cds--toggle__label"
+						onClick={ keepClickInLabel }
+					>
 						<RichText
 							identifier="label"
 							tagName="span"

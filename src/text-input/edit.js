@@ -15,6 +15,7 @@ import { iconMaskImage } from '../shared/icon-picker';
 import CarbonDefaultToggle, {
 	fieldFrameClass,
 } from '../shared/carbon-default-toggle';
+import { keepClickInLabel } from '../shared/label-click';
 
 // Status icon — mirrors render.php's `icon( 'warning--filled', 16, ... )` call.
 // `warning--filled` for invalid (red triangle with !); `warning--alt--filled`
@@ -299,6 +300,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					identifier="label"
 					tagName="label"
 					htmlFor={ id }
+					onClick={ keepClickInLabel }
 					className={ labelClasses }
 					value={ label }
 					onChange={ ( v ) => setAttributes( { label: v } ) }
