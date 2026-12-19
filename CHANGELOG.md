@@ -10,6 +10,12 @@
      markdownlint enforces the structure in CI. Newest release first.
      The Unreleased section accumulates entries between releases. -->
 
+## Unreleased
+
+### [A11y]
+
+- Links in Data table cells that open in a new tab say so to screen readers.
+
 ## 2026.12.1 (2026-12-19)
 
 ### [Improvement]

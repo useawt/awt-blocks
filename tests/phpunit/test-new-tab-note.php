@@ -47,6 +47,46 @@ class Test_New_Tab_Note extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A Data table renders through the same filter: links in header and body
+	 * cells that open a new tab get the note once; a title stays; a same-tab
+	 * link gets none.
+	 */
+	public function test_data_table_cell_links() {
+		$html = render_block(
+			array(
+				'blockName'    => 'awt/data-table',
+				'attrs'        => array(
+					'sortable' => false,
+					'headers'  => array(
+						array(
+							'key'  => 'site',
+							'text' => '<a href="/about" target="_blank" rel="noopener noreferrer">Site</a>',
+						),
+						array(
+							'key'  => 'note',
+							'text' => 'Note',
+						),
+					),
+					'rows'     => array(
+						array(
+							'site' => '<a href="https://example.com/" target="_blank" rel="noopener noreferrer" title="Example home">example.com</a>',
+							'note' => '<a href="/same">Same tab</a>',
+						),
+					),
+				),
+				'innerBlocks'  => array(),
+				'innerHTML'    => '',
+				'innerContent' => array(),
+			)
+		);
+		$this->assertSame( 2, substr_count( $html, self::NOTE ), 'one note in the header link, one in the body link' );
+		$this->assertMatchesRegularExpression( '/<th\b[^>]*>.*<a href="\/about"[^>]*target="_blank"[^>]*>Site<span class="cds--visually-hidden awt-new-tab-note"> \(opens in a new tab\)<\/span><\/a>/s', $html );
+		$this->assertMatchesRegularExpression( '/<td\b[^>]*><a href="https:\/\/example.com\/"[^>]*target="_blank"[^>]*title="Example home"[^>]*>example.com<span class="cds--visually-hidden awt-new-tab-note"> \(opens in a new tab\)<\/span><\/a><\/td>/s', $html );
+		$this->assertStringContainsString( '<a href="/same">Same tab</a>', $html );
+		$this->assertSame( 2, substr_count( \AWT\Blocks\NewTabNote\add_note( $html ), self::NOTE ), 'not added twice' );
+	}
+
+	/**
 	 * A block nested in another AWT block is not announced twice.
 	 */
 	public function test_nested_block_is_announced_once() {

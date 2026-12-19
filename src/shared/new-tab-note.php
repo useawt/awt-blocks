@@ -3,7 +3,7 @@
  * Tell screen reader users when a link opens a new tab.
  *
  * Button, Link, Footer link, Tag and Testimonial can each open their link in
- * a new tab. Sighted users may get a launch icon; the icon is decorative, so a
+ * a new tab, and a Data table's cells can hold links that do. Sighted users may get a launch icon; the icon is decorative, so a
  * screen reader user got nothing and found out only when Back stopped working.
  * WCAG technique G201 asks for a warning, and an accessibility product should
  * give one.
@@ -16,11 +16,19 @@
  * A link named by aria-labelledby is left alone: its name lives in another
  * element, which this cannot safely change.
  *
- * Done once, on the rendered output, rather than in five render.php files, so
+ * Done once, on the rendered output, rather than in six render.php files, so
  * the wording and the rules stay the same everywhere. It runs after the
  * Accessibility panel's filter (priority 11), which is what writes a block's
- * aria-label. All five blocks are leaves, so the output holds only the block's
+ * aria-label. All six blocks are leaves, so the output holds only the block's
  * own links, never an author's links from inner blocks.
+ *
+ * The Data table joined on 2026-12-19 (the Posts session's census posts: 358
+ * cell links with target="_blank" and no warning). Its cells are attributes
+ * passed through kses_inline(), which keeps a link's href, title, target and
+ * rel but drops any span or aria-label an author adds, so the author could not
+ * add the warning by hand. The note is added after that, here. A chart's "Show
+ * the data" table is rendered through render_block() as a Data table, so it is
+ * covered too.
  *
  * The string is the same one updates.php uses for the plugin author link, so
  * it is translated once.
@@ -36,7 +44,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const BLOCKS = array( 'awt/button', 'awt/link', 'awt/footer-link', 'awt/tag', 'awt/testimonial' );
+const BLOCKS = array( 'awt/button', 'awt/link', 'awt/footer-link', 'awt/tag', 'awt/testimonial', 'awt/data-table' );
 
 /**
  * Add the note to every new-tab link in a block's output.
