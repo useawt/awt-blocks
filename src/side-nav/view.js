@@ -33,6 +33,13 @@
  * screen-reader user wants here: "Primary" and "Side navigation" both stay in
  * the landmarks list.
  *
+ * Which header: the one the side nav sits in, as on the Documentation preset,
+ * or else the page's own. A side nav placed in a post or page (an "On this
+ * page" menu at the top of an article, say) has no header around it, and until
+ * 2026-12-19 this looked only for one, so below the breakpoint its links were
+ * hidden with nowhere to go. Wherever the block sits, its links now end up
+ * behind the same menu button.
+ *
  * Limitation, deliberate: if the page's header has no `awt/header-nav` there is
  * no menu button and no panel to fold into, and the links stay unreachable below
  * the breakpoint. All four shipped header presets pair the two.
@@ -53,7 +60,9 @@ store( 'awt/side-nav', {
 				return;
 			}
 			const nav = aside.querySelector( '.cds--side-nav__navigation' );
-			const header = aside.closest( '.cds--header' );
+			const header =
+				aside.closest( '.cds--header' ) ||
+				aside.ownerDocument.querySelector( '.cds--header' );
 			const drawer = header?.querySelector( '.cds--header__nav' );
 			if ( ! nav || ! drawer ) {
 				return;

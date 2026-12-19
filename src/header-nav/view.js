@@ -107,7 +107,14 @@ function fitHeader() {
 	// nothing paints in between.
 	const previousOverflow = header.style.overflow;
 	header.style.overflow = 'hidden';
-	const overflows = header.scrollWidth > header.clientWidth + 1;
+	// A side nav folded into the menu (side-nav/view.js, below 66rem) always
+	// means the menu button. Its links are a vertical list that belongs in the
+	// slide-out menu, and they never make the row overflow sideways, so
+	// measuring alone kept a short menu as a row and left those links spilling
+	// out below the header, over the page (found 2026-12-19 at 800px).
+	const overflows =
+		!! header.querySelector( '.awt-side-nav--in-header-menu' ) ||
+		header.scrollWidth > header.clientWidth + 1;
 	header.style.overflow = previousOverflow;
 
 	root.classList.toggle( COLLAPSED, overflows );

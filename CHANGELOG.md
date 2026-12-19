@@ -10,6 +10,13 @@
      markdownlint enforces the structure in CI. Newest release first.
      The Unreleased section accumulates entries between releases. -->
 
+## Unreleased
+
+### [A11y]
+
+- A Side nav placed in a post or page moves its links into the header menu on small screens, as
+  one in the header already did.
+
 ## 2026.11.1 (2026-11-18)
 
 ### [Improvement]
