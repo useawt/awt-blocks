@@ -14,10 +14,11 @@
 
 ### [Improvement]
 
-- In the editor, clicking a Pricing tile's button text no longer loads another page in place of
-  your content.
-- In the editor, clicking the label of a Text input, Password input, Text area, Select, Checkbox,
-  Radio button or Toggle puts the cursor in the label, so you can edit it.
+- Clicking a Pricing tile's button text in the editor lets you edit it.
+- Clicking the label of a Text input, Password input, Text area, Select, Checkbox, Radio button or
+  Toggle in the editor lets you edit it.
+- If you add a Side nav to a post or page, the editor shows it where the text starts, without a
+  grey box, and keeps it visible when the editor is narrow.
 
 ## 2026.12.0 (2026-12-19)
 

@@ -46,8 +46,11 @@ export default function Edit( { attributes, setAttributes } ) {
 					// this shape in this block; treat any divergence as a defect.
 					className:
 						'cds--side-nav cds--side-nav--persistent awt-side-nav-preview',
+					// No background of its own: Carbon's side nav background,
+					// as on the page. A grey one here made a side nav placed in
+					// a post read as a box dropped into the text (owner,
+					// 2026-12-19); theme.css lets that one take the editor's.
 					style: {
-						background: 'var(--cds-layer-01, #f4f4f4)',
 						padding: '0.5rem',
 						minWidth: '12rem',
 					},
