@@ -4,7 +4,7 @@ Tags: accessibility, blocks, carbon-design-system, block-editor
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2026.12.2
+Stable tag: 2026.12.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -330,6 +330,9 @@ Known limitations: page builders (Elementor, Beaver Builder) work alongside AWT,
 == Changelog ==
 
 <!-- CHANGELOG_START -->
+= 2026.12.3 (2026-12-20) =
+* [Improvement] Data table columns sort numbers and dates by value, also when a number sits inside text.
+
 = 2026.12.2 (2026-12-19) =
 * [A11y] Links in Data table cells that open in a new tab say so to screen readers.
 
@@ -360,10 +363,4 @@ Known limitations: page builders (Elementor, Beaver Builder) work alongside AWT,
 
 = 2026.10.13 (2026-10-23) =
 * [Improvement] If you leave both button labels of a Modal empty, your site no longer shows an empty bar and extra space under the content.
-
-= 2026.10.12 (2026-10-21) =
-* [A11y] Various accessibility improvements. Details: <https://useawt.com/accessibility/>
-* [A11y] In Accordion block, each section title is a heading: Heading 3 unless you choose another level.
-* [A11y] In Tooltip block, the trigger text has a dotted underline.
-* [A11y] In selectable Tile blocks outside a group, the icon is an empty box until the tile is selected.
 <!-- CHANGELOG_END -->

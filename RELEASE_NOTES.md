@@ -1,5 +1,5 @@
-## 2026.12.2 (2026-12-19)
+## 2026.12.3 (2026-12-20)
 
-### [A11y]
+### [Improvement]
 
-- Links in Data table cells that open in a new tab say so to screen readers.
+- Data table columns sort numbers and dates by value, also when a number sits inside text.
