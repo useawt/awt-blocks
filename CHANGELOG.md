@@ -10,6 +10,12 @@
      markdownlint enforces the structure in CI. Newest release first.
      The Unreleased section accumulates entries between releases. -->
 
+## Unreleased
+
+### [Improvement]
+
+- Data table columns sort numbers and dates by value, also when a number sits inside text.
+
 ## 2026.12.2 (2026-12-19)
 
 ### [A11y]

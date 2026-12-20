@@ -26,12 +26,16 @@
  *     to swap the unsorted icon (Carbon `arrows--vertical`) for the active
  *     sort-direction icon (Carbon `arrow--down`, rotated 180° for descending).
  *
+ * The order itself (dates, numbers inside text, plain text) is worked out
+ * in sort-order.js.
+ *
  * Sort is client-side only; rows live in the DOM. Tables filled from a live
  * source (the `awt_data_table_data` filter) render the same rows and sort here
  * too.
  */
 
 import { store, getContext, getElement } from '@wordpress/interactivity';
+import { sortOrder } from './sort-order';
 
 const original = new WeakMap();
 
@@ -40,21 +44,6 @@ function snapshot( tbody ) {
 		return;
 	}
 	original.set( tbody, Array.from( tbody.children ) );
-}
-
-function compareCell( a, b, key, direction ) {
-	const av =
-		a.querySelector( `td[data-key="${ key }"]` )?.textContent.trim() || '';
-	const bv =
-		b.querySelector( `td[data-key="${ key }"]` )?.textContent.trim() || '';
-	const an = parseFloat( av );
-	const bn = parseFloat( bv );
-	if ( ! Number.isNaN( an ) && ! Number.isNaN( bn ) ) {
-		return direction === 'asc' ? an - bn : bn - an;
-	}
-	return direction === 'asc'
-		? av.localeCompare( bv )
-		: bv.localeCompare( av );
 }
 
 function applySort( table, key, direction ) {
@@ -68,8 +57,16 @@ function applySort( table, key, direction ) {
 		return;
 	}
 	const rows = Array.from( tbody.children );
-	rows.sort( ( a, b ) => compareCell( a, b, key, direction ) );
-	rows.forEach( ( row ) => tbody.appendChild( row ) );
+	const texts = rows.map(
+		( row ) =>
+			row
+				.querySelector( `td[data-key="${ key }"]` )
+				?.textContent.trim() || ''
+	);
+	const lang = table.closest( '[lang]' )?.lang || undefined;
+	sortOrder( texts, direction, lang ).forEach( ( i ) =>
+		tbody.appendChild( rows[ i ] )
+	);
 }
 
 /**
