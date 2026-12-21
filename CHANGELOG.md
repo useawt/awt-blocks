@@ -10,6 +10,12 @@
      markdownlint enforces the structure in CI. Newest release first.
      The Unreleased section accumulates entries between releases. -->
 
+## Unreleased
+
+### [New]
+
+- A link to a page that ends in # and a Modal's ID opens that modal when the page loads.
+
 ## 2026.12.3 (2026-12-20)
 
 ### [Improvement]

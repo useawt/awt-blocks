@@ -7,6 +7,11 @@
  *     toggles if already open).
  *   - Escape closes; clicking the backdrop closes; focus returns to the
  *     element that opened the modal (provided via `event.detail.source`).
+ *   - A page address ending in # and the modal's id opens it when the page
+ *     loads, and a link to that # on the page opens it too (the owner's
+ *     "Get a demo" and "Get a trial" links, 2026-12-21). Focus then returns
+ *     to the page's first button for that modal, and closing drops the # from
+ *     the address, so a reload or Back does not open it again.
  *   - Focus trap: Tab from the last focusable wraps to the first, and
  *     Shift+Tab from the first wraps to the last.
  *
@@ -289,11 +294,55 @@ function close( modal ) {
 		}
 		handlers.delete( modal );
 	}
+	if ( addressNames( modal ) ) {
+		window.history.replaceState(
+			window.history.state,
+			'',
+			window.location.pathname + window.location.search
+		);
+	}
 	document.dispatchEvent(
 		new CustomEvent( 'awt:panel-state', {
 			detail: { id: modal.id, open: false },
 		} )
 	);
+}
+
+function show( modal, returnTo ) {
+	open( modal, returnTo );
+	document.dispatchEvent(
+		new CustomEvent( 'awt:panel-state', {
+			detail: { id: modal.id, open: true },
+		} )
+	);
+}
+
+/**
+ * Whether the page address ends in # and this modal's id.
+ *
+ * @param {HTMLElement} modal
+ * @return {boolean} True when the address names this modal.
+ */
+function addressNames( modal ) {
+	const hash = window.location.hash.slice( 1 );
+	if ( ! hash || ! modal.id ) {
+		return false;
+	}
+	try {
+		return decodeURIComponent( hash ) === modal.id;
+	} catch {
+		return hash === modal.id;
+	}
+}
+
+function openFromAddress( modal ) {
+	if ( ! addressNames( modal ) || modal.classList.contains( 'is-visible' ) ) {
+		return;
+	}
+	const opener = document.querySelector(
+		`[aria-controls="${ CSS.escape( modal.id ) }"]`
+	);
+	show( modal, opener );
 }
 
 store( 'awt/modal', {
@@ -308,14 +357,13 @@ store( 'awt/modal', {
 				if ( modal.classList.contains( 'is-visible' ) ) {
 					close( modal );
 				} else {
-					open( modal, e.detail.source || null );
-					document.dispatchEvent(
-						new CustomEvent( 'awt:panel-state', {
-							detail: { id: modal.id, open: true },
-						} )
-					);
+					show( modal, e.detail.source || null );
 				}
 			} );
+			window.addEventListener( 'hashchange', () =>
+				openFromAddress( modal )
+			);
+			openFromAddress( modal );
 		},
 	},
 	actions: {

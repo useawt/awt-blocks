@@ -66,7 +66,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					<TextControl
 						label={ __( 'Modal ID', 'awt-blocks' ) }
 						help={ __(
-							'Enter this ID in a Modal opener block to open the modal.',
+							'Enter this ID in a Modal opener block to open the modal. A link to the page that ends in # and this ID opens it when the page loads.',
 							'awt-blocks'
 						) }
 						value={ id }
