@@ -1,5 +1,5 @@
-## 2026.12.3 (2026-12-20)
+## 2026.12.4 (2026-12-21)
 
-### [Improvement]
+### [New]
 
-- Data table columns sort numbers and dates by value, also when a number sits inside text.
+- A link to a page that ends in # and a Modal's ID opens that modal when the page loads.

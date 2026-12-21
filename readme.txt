@@ -4,7 +4,7 @@ Tags: accessibility, blocks, carbon-design-system, block-editor
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2026.12.3
+Stable tag: 2026.12.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -330,6 +330,9 @@ Known limitations: page builders (Elementor, Beaver Builder) work alongside AWT,
 == Changelog ==
 
 <!-- CHANGELOG_START -->
+= 2026.12.4 (2026-12-21) =
+* [New] A link to a page that ends in # and a Modal's ID opens that modal when the page loads.
+
 = 2026.12.3 (2026-12-20) =
 * [Improvement] Data table columns sort numbers and dates by value, also when a number sits inside text.
 
@@ -360,7 +363,4 @@ Known limitations: page builders (Elementor, Beaver Builder) work alongside AWT,
 
 = 2026.10.14 (2026-10-25) =
 * [Improvement] No changes in the plugin itself. It carries the same version number as the AWT theme, which has changes in this release.
-
-= 2026.10.13 (2026-10-23) =
-* [Improvement] If you leave both button labels of a Modal empty, your site no longer shows an empty bar and extra space under the content.
 <!-- CHANGELOG_END -->
