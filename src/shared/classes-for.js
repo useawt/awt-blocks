@@ -517,8 +517,43 @@ function carbonBreadcrumb( v ) {
 	}
 }
 
+const NOTIFICATION_PARTS = [
+	'details',
+	'icon',
+	'text-wrapper',
+	'title',
+	'subtitle',
+	'caption',
+	'close-button',
+];
+
+/**
+ * Carbon's Notification classes, as `classes_notification()` in carbon.php:
+ * each part is `<base>__<part>`, for inline and toast alike.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonNotification( v ) {
+	const base =
+		v.variant === 'toast'
+			? 'cds--toast-notification'
+			: 'cds--inline-notification';
+	if ( NOTIFICATION_PARTS.includes( v.element ) ) {
+		return `${ base }__${ v.element }`;
+	}
+	return [
+		base,
+		v.kind ? `${ base }--${ v.kind }` : null,
+		v.lowContrast ? `${ base }--low-contrast` : null,
+	]
+		.filter( Boolean )
+		.join( ' ' );
+}
+
 const CARBON = {
 	breadcrumb: carbonBreadcrumb,
+	notification: carbonNotification,
 	button: carbonButton,
 	link: carbonLink,
 	list: carbonList,

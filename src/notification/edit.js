@@ -5,8 +5,23 @@ import {
 	RichText,
 } from '@wordpress/block-editor';
 import { PanelBody, SelectControl, ToggleControl } from '@wordpress/components';
+import { applyFilters } from '@wordpress/hooks';
+import classesFor from '../shared/classes-for';
+import {
+	componentOptions,
+	withSavedValue,
+	ComponentNotes,
+} from '../shared/component-settings';
 
-const KINDS = [ 'info', 'success', 'warning', 'error' ];
+const KIND_OPTIONS = [ 'info', 'success', 'warning', 'error' ].map( ( k ) => ( {
+	label: k,
+	value: k,
+} ) );
+
+const VARIANT_OPTIONS = [
+	{ value: 'inline', label: __( 'Inline', 'awt-blocks' ) },
+	{ value: 'toast', label: __( 'Toast', 'awt-blocks' ) },
+];
 
 // The kind as words, read before the title (mirrors render.php).
 const KIND_LABELS = {
@@ -97,65 +112,185 @@ export default function Edit( { attributes, setAttributes } ) {
 		hideCloseButton,
 		variant,
 	} = attributes;
-	// Let theme.css drive the appearance — same classes as the front-end so
-	// authoring matches published rendering. The editor iframe enqueues
-	// theme.css via enqueue_block_assets, so all `.cds--inline-notification--*`
-	// rules (dark-bg + colored left border or low-contrast tinted bg) apply.
-	const base =
-		variant === 'toast'
-			? 'cds--toast-notification'
-			: 'cds--inline-notification';
+	// The settings this sidebar shows, after the `awt.componentOptions`
+	// filter (src/shared/component-settings.js). `null` leaves a control out.
+	const kindChoices = componentOptions(
+		'notification',
+		'kind',
+		KIND_OPTIONS,
+		attributes
+	);
+	const variantChoices = componentOptions(
+		'notification',
+		'variant',
+		VARIANT_OPTIONS,
+		attributes
+	);
+	const shows = ( setting ) =>
+		componentOptions( 'notification', setting, true, attributes ) !== null;
+	const showLowContrast = shows( 'lowContrast' );
+	const showHideClose = shows( 'hideCloseButton' );
+
+	// The preview asks the active design system for its classes, with the
+	// variants render.php passes (src/shared/classes-for.js); an empty answer
+	// gives no class attribute.
+	const part = ( element ) =>
+		classesFor( 'notification', { element, variant } ) || undefined;
 	const blockProps = useBlockProps( {
-		className: [
-			base,
-			`${ base }--${ kind }`,
-			lowContrast ? `${ base }--low-contrast` : null,
-		]
-			.filter( Boolean )
-			.join( ' ' ),
+		className:
+			classesFor( 'notification', {
+				variant,
+				kind,
+				lowContrast: !! lowContrast,
+			} ) || undefined,
 	} );
+
+	// The preview's parts, each null when not drawn, and free's own
+	// arrangement of them. Another design system can arrange the same parts
+	// differently through `awt.componentPreview`.
+	const parts = {
+		icon: (
+			<div className={ part( 'icon' ) } aria-hidden="true">
+				{ KIND_ICONS[ kind ] || KIND_ICONS.info }
+			</div>
+		),
+		kindLabel: (
+			<span className="cds--visually-hidden">
+				{ `${ KIND_LABELS[ kind ] || KIND_LABELS.info } ` }
+			</span>
+		),
+		title: (
+			<RichText
+				identifier="title"
+				tagName="span"
+				value={ title }
+				onChange={ ( v ) => setAttributes( { title: v } ) }
+				placeholder={ __( 'Notification title', 'awt-blocks' ) }
+				allowedFormats={ [] }
+				disableLineBreaks
+			/>
+		),
+		subtitle: (
+			<RichText
+				identifier="subtitle"
+				tagName="span"
+				className={ part( 'subtitle' ) }
+				value={ subtitle }
+				onChange={ ( v ) => setAttributes( { subtitle: v } ) }
+				placeholder={ __( 'Subtitle (optional)', 'awt-blocks' ) }
+				disableLineBreaks
+			/>
+		),
+		caption:
+			variant === 'toast' ? (
+				<RichText
+					identifier="caption"
+					tagName="div"
+					className={ part( 'caption' ) }
+					value={ caption }
+					onChange={ ( v ) => setAttributes( { caption: v } ) }
+					placeholder={ __( 'Caption (toast only)', 'awt-blocks' ) }
+					disableLineBreaks
+				/>
+			) : null,
+		close: hideCloseButton ? null : (
+			<button
+				type="button"
+				className={ part( 'close-button' ) }
+				aria-label={ closeName( title, subtitle ) }
+			>
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					viewBox="0 0 32 32"
+					width="20"
+					height="20"
+					fill="currentColor"
+					aria-hidden="true"
+					focusable="false"
+				>
+					<path d="M24 9.4L22.6 8 16 14.6 9.4 8 8 9.4l6.6 6.6L8 22.6 9.4 24l6.6-6.6 6.6 6.6 1.4-1.4-6.6-6.6L24 9.4z" />
+				</svg>
+			</button>
+		),
+	};
+	const ownLayout = ( p ) => (
+		<>
+			<div className={ part( 'details' ) }>
+				{ p.icon }
+				<div className={ part( 'text-wrapper' ) }>
+					<p className={ part( 'title' ) }>
+						{ p.kindLabel }
+						{ p.title } { p.subtitle }
+					</p>
+					{ p.caption }
+				</div>
+			</div>
+			{ p.close }
+		</>
+	);
+	const preview = applyFilters(
+		'awt.componentPreview',
+		{ layout: ownLayout },
+		{ component: 'notification', attributes }
+	);
+	const layout =
+		preview && typeof preview.layout === 'function'
+			? preview.layout
+			: ownLayout;
+
 	return (
 		<>
 			<InspectorControls>
 				<PanelBody title={ __( 'Notification', 'awt-blocks' ) }>
-					<SelectControl
-						label={ __( 'Kind', 'awt-blocks' ) }
-						value={ kind }
-						options={ KINDS.map( ( k ) => ( {
-							value: k,
-							label: k,
-						} ) ) }
-						onChange={ ( v ) => setAttributes( { kind: v } ) }
+					<ComponentNotes
+						component="notification"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
 					/>
-					<SelectControl
-						label={ __( 'Variant', 'awt-blocks' ) }
-						value={ variant }
-						options={ [
-							{
-								value: 'inline',
-								label: __( 'Inline', 'awt-blocks' ),
-							},
-							{
-								value: 'toast',
-								label: __( 'Toast', 'awt-blocks' ),
-							},
-						] }
-						onChange={ ( v ) => setAttributes( { variant: v } ) }
-					/>
-					<ToggleControl
-						label={ __( 'Low contrast', 'awt-blocks' ) }
-						checked={ lowContrast }
-						onChange={ ( v ) =>
-							setAttributes( { lowContrast: v } )
-						}
-					/>
-					<ToggleControl
-						label={ __( 'Hide close button', 'awt-blocks' ) }
-						checked={ hideCloseButton }
-						onChange={ ( v ) =>
-							setAttributes( { hideCloseButton: v } )
-						}
-					/>
+					{ kindChoices && (
+						<SelectControl
+							label={ __( 'Kind', 'awt-blocks' ) }
+							value={ kind }
+							options={ withSavedValue(
+								kindChoices,
+								kind,
+								KIND_OPTIONS
+							) }
+							onChange={ ( v ) => setAttributes( { kind: v } ) }
+						/>
+					) }
+					{ variantChoices && (
+						<SelectControl
+							label={ __( 'Variant', 'awt-blocks' ) }
+							value={ variant }
+							options={ withSavedValue(
+								variantChoices,
+								variant,
+								VARIANT_OPTIONS
+							) }
+							onChange={ ( v ) =>
+								setAttributes( { variant: v } )
+							}
+						/>
+					) }
+					{ showLowContrast && (
+						<ToggleControl
+							label={ __( 'Low contrast', 'awt-blocks' ) }
+							checked={ lowContrast }
+							onChange={ ( v ) =>
+								setAttributes( { lowContrast: v } )
+							}
+						/>
+					) }
+					{ showHideClose && (
+						<ToggleControl
+							label={ __( 'Hide close button', 'awt-blocks' ) }
+							checked={ hideCloseButton }
+							onChange={ ( v ) =>
+								setAttributes( { hideCloseButton: v } )
+							}
+						/>
+					) }
 				</PanelBody>
 			</InspectorControls>
 			<div
@@ -163,83 +298,7 @@ export default function Edit( { attributes, setAttributes } ) {
 				role={ kind === 'error' ? 'alert' : 'status' }
 				aria-live={ kind === 'error' ? 'assertive' : 'polite' }
 			>
-				<div className={ `${ base }__details` }>
-					<div className={ `${ base }__icon` } aria-hidden="true">
-						{ KIND_ICONS[ kind ] || KIND_ICONS.info }
-					</div>
-					<div className={ `${ base }__text-wrapper` }>
-						<p className={ `${ base }__title` }>
-							<span className="cds--visually-hidden">
-								{ `${
-									KIND_LABELS[ kind ] || KIND_LABELS.info
-								} ` }
-							</span>
-							<RichText
-								identifier="title"
-								tagName="span"
-								value={ title }
-								onChange={ ( v ) =>
-									setAttributes( { title: v } )
-								}
-								placeholder={ __(
-									'Notification title',
-									'awt-blocks'
-								) }
-								allowedFormats={ [] }
-								disableLineBreaks
-							/>{ ' ' }
-							<RichText
-								identifier="subtitle"
-								tagName="span"
-								className={ `${ base }__subtitle` }
-								value={ subtitle }
-								onChange={ ( v ) =>
-									setAttributes( { subtitle: v } )
-								}
-								placeholder={ __(
-									'Subtitle (optional)',
-									'awt-blocks'
-								) }
-								disableLineBreaks
-							/>
-						</p>
-						{ variant === 'toast' && (
-							<RichText
-								identifier="caption"
-								tagName="div"
-								className={ `${ base }__caption` }
-								value={ caption }
-								onChange={ ( v ) =>
-									setAttributes( { caption: v } )
-								}
-								placeholder={ __(
-									'Caption (toast only)',
-									'awt-blocks'
-								) }
-								disableLineBreaks
-							/>
-						) }
-					</div>
-				</div>
-				{ ! hideCloseButton && (
-					<button
-						type="button"
-						className={ `${ base }__close-button` }
-						aria-label={ closeName( title, subtitle ) }
-					>
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							viewBox="0 0 32 32"
-							width="20"
-							height="20"
-							fill="currentColor"
-							aria-hidden="true"
-							focusable="false"
-						>
-							<path d="M24 9.4L22.6 8 16 14.6 9.4 8 8 9.4l6.6 6.6L8 22.6 9.4 24l6.6-6.6 6.6 6.6 1.4-1.4-6.6-6.6L24 9.4z" />
-						</svg>
-					</button>
-				) }
+				{ layout( parts ) }
 			</div>
 		</>
 	);

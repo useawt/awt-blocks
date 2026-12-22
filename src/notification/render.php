@@ -50,6 +50,21 @@ $root_class = $ds ? $ds->classes_for(
 	)
 ) : implode( ' ', $classes );
 
+// Each part's classes, asked of the design system as the root's are. An
+// empty answer prints no class attribute.
+$part_attr = static function ( string $element ) use ( $ds, $base, $variant ): string {
+	$part_class = $ds
+		? $ds->classes_for(
+			'notification',
+			array(
+				'element' => $element,
+				'variant' => $variant,
+			)
+		)
+		: $base . '__' . $element;
+	return $part_class !== '' ? ' class="' . esc_attr( $part_class ) . '"' : '';
+};
+
 // Carbon's notifications use the FILLED icon variants at 20px so the glyphs
 // read clearly against the dark / tinted backgrounds and align with the title
 // row. Outline icons (Stage 0 fallback) end up looking thin and washed out
@@ -115,8 +130,8 @@ $close_name = '' === $close_subject
 $close_btn = $hide_close
 	? ''
 	: sprintf(
-		'<button type="button" class="%1$s__close-button" aria-label="%2$s" data-wp-on--click="actions.dismiss">%3$s</button>',
-		esc_attr( $base ),
+		'<button type="button"%1$s aria-label="%2$s" data-wp-on--click="actions.dismiss">%3$s</button>',
+		$part_attr( 'close-button' ),
 		esc_attr( $close_name ),
 		// Carbon's notification close button uses a 20px icon — matches the 20px
 		// kind icon and the editor preview's hardcoded 20×20 SVG. The helper
@@ -126,26 +141,29 @@ $close_btn = $hide_close
 	);
 
 $caption_html = ( $variant === 'toast' && $caption !== '' )
-	? sprintf( '<div class="%1$s__caption">%2$s</div>', esc_attr( $base ), wp_kses_post( $caption ) )
+	? sprintf( '<div%1$s>%2$s</div>', $part_attr( 'caption' ), wp_kses_post( $caption ) )
 	: '';
 
 printf(
 	'<div %1$s>'
-	. '<div class="%2$s__details">'
-	. '<div class="%2$s__icon" aria-hidden="true">%3$s</div>'
-	. '<div class="%2$s__text-wrapper">'
-	. '<p class="%2$s__title"><span class="cds--visually-hidden">%8$s </span>%4$s%5$s</p>'
+	. '<div%2$s>'
+	. '<div%9$s aria-hidden="true">%3$s</div>'
+	. '<div%10$s>'
+	. '<p%11$s><span class="cds--visually-hidden">%8$s </span>%4$s%5$s</p>'
 	. '%6$s'
 	. '</div>'
 	. '</div>'
 	. '%7$s'
 	. '</div>',
 	$wrapper_attrs, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() output is pre-escaped by core.
-	esc_attr( $base ),
+	$part_attr( 'details' ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by $part_attr() with esc_attr().
 	$kind_icon ? icon( $kind_icon, 20 ) : '', // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() returns vetted plugin-bundled SVG markup.
 	wp_kses_post( $notification_title ),
-	$subtitle !== '' ? ' <span class="' . esc_attr( $base ) . '__subtitle">' . wp_kses_post( $subtitle ) . '</span>' : '',
+	$subtitle !== '' ? ' <span' . $part_attr( 'subtitle' ) . '>' . wp_kses_post( $subtitle ) . '</span>' : '', // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by $part_attr() with esc_attr(), and wp_kses_post().
 	$caption_html, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with all dynamic parts escaped.
 	$close_btn, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with all dynamic parts escaped.
-	esc_html( $kind_label )
+	esc_html( $kind_label ),
+	$part_attr( 'icon' ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by $part_attr() with esc_attr().
+	$part_attr( 'text-wrapper' ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by $part_attr() with esc_attr().
+	$part_attr( 'title' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by $part_attr() with esc_attr().
 );
