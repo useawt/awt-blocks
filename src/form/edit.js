@@ -17,8 +17,15 @@ const METHOD_OPTIONS = [
 	{ label: 'GET', value: 'get' },
 ];
 
+// Every field block, the button, and a little text. Text area, Password
+// input, Select and Dropdown were missing until 2026-12-22, so the editor
+// refused to put them in a form.
 const ALLOWED = [
 	'awt/text-input',
+	'awt/text-area',
+	'awt/password-input',
+	'awt/select',
+	'awt/dropdown',
 	'awt/checkbox',
 	'awt/radio-button-group',
 	'awt/toggle',
