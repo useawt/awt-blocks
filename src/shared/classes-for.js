@@ -587,6 +587,38 @@ function carbonAccordion( v ) {
 	}
 }
 
+/**
+ * Carbon's Tabs classes, as `classes_tabs()` in carbon.php. Tab and Tab panel
+ * ask for the parts.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonTabs( v ) {
+	switch ( v.element ) {
+		case 'tab-list':
+			return 'cds--tab--list';
+		case 'overflow-btn-prev':
+			return 'cds--tab--overflow-nav-button cds--tab--overflow-nav-button--previous cds--tab--overflow-nav-button--hidden';
+		case 'overflow-btn-next':
+			return 'cds--tab--overflow-nav-button cds--tab--overflow-nav-button--next cds--tab--overflow-nav-button--hidden';
+		case 'nav-item':
+			return v.disabled
+				? 'cds--tabs__nav-item cds--tabs__nav-item--disabled'
+				: 'cds--tabs__nav-item';
+		case 'nav-link':
+			return v.selected
+				? 'cds--tabs__nav-link cds--tabs__nav-item--selected'
+				: 'cds--tabs__nav-link';
+		case 'nav-item-label':
+			return 'cds--tabs__nav-item-label';
+		case 'tab-content':
+			return 'cds--tab-content';
+		default:
+			return `cds--tabs cds--tabs--${ v.orientation ?? 'horizontal' }`;
+	}
+}
+
 const CARBON = {
 	accordion: carbonAccordion,
 	breadcrumb: carbonBreadcrumb,
@@ -594,6 +626,7 @@ const CARBON = {
 	button: carbonButton,
 	link: carbonLink,
 	list: carbonList,
+	tabs: carbonTabs,
 	tag: carbonTag,
 	'text-input': carbonTextInput,
 	'text-area': carbonTextArea,
