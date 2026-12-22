@@ -55,8 +55,61 @@ function carbonButton( v ) {
 		.join( ' ' );
 }
 
+/**
+ * Carbon's Text input classes, as `classes_text_input()` in carbon.php.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonTextInput( v ) {
+	const join = ( list ) => list.filter( Boolean ).join( ' ' );
+	switch ( v.element ) {
+		case 'outer-wrapper':
+			return 'cds--text-input__field-outer-wrapper';
+		case 'icon':
+			return ! v.invalid && v.warn
+				? 'cds--text-input__invalid-icon cds--text-input__invalid-icon--warning'
+				: 'cds--text-input__invalid-icon';
+		case 'message':
+			return 'cds--form-requirement';
+		case 'helper':
+			return 'cds--form__helper-text';
+		case 'field-wrapper':
+			return join( [
+				'cds--text-input__field-wrapper',
+				v.invalid && 'cds--text-input__field-wrapper--invalid',
+				v.warn && 'cds--text-input__field-wrapper--warning',
+			] );
+		case 'input': {
+			const size = String( v.size ?? 'md' );
+			return join( [
+				'cds--text-input',
+				size !== '' && `cds--text-input--${ size }`,
+				v.invalid && 'cds--text-input--invalid',
+				v.warn && 'cds--text-input--warning',
+				[ 'sm', 'md', 'lg' ].includes( size ) &&
+					`cds--layout--size-${ size }`,
+			] );
+		}
+		case 'label':
+			return join( [
+				'cds--label',
+				v.inline && 'cds--label--inline',
+				v.hideLabel && 'cds--visually-hidden',
+			] );
+		default:
+			return join( [
+				'cds--form-item cds--text-input-wrapper',
+				v.inline && 'cds--text-input-wrapper--inline',
+				v.readonly && 'cds--text-input-wrapper--readonly',
+				v.fluid && 'cds--text-input--fluid',
+			] );
+	}
+}
+
 const CARBON = {
 	button: carbonButton,
+	'text-input': carbonTextInput,
 };
 
 /**

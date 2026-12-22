@@ -90,10 +90,6 @@ const ALLOWED = {
 		'cds--content-switcher-btn':
 			'edit.js READS this class (classList.contains / querySelector) to find the selected button; it never writes it. The render emits it.',
 	},
-	'text-input': {
-		'cds--label--inline':
-			'The render adds `--inline` to the label; the editor leaves the label plain. theme.css styles both (`.cds--text-input-wrapper--inline > .cds--label` and `> .cds--label--inline` share one rule), so the inline layout is identical either way.',
-	},
 	'data-table': {
 		'cds--table-sort__icon':
 			'Column sorting is not previewed in the editor, so the sort button and its icon exist only in the render.',

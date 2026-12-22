@@ -218,6 +218,17 @@ $input_attrs = html_attrs(
 	)
 );
 
+// The parts that used to be written here as fixed classes are asked of the
+// design system too, so the editor preview (src/shared/classes-for.js) and
+// the page name every element the same way.
+$part_class    = static function ( string $element, string $fallback, array $variants = array() ) use ( $ds ): string {
+	return $ds ? $ds->classes_for( 'text-input', array( 'element' => $element ) + $variants ) : $fallback;
+};
+$icon_variants = array(
+	'invalid' => $invalid,
+	'warn'    => $warn,
+);
+
 // Status icons come from Carbon's own SVGs via the icon helper. Inline
 // hardcoded SVGs (Stage 0 approach) had `fill="…"` baked onto each path,
 // which overrode Carbon's CSS — the warning triangle ended up rendering as
@@ -227,35 +238,38 @@ $input_attrs = html_attrs(
 // `.cds--text-input__invalid-icon--warning path:first-of-type { fill: #000 }`.
 $status_icon_html = '';
 if ( $invalid ) {
-	$status_icon_html = icon( 'warning--filled', 16, 'cds--text-input__invalid-icon' );
+	$status_icon_html = icon( 'warning--filled', 16, $part_class( 'icon', 'cds--text-input__invalid-icon', $icon_variants ) );
 } elseif ( $warn ) {
-	$status_icon_html = icon( 'warning--alt--filled', 16, 'cds--text-input__invalid-icon cds--text-input__invalid-icon--warning' );
+	$status_icon_html = icon( 'warning--alt--filled', 16, $part_class( 'icon', 'cds--text-input__invalid-icon cds--text-input__invalid-icon--warning', $icon_variants ) );
 }
+$message_class = $part_class( 'message', 'cds--form-requirement' );
 
 $requirement_html = '';
 if ( $invalid && $invalid_text !== '' ) {
 	$requirement_html = sprintf(
-		'<div id="%1$s" class="cds--form-requirement">%2$s</div>',
+		'<div id="%1$s" class="%3$s">%2$s</div>',
 		esc_attr( $invalid_id ),
-		wp_kses_post( $invalid_text )
+		wp_kses_post( $invalid_text ),
+		esc_attr( $message_class )
 	);
 } elseif ( $warn && $warn_text !== '' ) {
 	$requirement_html = sprintf(
-		'<div id="%1$s" class="cds--form-requirement">%2$s</div>',
+		'<div id="%1$s" class="%3$s">%2$s</div>',
 		esc_attr( $warn_id ),
-		wp_kses_post( $warn_text )
+		wp_kses_post( $warn_text ),
+		esc_attr( $message_class )
 	);
 }
 
 $helper_html = $helper_text !== ''
-	? sprintf( '<div id="%1$s" class="cds--form__helper-text">%2$s</div>', esc_attr( $helper_id ), wp_kses_post( $helper_text ) )
+	? sprintf( '<div id="%1$s" class="%3$s">%2$s</div>', esc_attr( $helper_id ), wp_kses_post( $helper_text ), esc_attr( $part_class( 'helper', 'cds--form__helper-text' ) ) )
 	: '';
 
 ob_start();
 ?>
 <div <?php echo $wrapper_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() output is pre-escaped by core. ?>>
 	<label for="<?php echo esc_attr( $input_id ); ?>" class="<?php echo esc_attr( $label_class ); ?>"><?php echo wp_kses_post( $label ); ?></label>
-	<div class="cds--text-input__field-outer-wrapper">
+	<div class="<?php echo esc_attr( $part_class( 'outer-wrapper', 'cds--text-input__field-outer-wrapper' ) ); ?>">
 		<div class="<?php echo esc_attr( $field_wrapper_class ); ?>"<?php echo $invalid ? ' data-invalid="true"' : ''; ?>>
 			<input <?php echo $input_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by html_attrs(), which escapes every attribute name and value. ?> />
 			<?php echo $status_icon_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static plugin-authored SVG; dynamic classes escaped with esc_attr() above. ?>

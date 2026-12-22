@@ -17,6 +17,13 @@ import CarbonDefaultToggle, {
 } from '../shared/carbon-default-toggle';
 import { keepClickInLabel } from '../shared/label-click';
 import InvalidMessageControl from '../shared/invalid-message-control';
+import classesFor from '../shared/classes-for';
+import {
+	componentOptions,
+	withSavedValue,
+	ComponentNotes,
+} from '../shared/component-settings';
+import { applyFilters } from '@wordpress/hooks';
 
 // Status icon — mirrors render.php's `icon( 'warning--filled', 16, ... )` call.
 // `warning--filled` for invalid (red triangle with !); `warning--alt--filled`
@@ -25,11 +32,11 @@ import InvalidMessageControl from '../shared/invalid-message-control';
 const StatusIcon = ( { variant } ) => {
 	const slug =
 		variant === 'invalid' ? 'warning--filled' : 'warning--alt--filled';
-	const cls =
-		'cds--text-input__invalid-icon' +
-		( variant === 'warning'
-			? ' cds--text-input__invalid-icon--warning'
-			: '' );
+	const cls = classesFor( 'text-input', {
+		element: 'icon',
+		invalid: variant === 'invalid',
+		warn: variant === 'warning',
+	} );
 	return (
 		<span className={ cls } aria-hidden="true">
 			<span
@@ -102,49 +109,147 @@ export default function Edit( {
 	} = attributes;
 	const id = `awt-ti-${ clientId.slice( 0, 8 ) }`;
 
+	// Every class comes from the active design system, with the variants
+	// render.php passes (src/shared/classes-for.js).
 	const wrapperClasses = [
-		'cds--form-item',
-		'cds--text-input-wrapper',
-		inline ? 'cds--text-input-wrapper--inline' : null,
-		readonly ? 'cds--text-input-wrapper--readonly' : null,
-		// `--fluid` sits on the base `cds--text-input` namespace, not on
-		// `--wrapper`: Carbon's own rule is
-		// `.cds--text-input--fluid.cds--text-input-wrapper`, and its child
-		// selectors read `.cds--text-input--fluid .cds--label`. The editor
-		// emitted `cds--text-input-wrapper--fluid`, which matches nothing, so
-		// the fluid variant previewed as an ordinary field while rendering
-		// correctly on the front end. Keep this in step with render.php.
-		fluid ? 'cds--text-input--fluid' : null,
+		classesFor( 'text-input', { inline, readonly, fluid } ),
 		fieldFrameClass( carbonDefault ),
 	]
 		.filter( Boolean )
 		.join( ' ' );
 
-	const inputClasses = [
-		'cds--text-input',
-		`cds--text-input--${ size }`,
-		// Carbon's input height is set via `--cds-layout-size-height`
-		// supplied by `cds--layout--size-{size}` (longer note in
-		// render.php). The `cds--text-input--{size}` modifier alone leaves
-		// every input at the default md height.
-		`cds--layout--size-${ size }`,
-		invalid ? 'cds--text-input--invalid' : null,
-		warn ? 'cds--text-input--warning' : null,
-	]
-		.filter( Boolean )
-		.join( ' ' );
+	// The settings this sidebar shows, after `awt.componentOptions`
+	// (src/shared/component-settings.js); `null` leaves a control out.
+	const sizeChoices = componentOptions(
+		'text-input',
+		'size',
+		SIZE_OPTIONS,
+		attributes
+	);
+	const show = ( setting ) =>
+		componentOptions( 'text-input', setting, true, attributes ) !== null;
+	const usageDoc = applyFilters(
+		'awt.componentDocs',
+		{
+			label: __( 'Carbon usage guidelines', 'awt-blocks' ),
+			url: 'https://carbondesignsystem.com/components/text-input/usage/',
+		},
+		{ block: blockName, setting: 'inline' }
+	);
 
-	const labelClasses = [
-		'cds--label',
-		hideLabel ? 'cds--visually-hidden' : null,
-	]
-		.filter( Boolean )
-		.join( ' ' );
+	// The preview's parts, each null when not drawn, and free's own
+	// arrangement of them. Another design system can arrange the same parts
+	// differently through `awt.componentPreview`.
+	let message = null;
+	if ( invalid && invalidText ) {
+		message = invalidText;
+	} else if ( warn && ! invalid && warnText ) {
+		message = warnText;
+	}
+	let statusIcon = null;
+	if ( invalid ) {
+		statusIcon = <StatusIcon variant="invalid" />;
+	} else if ( warn ) {
+		statusIcon = <StatusIcon variant="warning" />;
+	}
+	const parts = {
+		label: (
+			<RichText
+				identifier="label"
+				tagName="label"
+				htmlFor={ id }
+				onClick={ keepClickInLabel }
+				className={ classesFor( 'text-input', {
+					element: 'label',
+					inline,
+					hideLabel,
+				} ) }
+				value={ label }
+				onChange={ ( v ) => setAttributes( { label: v } ) }
+				placeholder={ __( 'Label', 'awt-blocks' ) }
+				allowedFormats={ [] }
+				disableLineBreaks
+			/>
+		),
+		control: (
+			<input
+				id={ id }
+				type={ type }
+				className={ classesFor( 'text-input', {
+					element: 'input',
+					size,
+					invalid,
+					warn,
+				} ) }
+				placeholder={ placeholder }
+				defaultValue={ value }
+				disabled={ disabled }
+				readOnly={ readonly || true /* keep stable in editor */ }
+			/>
+		),
+		icon: statusIcon,
+		message: message ? (
+			<div
+				className={ classesFor( 'text-input', { element: 'message' } ) }
+			>
+				{ message }
+			</div>
+		) : null,
+		helper: helperText ? (
+			<div
+				className={ classesFor( 'text-input', { element: 'helper' } ) }
+			>
+				{ helperText }
+			</div>
+		) : null,
+	};
+	const ownLayout = ( p ) => (
+		<>
+			{ p.label }
+			<div
+				className={ classesFor( 'text-input', {
+					element: 'outer-wrapper',
+				} ) }
+			>
+				<div
+					className={ classesFor( 'text-input', {
+						element: 'field-wrapper',
+						invalid,
+						warn,
+					} ) }
+					// Carbon reveals the error message from `[data-invalid]`
+					// on this element, not from the `--invalid` class (which
+					// is ours, and which Carbon styles nowhere). Without it
+					// the message stays `display: none`. Mirrors render.php.
+					data-invalid={ invalid ? 'true' : undefined }
+				>
+					{ p.control }
+					{ p.icon }
+				</div>
+				{ p.message }
+			</div>
+			{ p.helper }
+		</>
+	);
+	const preview = applyFilters(
+		'awt.componentPreview',
+		{ layout: ownLayout },
+		{ component: 'text-input', attributes }
+	);
+	const layout =
+		preview && typeof preview.layout === 'function'
+			? preview.layout
+			: ownLayout;
 
 	return (
 		<>
 			<InspectorControls>
 				<PanelBody title={ __( 'Field', 'awt-blocks' ) }>
+					<ComponentNotes
+						component="text-input"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
 					<TextControl
 						label={ __( 'Name', 'awt-blocks' ) }
 						value={ name }
@@ -172,12 +277,18 @@ export default function Edit( {
 						value={ value }
 						onChange={ ( v ) => setAttributes( { value: v } ) }
 					/>
-					<SelectControl
-						label={ __( 'Size', 'awt-blocks' ) }
-						value={ size }
-						options={ SIZE_OPTIONS }
-						onChange={ ( v ) => setAttributes( { size: v } ) }
-					/>
+					{ sizeChoices && (
+						<SelectControl
+							label={ __( 'Size', 'awt-blocks' ) }
+							value={ size }
+							options={ withSavedValue(
+								sizeChoices,
+								size,
+								SIZE_OPTIONS
+							) }
+							onChange={ ( v ) => setAttributes( { size: v } ) }
+						/>
+					) }
 					<ToggleControl
 						label={ __( 'Required', 'awt-blocks' ) }
 						checked={ required }
@@ -198,46 +309,54 @@ export default function Edit( {
 						checked={ hideLabel }
 						onChange={ ( v ) => setAttributes( { hideLabel: v } ) }
 					/>
-					<ToggleControl
-						label={ __( 'Inline layout', 'awt-blocks' ) }
-						help={ __(
-							'Puts the label beside the field.',
-							'awt-blocks'
-						) }
-						checked={ inline }
-						onChange={ ( v ) => setAttributes( { inline: v } ) }
-					/>
-					<p
-						style={ {
-							margin: '-4px 0 12px',
-							fontSize: '0.8125rem',
-						} }
+					{ show( 'inline' ) && (
+						<ToggleControl
+							label={ __( 'Inline layout', 'awt-blocks' ) }
+							help={ __(
+								'Puts the label beside the field.',
+								'awt-blocks'
+							) }
+							checked={ inline }
+							onChange={ ( v ) => setAttributes( { inline: v } ) }
+						/>
+					) }
+					{ usageDoc && usageDoc.url && usageDoc.label && (
+						<p
+							style={ {
+								margin: '-4px 0 12px',
+								fontSize: '0.8125rem',
+							} }
+						>
+							<ExternalLink href={ usageDoc.url }>
+								{ usageDoc.label }
+							</ExternalLink>
+						</p>
+					) }
+					{ show( 'fluid' ) && (
+						<ToggleControl
+							label={ __( 'Fluid layout', 'awt-blocks' ) }
+							help={ __(
+								'Puts the label inside the field. Suited to data-entry forms.',
+								'awt-blocks'
+							) }
+							checked={ fluid }
+							onChange={ ( v ) => setAttributes( { fluid: v } ) }
+						/>
+					) }
+				</PanelBody>
+				{ show( 'carbonDefault' ) && (
+					<PanelBody
+						title={ __( 'Style', 'awt-blocks' ) }
+						initialOpen={ false }
 					>
-						<ExternalLink href="https://carbondesignsystem.com/components/text-input/usage/">
-							{ __( 'Carbon usage guidelines', 'awt-blocks' ) }
-						</ExternalLink>
-					</p>
-					<ToggleControl
-						label={ __( 'Fluid layout', 'awt-blocks' ) }
-						help={ __(
-							'Puts the label inside the field. Suited to data-entry forms.',
-							'awt-blocks'
-						) }
-						checked={ fluid }
-						onChange={ ( v ) => setAttributes( { fluid: v } ) }
-					/>
-				</PanelBody>
-				<PanelBody
-					title={ __( 'Style', 'awt-blocks' ) }
-					initialOpen={ false }
-				>
-					<CarbonDefaultToggle
-						value={ carbonDefault }
-						onChange={ ( v ) =>
-							setAttributes( { carbonDefault: v } )
-						}
-					/>
-				</PanelBody>
+						<CarbonDefaultToggle
+							value={ carbonDefault }
+							onChange={ ( v ) =>
+								setAttributes( { carbonDefault: v } )
+							}
+						/>
+					</PanelBody>
+				) }
 				<PanelBody
 					title={ __( 'Help & validation', 'awt-blocks' ) }
 					initialOpen={ false }
@@ -257,17 +376,25 @@ export default function Edit( {
 						attributes={ attributes }
 						setAttributes={ setAttributes }
 					/>
-					<ToggleControl
-						label={ __( 'Warning', 'awt-blocks' ) }
-						checked={ warn }
-						onChange={ ( v ) => setAttributes( { warn: v } ) }
-					/>
-					<TextControl
-						label={ __( 'Warning message', 'awt-blocks' ) }
-						value={ warnText }
-						onChange={ ( v ) => setAttributes( { warnText: v } ) }
-						disabled={ ! warn }
-					/>
+					{ show( 'warn' ) && (
+						<>
+							<ToggleControl
+								label={ __( 'Warning', 'awt-blocks' ) }
+								checked={ warn }
+								onChange={ ( v ) =>
+									setAttributes( { warn: v } )
+								}
+							/>
+							<TextControl
+								label={ __( 'Warning message', 'awt-blocks' ) }
+								value={ warnText }
+								onChange={ ( v ) =>
+									setAttributes( { warnText: v } )
+								}
+								disabled={ ! warn }
+							/>
+						</>
+					) }
 				</PanelBody>
 				<PanelBody
 					title={ __( 'Constraints', 'awt-blocks' ) }
@@ -299,70 +426,7 @@ export default function Edit( {
 				</PanelBody>
 			</InspectorControls>
 			<div { ...useBlockProps( { className: wrapperClasses } ) }>
-				<RichText
-					identifier="label"
-					tagName="label"
-					htmlFor={ id }
-					onClick={ keepClickInLabel }
-					className={ labelClasses }
-					value={ label }
-					onChange={ ( v ) => setAttributes( { label: v } ) }
-					placeholder={ __( 'Label', 'awt-blocks' ) }
-					allowedFormats={ [] }
-					disableLineBreaks
-				/>
-				<div className="cds--text-input__field-outer-wrapper">
-					<div
-						className={ [
-							'cds--text-input__field-wrapper',
-							invalid
-								? 'cds--text-input__field-wrapper--invalid'
-								: null,
-							warn
-								? 'cds--text-input__field-wrapper--warning'
-								: null,
-						]
-							.filter( Boolean )
-							.join( ' ' ) }
-						// Carbon reveals the error message from
-						// `[data-invalid]` on this element, not from
-						// the `--invalid` class above (which is ours,
-						// and which Carbon styles nowhere). Without it
-						// the message stays `display: none` and the
-						// preview would show no error text at all.
-						// Mirrors render.php.
-						data-invalid={ invalid ? 'true' : undefined }
-					>
-						<input
-							id={ id }
-							type={ type }
-							className={ inputClasses }
-							placeholder={ placeholder }
-							defaultValue={ value }
-							disabled={ disabled }
-							readOnly={
-								readonly || true /* keep stable in editor */
-							}
-						/>
-						{ invalid && <StatusIcon variant="invalid" /> }
-						{ warn && ! invalid && (
-							<StatusIcon variant="warning" />
-						) }
-					</div>
-					{ invalid && invalidText && (
-						<div className="cds--form-requirement">
-							{ invalidText }
-						</div>
-					) }
-					{ warn && ! invalid && warnText && (
-						<div className="cds--form-requirement">
-							{ warnText }
-						</div>
-					) }
-				</div>
-				{ helperText && (
-					<div className="cds--form__helper-text">{ helperText }</div>
-				) }
+				{ layout( parts ) }
 			</div>
 		</>
 	);

@@ -1,0 +1,144 @@
+/**
+ * Another design system can draw the form field blocks' editor previews and
+ * shape their settings, as it can the Button's.
+ *
+ * For each field block: `awt.classesFor` answers every element's classes
+ * (src/shared/classes-for.js); `awt.componentPreview` returns a `layout`
+ * that arranges the named parts in another order; `awt.componentOptions`
+ * leaves settings out; `awt.componentNotes` adds notes; `awt.componentDocs`
+ * replaces or removes the Carbon usage link. Without a filter the preview
+ * keeps Carbon's classes and order.
+ */
+
+const { test, expect } = require( './fixtures' );
+
+const SELECT_FIRST = () => {
+	const { select, dispatch } = window.wp.data;
+	const block = select( 'core/block-editor' ).getBlocks()[ 0 ];
+	dispatch( 'core/block-editor' ).clearSelectedBlock();
+	dispatch( 'core/block-editor' ).selectBlock( block.clientId );
+};
+
+// Filters answering for one component: every class is `gate-<element>`,
+// the layout puts the parts in `order`, the settings in `hide` are left out,
+// one note is added and the usage link removed.
+const ADD_FILTERS = ( { component, order, hide } ) => {
+	const { addFilter } = window.wp.hooks;
+	const { createElement, Fragment } = window.wp.element;
+	addFilter( 'awt.classesFor', 'gate/fields', ( classes, c, v ) =>
+		c === component ? `gate-${ v.element || 'root' }` : classes
+	);
+	addFilter( 'awt.componentPreview', 'gate/fields', ( preview, ctx ) =>
+		ctx.component === component
+			? {
+					layout: ( parts ) =>
+						createElement(
+							Fragment,
+							null,
+							...order.map( ( k ) => parts[ k ] )
+						),
+			  }
+			: preview
+	);
+	addFilter( 'awt.componentOptions', 'gate/fields', ( options, ctx ) =>
+		ctx.component === component && hide.includes( ctx.setting )
+			? null
+			: options
+	);
+	addFilter( 'awt.componentNotes', 'gate/fields', ( notes, ctx ) =>
+		ctx.component === component
+			? [ ...notes, { status: 'info', message: 'Gate note.' } ]
+			: notes
+	);
+	addFilter( 'awt.componentDocs', 'gate/fields', () => null );
+};
+
+async function openWith( { admin, editor, page, requestUtils }, content ) {
+	const created = await requestUtils.createPage( {
+		title: 'gate: field design system filters',
+		content,
+		status: 'publish',
+	} );
+	await admin.editPost( created.id );
+	await editor.canvas.locator( '.wp-block' ).first().waitFor();
+	await editor.openDocumentSettingsSidebar();
+	await page.evaluate( SELECT_FIRST );
+	return page.locator( '.block-editor-block-inspector' );
+}
+
+// The tag and class of each element child of the block, in order.
+const CHILDREN = ( el ) =>
+	[ ...el.children ].map(
+		( c ) => `${ c.tagName.toLowerCase() }.${ c.getAttribute( 'class' ) }`
+	);
+
+test( 'Text input', async ( { admin, editor, page, requestUtils } ) => {
+	const sidebar = await openWith(
+		{ admin, editor, page, requestUtils },
+		`<!-- wp:awt/text-input {"label":"Email","size":"sm","inline":true,"invalid":true,"invalidText":"Bad","helperText":"Help"} /-->`
+	);
+	const block = editor.canvas.locator( '.wp-block-awt-text-input' );
+
+	// Carbon, in Carbon's order, with every setting.
+	await expect( block ).toHaveClass( /cds--text-input-wrapper--inline/ );
+	await expect( block.locator( '> label' ) ).toHaveClass(
+		/cds--label cds--label--inline/
+	);
+	await expect(
+		block.locator( '.cds--text-input__field-wrapper > input' )
+	).toHaveClass( /cds--text-input--sm/ );
+	await expect( block.locator( '.cds--form-requirement' ) ).toHaveText(
+		'Bad'
+	);
+	await expect( block.locator( '> .cds--form__helper-text' ) ).toHaveText(
+		'Help'
+	);
+	for ( const label of [ 'Size', 'Inline layout', 'Fluid layout' ] ) {
+		await expect(
+			sidebar.getByLabel( label, { exact: true } )
+		).toHaveCount( 1 );
+	}
+	await expect(
+		sidebar.getByRole( 'link', { name: /Carbon usage guidelines/ } )
+	).toBeVisible();
+
+	await page.evaluate( ADD_FILTERS, {
+		component: 'text-input',
+		order: [ 'label', 'helper', 'message', 'control', 'icon' ],
+		hide: [ 'size', 'inline', 'fluid', 'warn', 'carbonDefault' ],
+	} );
+	await page.evaluate( SELECT_FIRST );
+
+	await expect( block ).toHaveClass( /gate-root/ );
+	await expect( block ).not.toHaveClass( /cds--text-input-wrapper/ );
+	expect( await block.evaluate( CHILDREN ) ).toEqual( [
+		'label.block-editor-rich-text__editable gate-label rich-text',
+		'div.gate-helper',
+		'div.gate-message',
+		'input.gate-input',
+		'span.gate-icon',
+	] );
+	// The label is still the block's own editable text.
+	await expect( block.locator( '> label' ) ).toHaveAttribute(
+		'contenteditable',
+		'true'
+	);
+	for ( const label of [
+		'Size',
+		'Inline layout',
+		'Fluid layout',
+		'Warning',
+		'Warning message',
+	] ) {
+		await expect(
+			sidebar.getByLabel( label, { exact: true } )
+		).toHaveCount( 0 );
+	}
+	await expect(
+		sidebar.getByRole( 'button', { name: 'Style', exact: true } )
+	).toHaveCount( 0 );
+	await expect(
+		sidebar.getByRole( 'link', { name: /Carbon usage guidelines/ } )
+	).toHaveCount( 0 );
+	await expect( sidebar.getByText( 'Gate note.' ) ).toBeVisible();
+} );
