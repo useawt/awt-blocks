@@ -12,8 +12,14 @@ import {
 } from '@wordpress/components';
 import LinkField from '../shared/link-field';
 import { useRowEnter } from '../shared/row-enter';
+import classesFor from '../shared/classes-for';
+import {
+	componentOptions,
+	withSavedValue,
+	ComponentNotes,
+} from '../shared/component-settings';
 
-const TYPES = [
+const TYPE_OPTIONS = [
 	'red',
 	'magenta',
 	'purple',
@@ -26,6 +32,12 @@ const TYPES = [
 	'warm-gray',
 	'outline',
 	'high-contrast',
+].map( ( t ) => ( { label: t, value: t } ) );
+
+const SIZE_OPTIONS = [
+	{ label: 'sm', value: 'sm' },
+	{ label: 'md', value: 'md' },
+	{ label: 'lg', value: 'lg' },
 ];
 
 const TARGET_OPTIONS = [
@@ -57,10 +69,43 @@ export default function Edit( {
 	box.innerHTML = ( text || '' ).replace( /<[^>]*>/g, '' );
 	const labelText = box.value.trim();
 	const Wrapper = isLink ? 'a' : 'span';
+
+	// The settings this sidebar shows, after the `awt.componentOptions`
+	// filter (src/shared/component-settings.js). `null` leaves a control out;
+	// 'link' is the whole Link panel. A tag that already has a link or a
+	// dismiss button keeps it either way.
+	const typeChoices = componentOptions(
+		'tag',
+		'type',
+		TYPE_OPTIONS,
+		attributes
+	);
+	const sizeChoices = componentOptions(
+		'tag',
+		'size',
+		SIZE_OPTIONS,
+		attributes
+	);
+	const shows = ( setting ) =>
+		componentOptions( 'tag', setting, true, attributes ) !== null;
+	const showFilter = shows( 'filter' );
+	const showLink = shows( 'link' );
+
+	// The preview asks the active design system for its classes, with the
+	// variants render.php passes (src/shared/classes-for.js).
+	const rootClass =
+		[
+			classesFor( 'tag', { type, size, filter: showClose } ),
+			isLink ? 'awt-tag--link' : null,
+		]
+			.filter( Boolean )
+			.join( ' ' ) || undefined;
+	const labelClass = classesFor( 'tag', { element: 'label' } ) || undefined;
+	const closeClass =
+		classesFor( 'tag', { element: 'close-icon' } ) || undefined;
+
 	const blockProps = useBlockProps( {
-		className: `cds--tag cds--tag--${ type } cds--tag--${ size }${
-			showClose ? ' cds--tag--filter' : ''
-		}${ isLink ? ' awt-tag--link' : '' }`,
+		className: rootClass,
 		// Real href would navigate away in the editor — prevent it so the block
 		// stays selectable/editable. render.php emits a working link.
 		...( isLink ? { href, onClick: ( e ) => e.preventDefault() } : {} ),
@@ -69,76 +114,90 @@ export default function Edit( {
 		<>
 			<InspectorControls>
 				<PanelBody title={ __( 'Tag', 'awt-blocks' ) }>
-					<SelectControl
-						label={ __( 'Color', 'awt-blocks' ) }
-						value={ type }
-						options={ TYPES.map( ( t ) => ( {
-							value: t,
-							label: t,
-						} ) ) }
-						onChange={ ( v ) => setAttributes( { type: v } ) }
+					<ComponentNotes
+						component="tag"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
 					/>
-					<SelectControl
-						label={ __( 'Size', 'awt-blocks' ) }
-						value={ size }
-						options={ [
-							{ value: 'sm', label: 'sm' },
-							{ value: 'md', label: 'md' },
-							{ value: 'lg', label: 'lg' },
-						] }
-						onChange={ ( v ) => setAttributes( { size: v } ) }
-					/>
-					<ToggleControl
-						label={ __( 'Filter (dismissible)', 'awt-blocks' ) }
-						help={
-							isLink
-								? __(
-										'Not available when the tag is a link.',
-										'awt-blocks'
-								  )
-								: undefined
-						}
-						checked={ filter }
-						disabled={ isLink }
-						onChange={ ( v ) => setAttributes( { filter: v } ) }
-					/>
+					{ typeChoices && (
+						<SelectControl
+							label={ __( 'Color', 'awt-blocks' ) }
+							value={ type }
+							options={ withSavedValue(
+								typeChoices,
+								type,
+								TYPE_OPTIONS
+							) }
+							onChange={ ( v ) => setAttributes( { type: v } ) }
+						/>
+					) }
+					{ sizeChoices && (
+						<SelectControl
+							label={ __( 'Size', 'awt-blocks' ) }
+							value={ size }
+							options={ withSavedValue(
+								sizeChoices,
+								size,
+								SIZE_OPTIONS
+							) }
+							onChange={ ( v ) => setAttributes( { size: v } ) }
+						/>
+					) }
+					{ showFilter && (
+						<ToggleControl
+							label={ __( 'Filter (dismissible)', 'awt-blocks' ) }
+							help={
+								isLink
+									? __(
+											'Not available when the tag is a link.',
+											'awt-blocks'
+									  )
+									: undefined
+							}
+							checked={ filter }
+							disabled={ isLink }
+							onChange={ ( v ) => setAttributes( { filter: v } ) }
+						/>
+					) }
 				</PanelBody>
-				<PanelBody
-					title={ __( 'Link', 'awt-blocks' ) }
-					initialOpen={ false }
-				>
-					<LinkField
-						label={ __(
-							'URL (makes the tag a link)',
-							'awt-blocks'
-						) }
-						value={ href }
-						onChange={ ( v ) => setAttributes( { href: v } ) }
-					/>
-					<SelectControl
-						label={ __( 'Target', 'awt-blocks' ) }
-						value={ target }
-						options={ TARGET_OPTIONS }
-						onChange={ ( v ) => setAttributes( { target: v } ) }
-						disabled={ ! href }
-					/>
-					<TextControl
-						label={ __( 'Link relationship', 'awt-blocks' ) }
-						value={ rel }
-						onChange={ ( v ) => setAttributes( { rel: v } ) }
-						help={ __(
-							'Optional. Sets the rel attribute. New-tab links already get “noopener noreferrer”.',
-							'awt-blocks'
-						) }
-						disabled={ ! href }
-					/>
-				</PanelBody>
+				{ showLink && (
+					<PanelBody
+						title={ __( 'Link', 'awt-blocks' ) }
+						initialOpen={ false }
+					>
+						<LinkField
+							label={ __(
+								'URL (makes the tag a link)',
+								'awt-blocks'
+							) }
+							value={ href }
+							onChange={ ( v ) => setAttributes( { href: v } ) }
+						/>
+						<SelectControl
+							label={ __( 'Target', 'awt-blocks' ) }
+							value={ target }
+							options={ TARGET_OPTIONS }
+							onChange={ ( v ) => setAttributes( { target: v } ) }
+							disabled={ ! href }
+						/>
+						<TextControl
+							label={ __( 'Link relationship', 'awt-blocks' ) }
+							value={ rel }
+							onChange={ ( v ) => setAttributes( { rel: v } ) }
+							help={ __(
+								'Optional. Sets the rel attribute. New-tab links already get “noopener noreferrer”.',
+								'awt-blocks'
+							) }
+							disabled={ ! href }
+						/>
+					</PanelBody>
+				) }
 			</InspectorControls>
 			<Wrapper { ...blockProps }>
 				<RichText
 					identifier="text"
 					tagName="span"
-					className="cds--tag__label"
+					className={ labelClass }
 					value={ text }
 					onChange={ ( v ) => setAttributes( { text: v } ) }
 					placeholder={ __( 'Tag label', 'awt-blocks' ) }
@@ -150,7 +209,7 @@ export default function Edit( {
 				{ showClose && (
 					<button
 						type="button"
-						className="cds--tag__close-icon"
+						className={ closeClass }
 						aria-label={
 							labelText
 								? sprintf(

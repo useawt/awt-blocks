@@ -472,10 +472,34 @@ function carbonList( v ) {
 		.join( ' ' );
 }
 
+/**
+ * Carbon's Tag classes, as `classes_tag()` in carbon.php.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonTag( v ) {
+	if ( v.element === 'label' ) {
+		return 'cds--tag__label';
+	}
+	if ( v.element === 'close-icon' ) {
+		return 'cds--tag__close-icon';
+	}
+	return [
+		'cds--tag',
+		`cds--tag--${ v.type ?? 'gray' }`,
+		`cds--tag--${ v.size ?? 'md' }`,
+		v.filter ? 'cds--tag--filter' : null,
+	]
+		.filter( Boolean )
+		.join( ' ' );
+}
+
 const CARBON = {
 	button: carbonButton,
 	link: carbonLink,
 	list: carbonList,
+	tag: carbonTag,
 	'text-input': carbonTextInput,
 	'text-area': carbonTextArea,
 	select: carbonSelect,

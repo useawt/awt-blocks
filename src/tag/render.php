@@ -51,7 +51,7 @@ $tag_root_class = $ds
 	)
 	: implode( ' ', array_filter( array( 'cds--tag', 'cds--tag--' . $tag_type, 'cds--tag--' . $size, $filter ? 'cds--tag--filter' : '' ) ) );
 if ( $is_link ) {
-	$tag_root_class .= ' awt-tag--link';
+	$tag_root_class = trim( $tag_root_class . ' awt-tag--link' );
 }
 
 $tag_label_class = $ds
@@ -61,6 +61,11 @@ $tag_label_class = $ds
 $tag_close_class = $ds
 	? $ds->classes_for( 'tag', array( 'element' => 'close-icon' ) )
 	: 'cds--tag__close-icon';
+
+// A design system may give the label or the dismiss control no class; then
+// it carries no class attribute at all.
+$tag_label_attr = $tag_label_class !== '' ? ' class="' . esc_attr( $tag_label_class ) . '"' : '';
+$tag_close_attr = $tag_close_class !== '' ? ' class="' . esc_attr( $tag_close_class ) . '"' : '';
 
 // A label too long for the tag is cut off with an ellipsis, as in Carbon,
 // and as in Carbon the full text stays reachable: every label carries it as
@@ -103,15 +108,15 @@ if ( $filter ) {
 	$dismiss_name = sprintf( __( 'Dismiss %s', 'awt-blocks' ), $label_title );
 	$dismiss      = $dismiss_url !== ''
 		? sprintf(
-			'<a href="%1$s" class="%2$s" aria-label="%3$s">%4$s</a>',
+			'<a href="%1$s"%2$s aria-label="%3$s">%4$s</a>',
 			esc_url( $dismiss_url ),
-			esc_attr( $tag_close_class ),
+			$tag_close_attr,
 			esc_attr( $dismiss_name ),
 			icon( 'close' )
 		)
 		: sprintf(
-			'<button type="button" class="%1$s" aria-label="%2$s" data-wp-on--click="actions.dismiss">%3$s</button>',
-			esc_attr( $tag_close_class ),
+			'<button type="button"%1$s aria-label="%2$s" data-wp-on--click="actions.dismiss">%3$s</button>',
+			$tag_close_attr,
 			esc_attr( $dismiss_name ),
 			icon( 'close' )
 		);
@@ -129,11 +134,11 @@ $link_attrs = $is_link
 	: '';
 
 printf(
-	'<%1$s %2$s%3$s><span class="%4$s" title="%7$s">%5$s</span>%6$s</%1$s>',
+	'<%1$s %2$s%3$s><span%4$s title="%7$s">%5$s</span>%6$s</%1$s>',
 	$tag_name, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- constrained to 'a' or 'span' above.
 	$wrapper_attrs, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() output is pre-escaped by core.
 	$link_attrs, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by html_attrs(), which escapes every attribute name and value.
-	esc_attr( $tag_label_class ),
+	$tag_label_attr, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with esc_attr().
 	wp_kses_post( $text ),
 	$dismiss, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with all dynamic parts escaped.
 	esc_attr( $label_title )
