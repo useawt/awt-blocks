@@ -43,6 +43,14 @@
  * Limitation, deliberate: if the page's header has no `awt/header-nav` there is
  * no menu button and no panel to fold into, and the links stay unreachable below
  * the breakpoint. All four shipped header presets pair the two.
+ *
+ * Nothing here depends on a design system's class names or breakpoints. The
+ * nav is the `<aside>`'s own `<nav>` child, and the width it folds at comes
+ * from the `--awt-side-nav-fold` CSS custom property on the `<aside>`, so a
+ * design system whose header menu button appears at a different width sets its
+ * own. theme.css sets Carbon's; it must match the `max-width` of the media query
+ * there that hides the docked nav, because CSS cannot use a custom property in
+ * a media query.
  */
 
 import { store, getElement } from '@wordpress/interactivity';
@@ -50,7 +58,8 @@ import { store, getElement } from '@wordpress/interactivity';
 // Carbon's `lg` breakpoint, expressed the way Carbon's own compiled media
 // queries do (`max-width: 65.98rem`), so the JS flips on exactly the same edge
 // the CSS does. Off-by-one here would either double up the nav or drop it.
-const NARROW = '(max-width: 65.98rem)';
+// Used when `--awt-side-nav-fold` is unset or not a length.
+const DEFAULT_FOLD = '65.98rem';
 
 store( 'awt/side-nav', {
 	callbacks: {
@@ -59,7 +68,7 @@ store( 'awt/side-nav', {
 			if ( ! aside ) {
 				return;
 			}
-			const nav = aside.querySelector( '.cds--side-nav__navigation' );
+			const nav = aside.querySelector( ':scope > nav' );
 			// The header and its menu are found by what they are, not by a
 			// design system's class names: the <header> around the header nav
 			// block, and the <nav> in that block's own wrapper.
@@ -73,7 +82,16 @@ store( 'awt/side-nav', {
 				return;
 			}
 
-			const mq = aside.ownerDocument.defaultView.matchMedia( NARROW );
+			const view = aside.ownerDocument.defaultView;
+			const fold =
+				view
+					.getComputedStyle( aside )
+					.getPropertyValue( '--awt-side-nav-fold' )
+					.trim() || DEFAULT_FOLD;
+			let mq = view.matchMedia( `(max-width: ${ fold })` );
+			if ( mq.media === 'not all' ) {
+				mq = view.matchMedia( `(max-width: ${ DEFAULT_FOLD })` );
+			}
 			const sync = () => {
 				if ( mq.matches ) {
 					if ( nav.parentElement !== drawer ) {
