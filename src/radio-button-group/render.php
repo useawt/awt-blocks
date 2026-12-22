@@ -14,6 +14,7 @@ declare( strict_types = 1 );
 use function AWT\Blocks\Render\classnames;
 use function AWT\Blocks\Render\unique_id;
 use function AWT\Blocks\Render\describedby;
+use function AWT\Blocks\Render\icon;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -74,11 +75,19 @@ if ( $legend !== '' ) {
 	$html .= '<legend class="' . esc_attr( $rbg_legend_class ) . '">' . wp_kses_post( $legend ) . '</legend>';
 }
 $html .= $content;
+// The message sits in Carbon's `__validation-msg` with Carbon's error icon. It
+// stays inside the fieldset, which is the block itself, and style.scss shows it
+// there: Carbon shows it only as the fieldset's next sibling, so before this
+// it rendered with `display: none` (found 2026-12-22). The icon is decorative.
+if ( $invalid ) {
+	$html .= '<div class="cds--radio-button__validation-msg">' . icon( 'warning--filled', 16, 'cds--radio-button__invalid-icon' );
+	if ( $invalid_text !== '' ) {
+		$html .= '<div id="' . esc_attr( $invalid_id ) . '" class="' . esc_attr( $rbg_error_class ) . '">' . wp_kses_post( $invalid_text ) . '</div>';
+	}
+	$html .= '</div>';
+}
 if ( $helper_text !== '' ) {
 	$html .= '<div id="' . esc_attr( $helper_id ) . '" class="' . esc_attr( $rbg_helper_class ) . '">' . wp_kses_post( $helper_text ) . '</div>';
-}
-if ( $invalid && $invalid_text !== '' ) {
-	$html .= '<div id="' . esc_attr( $invalid_id ) . '" class="' . esc_attr( $rbg_error_class ) . '">' . wp_kses_post( $invalid_text ) . '</div>';
 }
 $html .= '</fieldset>';
 

@@ -434,9 +434,21 @@ const PROBES = [
 		nth: 1,
 	},
 	{
+		// Its message was on the page but hidden until 2026-12-22, and still
+		// read out through `aria-describedby`; `desc` is the point of these two.
+		page: 'forms',
+		key: 'checkbox (invalid)',
+		sel: '.cds--checkbox-wrapper--invalid',
+	},
+	{
 		page: 'forms',
 		key: 'radio-button-group',
 		sel: '.cds--radio-button-group',
+	},
+	{
+		page: 'forms',
+		key: 'radio-button-group (invalid)',
+		sel: '.cds--radio-button-group--invalid',
 	},
 	{
 		page: 'forms',

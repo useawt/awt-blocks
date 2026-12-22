@@ -172,6 +172,16 @@
 				"    none [ignored: uninteresting]",
 				"      StaticText \"Select all regions\""
 			],
+			"forms/checkbox (invalid)": [
+				"generic",
+				"  checkbox \"I accept the terms\" desc=\"Accept the terms to continue.\" checked=false invalid=true",
+				"  LabelText",
+				"    none [ignored: uninteresting]",
+				"      StaticText \"I accept the terms\"",
+				"  none [ignored: uninteresting]",
+				"    generic",
+				"      StaticText \"Accept the terms to continue.\""
+			],
 			"forms/dropdown (helper text)": [
 				"none [ignored: uninteresting]",
 				"  LabelText",
@@ -224,6 +234,26 @@
 				"      none [ignored: uninteresting]",
 				"      none [ignored: uninteresting]",
 				"        StaticText \"Yearly\""
+			],
+			"forms/radio-button-group (invalid)": [
+				"group \"Contact method\" desc=\"Choose a contact method.\" invalid=false",
+				"  Legend",
+				"    StaticText \"Contact method\"",
+				"  generic",
+				"    radio \"Email\" checked=false invalid=false",
+				"    LabelText",
+				"      none [ignored: uninteresting]",
+				"      none [ignored: uninteresting]",
+				"        StaticText \"Email\"",
+				"  generic",
+				"    radio \"Phone\" checked=false invalid=false",
+				"    LabelText",
+				"      none [ignored: uninteresting]",
+				"      none [ignored: uninteresting]",
+				"        StaticText \"Phone\"",
+				"  none [ignored: uninteresting]",
+				"    generic",
+				"      StaticText \"Choose a contact method.\""
 			],
 			"forms/select (invalid)": [
 				"generic",
@@ -657,6 +687,16 @@
 				"    none [ignored: uninteresting]",
 				"      StaticText \"Select all regions\""
 			],
+			"forms/checkbox (invalid)": [
+				"generic",
+				"  checkbox \"I accept the terms\" desc=\"Accept the terms to continue.\" checked=false invalid=true",
+				"  LabelText",
+				"    none [ignored: uninteresting]",
+				"      StaticText \"I accept the terms\"",
+				"  none [ignored: uninteresting]",
+				"    generic",
+				"      StaticText \"Accept the terms to continue.\""
+			],
 			"forms/dropdown (helper text)": [
 				"none [ignored: uninteresting]",
 				"  LabelText",
@@ -709,6 +749,26 @@
 				"      none [ignored: uninteresting]",
 				"      none [ignored: uninteresting]",
 				"        StaticText \"Yearly\""
+			],
+			"forms/radio-button-group (invalid)": [
+				"group \"Contact method\" desc=\"Choose a contact method.\" invalid=false",
+				"  Legend",
+				"    StaticText \"Contact method\"",
+				"  generic",
+				"    radio \"Email\" checked=false invalid=false",
+				"    LabelText",
+				"      none [ignored: uninteresting]",
+				"      none [ignored: uninteresting]",
+				"        StaticText \"Email\"",
+				"  generic",
+				"    radio \"Phone\" checked=false invalid=false",
+				"    LabelText",
+				"      none [ignored: uninteresting]",
+				"      none [ignored: uninteresting]",
+				"        StaticText \"Phone\"",
+				"  none [ignored: uninteresting]",
+				"    generic",
+				"      StaticText \"Choose a contact method.\""
 			],
 			"forms/select (invalid)": [
 				"generic",

@@ -7,3 +7,24 @@
 
 @use '@carbon/styles/scss/components/radio-button';
 @use '@carbon/styles/scss/components/form';
+@use '@carbon/styles/scss/spacing' as *;
+@use '@carbon/styles/scss/theme' as *;
+
+// The group is the block's own <fieldset>, so its error message sits inside
+// it, after the radio buttons. Carbon shows the message only as the
+// fieldset's next sibling (`--invalid + __validation-msg`); these are its
+// rules for the message inside, on a row of its own.
+.cds--radio-button-group--invalid > .cds--radio-button__validation-msg {
+	display: flex;
+	flex-basis: 100%;
+	margin-block-start: 0;
+}
+
+.cds--radio-button-group--invalid > .cds--radio-button__validation-msg .cds--form-requirement {
+	display: block;
+	overflow: visible;
+	margin-block-start: 0;
+	margin-inline-start: $spacing-03;
+	max-block-size: 100%;
+	color: $text-error;
+}

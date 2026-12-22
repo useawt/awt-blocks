@@ -163,9 +163,14 @@ const FORMS = `
 <!-- wp:awt/text-input {"label":"Fluid field","name":"fluid","fluid":true} /-->
 <!-- wp:awt/checkbox {"label":"Email me product updates","name":"updates"} /-->
 <!-- wp:awt/checkbox {"label":"Select all regions","name":"regions","indeterminate":true} /-->
+<!-- wp:awt/checkbox {"label":"I accept the terms","name":"terms","required":true,"invalid":true,"invalidText":"Accept the terms to continue."} /-->
 <!-- wp:awt/radio-button-group {"legend":"Billing period","name":"billing"} -->
 <!-- wp:awt/radio-button {"label":"Monthly","value":"monthly","checked":true} /-->
 <!-- wp:awt/radio-button {"label":"Yearly","value":"yearly"} /-->
+<!-- /wp:awt/radio-button-group -->
+<!-- wp:awt/radio-button-group {"legend":"Contact method","name":"contact","invalid":true,"invalidText":"Choose a contact method."} -->
+<!-- wp:awt/radio-button {"label":"Email","value":"email"} /-->
+<!-- wp:awt/radio-button {"label":"Phone","value":"phone"} /-->
 <!-- /wp:awt/radio-button-group -->
 <!-- wp:awt/toggle {"label":"Two-factor authentication","name":"twofa","toggled":true} /-->
 <!-- A field nobody typed a label into: new fields start empty, and an empty
