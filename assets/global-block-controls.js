@@ -232,6 +232,19 @@
 		'core/heading': '05',
 	};
 
+	// An AWT block's default step: the attribute's registered default, which
+	// the server's `awt_spacing_default` filter sets per block
+	// (global-controls.php), so the canvas and the panel agree with the page.
+	function awtSpacingDefault( name ) {
+		const t = getBlockType( name );
+		const d =
+			t &&
+			t.attributes &&
+			t.attributes.awtSpacing &&
+			t.attributes.awtSpacing.default;
+		return /^(0[1-9]|1[0-3])$/.test( d ) ? d : SPACING_DEFAULT;
+	}
+
 	function coreSpacingDefault( name ) {
 		return CORE_SPACING_DEFAULTS[ name ] || '';
 	}
@@ -340,7 +353,7 @@
 			const rawSpacing = props.attributes && props.attributes.awtSpacing;
 			let spacing = rawSpacing;
 			if ( rawSpacing === undefined || rawSpacing === null ) {
-				spacing = mode === 'awt' ? SPACING_DEFAULT : '';
+				spacing = mode === 'awt' ? awtSpacingDefault( props.name ) : '';
 			}
 			// Core blocks get an explicit "None" choice so the author can keep
 			// the theme's natural spacing; AWT blocks always carry a token.
@@ -369,7 +382,18 @@
 								return { value: o.value, label };
 							} )
 					  )
-					: SPACING_OPTIONS;
+					: SPACING_OPTIONS.map( function ( o ) {
+							// Mark the block's own default, which a design
+							// system may have moved off spacing-05.
+							const plain = o.label.replace( ' (default)', '' );
+							return {
+								value: o.value,
+								label:
+									o.value === awtSpacingDefault( props.name )
+										? plain + ' (default)'
+										: plain,
+							};
+					  } );
 			const scale = applyFilters(
 				'awt.spacingScale',
 				{
@@ -507,7 +531,7 @@
 			const raw = props.attributes && props.attributes.awtSpacing;
 			let spacing = raw;
 			if ( raw === undefined || raw === null || raw === '' ) {
-				spacing = mode === 'awt' ? SPACING_DEFAULT : '';
+				spacing = mode === 'awt' ? awtSpacingDefault( props.name ) : '';
 			}
 			if ( ! spacing ) {
 				return el( BlockListBlock, props ); // core block with no token chosen

@@ -53,7 +53,7 @@ add_filter(
 		if ( ! isset( $args['attributes']['awtSpacing'] ) ) {
 			$args['attributes']['awtSpacing'] = array(
 				'type'    => 'string',
-				'default' => SPACING_DEFAULT,
+				'default' => spacing_default( $name ),
 			);
 		}
 		return $args;
@@ -754,6 +754,18 @@ add_filter(
 );
 
 /**
+ * The spacing step an AWT block gets when none is saved: SPACING_DEFAULT,
+ * unless the `awt_spacing_default` filter names another for this block. It is
+ * the attribute's registered default too, so the editor shows the same step
+ * and leaves it out of the saved block the same way.
+ *
+ * @param string $name Block name, such as 'awt/text-input'.
+ */
+function spacing_default( string $name ): string {
+	return clamp_token( apply_filters( 'awt_spacing_default', SPACING_DEFAULT, $name ) );
+}
+
+/**
  * Normalize a spacing token to one of 01–13, falling back to the default.
  *
  * @param mixed $token Raw token value.
@@ -795,7 +807,7 @@ add_filter(
 		if ( $name === 'awt/section' && ! empty( $block['attrs']['noGapBelow'] ) ) {
 			$class = 'awt-spacing-none';
 		} else {
-			$token = clamp_token( $block['attrs']['awtSpacing'] ?? SPACING_DEFAULT );
+			$token = clamp_token( $block['attrs']['awtSpacing'] ?? spacing_default( $name ) );
 			$class = 'awt-spacing-' . $token;
 		}
 
