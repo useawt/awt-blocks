@@ -793,3 +793,43 @@ describe( 'clean content', () => {
 		expect( runChecks( tree, ctx() ) ).toHaveLength( 0 );
 	} );
 } );
+
+describe( '#18 icon-only Link with no accessible name (Error)', () => {
+	test( 'fires on a Link with an icon and no text', () => {
+		const f = runChecks(
+			[ B( 'awt/link', { text: '', iconName: 'download', href: '/f' } ) ],
+			ctx()
+		);
+		expect( has( f, 18 ) ).toBe( true );
+	} );
+	test( 'silent when the Link has text', () => {
+		const f = runChecks(
+			[
+				B( 'awt/link', {
+					text: 'Download',
+					iconName: 'download',
+					href: '/f',
+				} ),
+			],
+			ctx()
+		);
+		expect( has( f, 18 ) ).toBe( false );
+	} );
+	test( 'silent when the Accessibility panel names it', () => {
+		const f = runChecks(
+			[
+				B( 'awt/link', {
+					text: '',
+					iconName: 'download',
+					ariaLabel: 'Download the report',
+				} ),
+			],
+			ctx()
+		);
+		expect( has( f, 18 ) ).toBe( false );
+	} );
+	test( 'silent with no icon (the block renders nothing)', () => {
+		const f = runChecks( [ B( 'awt/link', { text: '' } ) ], ctx() );
+		expect( has( f, 18 ) ).toBe( false );
+	} );
+} );

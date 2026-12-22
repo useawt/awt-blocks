@@ -777,6 +777,36 @@ export function checkSvgName( blocks ) {
 	return out;
 }
 
+// #18 — An AWT Link with an icon and no text, and no name from the
+// Accessibility panel. Its icon is decorative (hidden from screen readers), so
+// the link reaches the page with no accessible name and screen readers can only
+// say "link" (axe link-name; reported 2026-12-22).
+export function checkUnnamedIconLinks( blocks ) {
+	const out = [];
+	for ( const b of blocks ) {
+		if ( b.name !== 'awt/link' || ! attr( b, 'iconName', '' ) ) {
+			continue;
+		}
+		const text = String( attr( b, 'text', '' ) )
+			.replace( /<[^>]*>/g, '' )
+			.trim();
+		const named =
+			String( attr( b, 'ariaLabel', '' ) ).trim() ||
+			String( attr( b, 'ariaLabelledby', '' ) ).trim();
+		if ( ! text && ! named ) {
+			out.push( {
+				clientId: b.clientId,
+				checkId: 18,
+				severity: SEVERITY.ERROR,
+				title: 'Link has no accessible name',
+				description:
+					'This link shows only an icon, which screen readers skip, so they can’t say where it leads. Add link text, or set Accessible name (aria-label) in the block’s settings, under Accessibility.',
+			} );
+		}
+	}
+	return out;
+}
+
 /* ------------------------------------------------------------------ *
  * Registry
  * ------------------------------------------------------------------ */
@@ -802,6 +832,7 @@ export const WAVE_C_CHECKS = [
 	checkMarkContrast,
 	checkTableHeaders,
 	checkSvgName,
+	checkUnnamedIconLinks,
 ];
 
 export const ALL_CHECKS = [

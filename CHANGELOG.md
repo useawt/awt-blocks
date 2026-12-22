@@ -21,6 +21,8 @@
 ### [Improvement]
 
 - The Footer section block no longer shows an Icon setting, which had no effect.
+- The accessibility checks in the editor now flag a Link block that shows only an icon and has no
+  accessible name.
 
 ## 2026.12.5 (2026-12-22)
 
