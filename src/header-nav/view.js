@@ -77,8 +77,16 @@ const COLLAPSED = 'awt-header-collapsed';
 // transition in the header underneath it — see the note there.
 const MEASURING = 'awt-header-measuring';
 
+// The header, its nav and a submenu's title are found by what they are, never
+// by a design system's class names, so the menu works whichever system draws
+// it: the header is the <header> around the nav block, the nav is the <nav> in
+// the block's own `awt-header-nav` wrapper, and a submenu's title is the
+// control in it that names the submenu list with `aria-controls`.
+const headerOf = ( el ) => el?.closest( 'header' );
+const navIn = ( header ) => header?.querySelector( '.awt-header-nav > nav' );
+
 function fitHeader() {
-	const header = document.querySelector( '.cds--header' );
+	const header = headerOf( document.querySelector( '.awt-header-nav' ) );
 	if ( ! header ) {
 		return;
 	}
@@ -156,7 +164,7 @@ const isVisible = ( el ) =>
 const menuItems = ( nav ) =>
 	[ ...nav.querySelectorAll( FOCUSABLE ) ].filter( isVisible );
 const triggerOf = ( el ) =>
-	el?.closest( '.cds--header' )?.querySelector( '.awt-header-nav__trigger' );
+	headerOf( el )?.querySelector( '.awt-header-nav__trigger' );
 
 const { state } = store( 'awt/header-nav', {
 	state: {
@@ -191,9 +199,7 @@ const { state } = store( 'awt/header-nav', {
 			if ( event.key !== 'Tab' || event.shiftKey || ! state.navOpen ) {
 				return;
 			}
-			const nav = getElement()
-				.ref?.closest( '.cds--header' )
-				?.querySelector( '.cds--header__nav' );
+			const nav = navIn( headerOf( getElement().ref ) );
 			const items = nav ? menuItems( nav ) : [];
 			if ( ! items.length ) {
 				return;
@@ -307,7 +313,7 @@ const { state } = store( 'awt/header-nav', {
 			}
 			ctx.submenuOpen = false;
 			getElement()
-				.ref?.querySelector( '.cds--header__menu-title' )
+				.ref?.querySelector( ':scope > [aria-controls]' )
 				?.focus();
 		} ),
 	},
@@ -343,12 +349,12 @@ const { state } = store( 'awt/header-nav', {
 
 		relocateTrigger() {
 			const el = getElement().ref;
-			const header = el?.closest( '.cds--header' );
+			const header = headerOf( el );
 			if ( ! header ) {
 				return;
 			}
 			const skip = header.querySelector(
-				'.cds--skip-to-content, .awt-skip-link, a[class*="skip"]'
+				'.wp-block-awt-skip-link, .cds--skip-to-content, .awt-skip-link, a[class*="skip"]'
 			);
 			const anchor =
 				skip && skip.parentElement === header

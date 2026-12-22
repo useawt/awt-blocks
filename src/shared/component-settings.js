@@ -70,9 +70,16 @@ export function withSavedValue( options, value, all ) {
  * @param {string}   props.component     Component name, such as 'button'.
  * @param {Object}   props.attributes    The block's attributes.
  * @param {Function} props.setAttributes The block's setAttributes.
+ * @param {boolean}  props.inset         Pad the notes, for a sidebar with no
+ *                                       panel around them.
  * @return {Element|null} The notices.
  */
-export function ComponentNotes( { component, attributes, setAttributes } ) {
+export function ComponentNotes( {
+	component,
+	attributes,
+	setAttributes,
+	inset = false,
+} ) {
 	const notes = applyFilters( 'awt.componentNotes', [], {
 		component,
 		attributes,
@@ -81,7 +88,12 @@ export function ComponentNotes( { component, attributes, setAttributes } ) {
 		return null;
 	}
 	return (
-		<div style={ { marginBlockEnd: '16px' } }>
+		<div
+			style={ {
+				marginBlockEnd: '16px',
+				paddingInline: inset ? '16px' : undefined,
+			} }
+		>
 			{ notes
 				.filter( ( note ) => note && note.message )
 				.map( ( note, i ) => (

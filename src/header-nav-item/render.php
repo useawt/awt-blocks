@@ -38,8 +38,6 @@ $aria_current = $is_current ? 'page' : current_state( $href, $match_mode );
 // The list item keeps just the "none" role (which most browsers already
 // imply for a list item here) — Carbon puts its submenu class on the list
 // item only when there is a submenu, not for plain items.
-$wrapper_attrs = get_block_wrapper_attributes();
-
 $current_attr = $aria_current ? sprintf( ' aria-current="%s"', esc_attr( $aria_current ) ) : '';
 
 // §A: the <a> link class comes from the active design system (shares the
@@ -47,15 +45,19 @@ $current_attr = $aria_current ? sprintf( ' aria-current="%s"', esc_attr( $aria_c
 $ds = function_exists( '\\AWT\\Theme\\DesignSystem\\get_active' ) ? \AWT\Theme\DesignSystem\get_active() : null;
 
 // A section link (aria-current="true") gets Carbon's current-item class, which
-// draws the same underline as aria-current="page".
+// draws the same underline as aria-current="page". The current page itself
+// (aria-current="page") is passed too, for systems that mark it by class.
 $is_active  = 'true' === $aria_current;
-$link_class = $ds ? $ds->classes_for(
-	'header-nav',
-	array(
-		'element'  => 'menu-item',
-		'isActive' => $is_active,
-	)
-) : 'cds--header__menu-item' . ( $is_active ? ' cds--header__menu-item--current' : '' );
+$is_page    = 'page' === $aria_current;
+$state      = array(
+	'isActive'  => $is_active,
+	'isCurrent' => $is_page,
+);
+$link_class = $ds ? $ds->classes_for( 'header-nav', array( 'element' => 'menu-item' ) + $state ) : 'cds--header__menu-item' . ( $is_active ? ' cds--header__menu-item--current' : '' );
+
+// The <li> asks too. Carbon gives it no class, so its markup is unchanged.
+$item_class    = $ds ? $ds->classes_for( 'header-nav', array( 'element' => 'item' ) + $state ) : '';
+$wrapper_attrs = get_block_wrapper_attributes( $item_class !== '' ? array( 'class' => $item_class ) : array() );
 
 printf(
 	'<li %1$s><a class="%2$s" href="%3$s"%4$s>%5$s</a></li>',

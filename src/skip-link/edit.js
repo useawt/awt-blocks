@@ -1,6 +1,8 @@
 import { __ } from '@wordpress/i18n';
 import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
 import { PanelBody, TextControl } from '@wordpress/components';
+import classesFor from '../shared/classes-for';
+import { ComponentNotes } from '../shared/component-settings';
 
 export default function Edit( { attributes, setAttributes, isSelected } ) {
 	const { targetId, text } = attributes;
@@ -41,7 +43,7 @@ export default function Edit( { attributes, setAttributes, isSelected } ) {
 	};
 	const blockProps = useBlockProps( {
 		className:
-			'cds--skip-to-content' +
+			classesFor( 'skip-link' ) +
 			( isSelected ? ' awt-skip-link-preview' : '' ),
 		style: isSelected ? visibleStyle : hiddenStyle,
 	} );
@@ -53,6 +55,11 @@ export default function Edit( { attributes, setAttributes, isSelected } ) {
 					title={ __( 'Skip link', 'awt-blocks' ) }
 					initialOpen={ true }
 				>
+					<ComponentNotes
+						component="skip-link"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
 					<TextControl
 						label={ __( 'Link text', 'awt-blocks' ) }
 						value={ text }

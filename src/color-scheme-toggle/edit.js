@@ -6,6 +6,12 @@ import {
 	TextControl,
 	Notice,
 } from '@wordpress/components';
+import classesFor from '../shared/classes-for';
+import {
+	componentOptions,
+	withSavedValue,
+	ComponentNotes,
+} from '../shared/component-settings';
 
 const KIND_OPTIONS = [
 	{ value: 'icon-only', label: __( 'Icon only', 'awt-blocks' ) },
@@ -47,24 +53,39 @@ const SunIcon = () => (
 	</svg>
 );
 
-// Mirror render.php: segmented kind → role=group div with 3 buttons;
-// icon-only / with-label → single <button> with .cds--header__action sizing.
-// All visual rules live in theme.css so editor and published match.
-const CLASS_BY_KIND = {
-	segmented: 'awt-color-scheme-toggle awt-color-scheme-toggle--segmented',
-	'with-label':
-		'awt-color-scheme-toggle awt-color-scheme-toggle--with-label cds--header__action',
-	'icon-only':
-		'awt-color-scheme-toggle awt-color-scheme-toggle--icon-only cds--header__action',
-};
+// Mirror render.php: segmented kind: role=group div with 3 buttons;
+// icon-only / with-label: a single <button> that also takes the header
+// action's class from the active design system (src/shared/classes-for.js),
+// as render.php does. All visual rules live in theme.css so editor and
+// published match.
+const classByKind = ( kind ) =>
+	kind === 'segmented'
+		? 'awt-color-scheme-toggle awt-color-scheme-toggle--segmented'
+		: [
+				'awt-color-scheme-toggle',
+				kind === 'with-label'
+					? 'awt-color-scheme-toggle--with-label'
+					: 'awt-color-scheme-toggle--icon-only',
+				classesFor( 'header-action', {} ),
+		  ]
+				.filter( Boolean )
+				.join( ' ' );
 
 export default function Edit( { attributes, setAttributes } ) {
 	const { kind, lightLabel, darkLabel, autoLabel } = attributes;
 	const isSegmented = kind === 'segmented';
 
 	const blockProps = useBlockProps( {
-		className: CLASS_BY_KIND[ kind ] || CLASS_BY_KIND[ 'icon-only' ],
+		className: classByKind( kind ),
 	} );
+	// The kinds this sidebar offers, after `awt.componentOptions`
+	// (src/shared/component-settings.js); `null` leaves the control out.
+	const kindChoices = componentOptions(
+		'color-scheme-toggle',
+		'kind',
+		KIND_OPTIONS,
+		attributes
+	);
 
 	return (
 		<>
@@ -73,12 +94,23 @@ export default function Edit( { attributes, setAttributes } ) {
 					title={ __( 'Color scheme toggle', 'awt-blocks' ) }
 					initialOpen={ true }
 				>
-					<SelectControl
-						label={ __( 'Kind', 'awt-blocks' ) }
-						value={ kind }
-						options={ KIND_OPTIONS }
-						onChange={ ( v ) => setAttributes( { kind: v } ) }
+					<ComponentNotes
+						component="color-scheme-toggle"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
 					/>
+					{ kindChoices && (
+						<SelectControl
+							label={ __( 'Kind', 'awt-blocks' ) }
+							value={ kind }
+							options={ withSavedValue(
+								kindChoices,
+								kind,
+								KIND_OPTIONS
+							) }
+							onChange={ ( v ) => setAttributes( { kind: v } ) }
+						/>
+					) }
 					<TextControl
 						label={ __( 'Light mode label', 'awt-blocks' ) }
 						value={ lightLabel }

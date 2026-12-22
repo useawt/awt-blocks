@@ -10,6 +10,12 @@
      markdownlint enforces the structure in CI. Newest release first.
      The Unreleased section accumulates entries between releases. -->
 
+## Unreleased
+
+### [Improvement]
+
+- The Footer section block no longer shows an Icon setting, which had no effect.
+
 ## 2026.12.5 (2026-12-22)
 
 ### [A11y]

@@ -7,6 +7,8 @@ import {
 } from '@wordpress/block-editor';
 import { PanelBody, TextControl } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
+import classesFor from '../shared/classes-for';
+import { ComponentNotes } from '../shared/component-settings';
 
 const ALLOWED = [ 'awt/header-nav-item' ];
 const TEMPLATE = [
@@ -37,7 +39,9 @@ export default function Edit( {
 	);
 	const open = isSelected || hasSelectedChild;
 
-	const blockProps = useBlockProps( { className: 'cds--header__submenu' } );
+	const blockProps = useBlockProps( {
+		className: classesFor( 'header-nav', { element: 'submenu' } ),
+	} );
 
 	// Mirror render.php's <ul class="cds--header__menu">. When open we force it
 	// static + in-flow (inline styles beat Carbon's stylesheet) so the children
@@ -45,7 +49,7 @@ export default function Edit( {
 	// Carbon's bundled CSS hide it (its reveal is keyed on aria-expanded="true").
 	const innerBlocksProps = useInnerBlocksProps(
 		{
-			className: 'cds--header__menu',
+			className: classesFor( 'header-nav', { element: 'menu' } ),
 			'aria-label': ariaLabel || text || __( 'Menu', 'awt-blocks' ),
 			style: open
 				? {
@@ -67,6 +71,11 @@ export default function Edit( {
 					title={ __( 'Header menu', 'awt-blocks' ) }
 					initialOpen={ true }
 				>
+					<ComponentNotes
+						component="header-menu"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
 					<TextControl
 						label={ __(
 							'Accessible name (aria-label)',
@@ -86,7 +95,9 @@ export default function Edit( {
 			<li { ...blockProps }>
 				{ /* eslint-disable-next-line jsx-a11y/anchor-is-valid -- preview mirrors Carbon's header-menu reference markup (anchor with role=button), which render.php ships; the href is inert in the editor */ }
 				<a
-					className="cds--header__menu-item cds--header__menu-title"
+					className={ classesFor( 'header-nav', {
+						element: 'menu-title',
+					} ) }
 					role="button"
 					aria-expanded={ open ? 'true' : 'false' }
 					href="#"
@@ -103,7 +114,9 @@ export default function Edit( {
 						allowedFormats={ [] }
 					/>
 					<svg
-						className="cds--header__menu-arrow"
+						className={ classesFor( 'header-nav', {
+							element: 'menu-arrow',
+						} ) }
 						focusable="false"
 						preserveAspectRatio="xMidYMid meet"
 						fill="currentColor"

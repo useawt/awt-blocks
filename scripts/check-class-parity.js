@@ -107,8 +107,6 @@ const ALLOWED = {
 			'The mobile menu toggle is render-only — the editor previews the desktop nav.',
 		'cds--header__menu-toggle__hidden':
 			'Mobile toggle state, render-only as above.',
-		'cds--header__menu-item--current':
-			'Set only when the page being shown sits beneath a section link (aria-current="true"). The editor shows no page, so it has no current state to draw, just as it never writes aria-current="page".',
 	},
 	modal: {
 		'cds--modal':
@@ -262,6 +260,71 @@ function jsMapperBody( js, component ) {
 	);
 }
 
+/**
+ * The elements a family's code asks a component for: `element: '<name>'` in
+ * each `classesFor( '<component>', … )` (JS) or `'element' => '<name>'` in
+ * each `classes_for( '<component>', … )` (PHP), and 'default' for a call with
+ * none. Null when any call names its element some other way (a variable), so
+ * the caller falls back to the whole mapper.
+ *
+ * @param {string}  code      The family's source.
+ * @param {string}  component Component name.
+ * @param {boolean} php       Read PHP calls instead of JS ones.
+ * @return {Set<string>|null} Element names, or null when not readable.
+ */
+function askedElements( code, component, php ) {
+	const call = php
+		? new RegExp(
+				`classes_for\\(\\s*'${ component }'\\s*(?:,\\s*([^;]*?))?\\)\\s*(?:[;:?]|\\))`,
+				'g'
+		  )
+		: new RegExp(
+				`classesFor\\(\\s*'${ component }'\\s*(?:,\\s*\\{([\\s\\S]*?)\\}\\s*)?\\)`,
+				'g'
+		  );
+	const literal = php
+		? /'element'\s*=>\s*'([a-z-]+)'/
+		: /element:\s*'([a-z-]+)'/;
+	const named = php ? /'element'/ : /element:/;
+	const out = new Set();
+	for ( const m of code.matchAll( call ) ) {
+		const args = m[ 1 ] || '';
+		const lit = args.match( literal );
+		if ( lit ) {
+			out.add( lit[ 1 ] );
+		} else if ( named.test( args ) ) {
+			return null;
+		} else {
+			out.add( 'default' );
+		}
+	}
+	return out;
+}
+
+/**
+ * Only the `case` branches of a mapper body that a family asks for (and the
+ * `default` branch for any it asks for by no name, or a name with no case).
+ * A body with no `switch` is returned whole.
+ *
+ * @param {string}           body     The mapper's body.
+ * @param {Set<string>|null} elements From `askedElements()`.
+ * @return {string} The branches read.
+ */
+function askedBranches( body, elements ) {
+	if ( ! elements || ! /switch\s*\(/.test( body ) ) {
+		return body;
+	}
+	const labels = [ ...body.matchAll( /case '([a-z-]+)':|default:/g ) ];
+	const branch = new Map();
+	labels.forEach( ( m, i ) => {
+		const end = i + 1 < labels.length ? labels[ i + 1 ].index : body.length;
+		branch.set( m[ 1 ] || 'default', body.slice( m.index, end ) );
+	} );
+	return [ ...elements ]
+		.map( ( e ) => branch.get( e ) ?? branch.get( 'default' ) ?? '' )
+		.join( ' ' );
+}
+
 function main() {
 	for ( const f of [ THEME_CSS, CARBON_PHP ] ) {
 		if ( ! fs.existsSync( f ) ) {
@@ -338,13 +401,52 @@ function main() {
 		// Render side is the family's render.php files PLUS the theme mapper they
 		// delegate to: most blocks call `$ds->classes_for()` and keep only a
 		// theme-absent fallback, so render.php alone badly under-reports.
+		// A block can ask for another component's classes (the colour scheme
+		// toggle asks for 'header-action'). When BOTH sides ask for it, read
+		// that component's mapper on both sides too; when only one does, read
+		// neither, so a half-migrated block is judged on its literals as before.
+		const asked = ( code, re ) =>
+			new Set( [ ...code.matchAll( re ) ].map( ( m ) => m[ 1 ] ) );
+		const renderAsked = asked( fam.render, /classes_for\(\s*'([a-z-]+)'/g );
+		const editAsked = asked( fam.edit, /classesFor\(\s*'([a-z-]+)'/g );
+		const shared = [ ...renderAsked ].filter(
+			( c ) => c !== component && editAsked.has( c )
+		);
+		// The family's own PHP mapper is read whole, as before; a borrowed
+		// component only in the branches the render asks for.
 		const renderSide = tokens(
-			fam.render + ' ' + mapperBody( carbonPhp, component )
+			fam.render +
+				' ' +
+				mapperBody( carbonPhp, component ) +
+				' ' +
+				shared
+					.map( ( c ) =>
+						askedBranches(
+							mapperBody( carbonPhp, c ),
+							askedElements( fam.render, c, true )
+						)
+					)
+					.join( ' ' )
 		);
 		// Edit side is the family's edit.js files PLUS the shared JS mapper,
 		// for previews that ask `classesFor()` instead of spelling classes out.
+		// The editor side reads only the branches the editor asks for: a
+		// mapper also holds elements only the page draws (the header nav's menu
+		// button), and reading it whole would credit the editor with them.
 		const editSide = tokens(
-			fam.edit + ' ' + jsMapperBody( classesForJs, component )
+			fam.edit +
+				' ' +
+				[
+					...( editAsked.has( component ) ? [ component ] : [] ),
+					...shared,
+				]
+					.map( ( c ) =>
+						askedBranches(
+							jsMapperBody( classesForJs, c ),
+							askedElements( fam.edit, c, false )
+						)
+					)
+					.join( ' ' )
 		);
 
 		// `view.js` contributes the runtime state the server never prints — the

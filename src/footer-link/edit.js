@@ -7,10 +7,14 @@ import {
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import { iconMaskImage } from '../shared/icon-preview-url';
 import LinkField from '../shared/link-field';
+import classesFor from '../shared/classes-for';
+import { ComponentNotes } from '../shared/component-settings';
 
 export default function Edit( { attributes, setAttributes } ) {
 	const { text, href, external } = attributes;
-	const blockProps = useBlockProps( { className: 'cds--footer__link' } );
+	const blockProps = useBlockProps( {
+		className: classesFor( 'footer', { element: 'link' } ),
+	} );
 
 	return (
 		<>
@@ -19,6 +23,11 @@ export default function Edit( { attributes, setAttributes } ) {
 					title={ __( 'Footer link', 'awt-blocks' ) }
 					initialOpen={ true }
 				>
+					<ComponentNotes
+						component="footer-link"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
 					<LinkField
 						label={ __( 'Link URL', 'awt-blocks' ) }
 						value={ href }
@@ -41,7 +50,7 @@ export default function Edit( { attributes, setAttributes } ) {
 			</InspectorControls>
 			<li { ...blockProps }>
 				<a
-					className="cds--link"
+					className={ classesFor( 'footer', { element: 'anchor' } ) }
 					href={ href || '#' }
 					onClick={ ( e ) => e.preventDefault() }
 				>

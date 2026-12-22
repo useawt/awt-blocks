@@ -6,6 +6,8 @@ import {
 } from '@wordpress/block-editor';
 import { PanelBody, SelectControl, ToggleControl } from '@wordpress/components';
 import LinkField from '../shared/link-field';
+import classesFor from '../shared/classes-for';
+import { ComponentNotes } from '../shared/component-settings';
 
 export default function Edit( { attributes, setAttributes } ) {
 	const { text, href, isCurrent, matchMode } = attributes;
@@ -14,7 +16,15 @@ export default function Edit( { attributes, setAttributes } ) {
 	// editor markup put that class on the <li> and an invented
 	// `cds--header__menu-item-link` (which doesn't exist in Carbon's CSS) on
 	// the <a>, so editor nav items rendered as unstyled blue underlined links.
-	const blockProps = useBlockProps();
+	// Both ask the active design system (src/shared/classes-for.js), with the
+	// state render.php passes. The editor cannot tell which page a visitor is
+	// on, so only the "Always mark as the current page" setting counts here.
+	const state = { isActive: false, isCurrent: !! isCurrent };
+	const blockProps = useBlockProps( {
+		className:
+			classesFor( 'header-nav', { element: 'item', ...state } ) ||
+			undefined,
+	} );
 
 	return (
 		<>
@@ -23,6 +33,11 @@ export default function Edit( { attributes, setAttributes } ) {
 					title={ __( 'Nav item', 'awt-blocks' ) }
 					initialOpen={ true }
 				>
+					<ComponentNotes
+						component="header-nav-item"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
 					<LinkField
 						label={ __( 'Link URL', 'awt-blocks' ) }
 						value={ href }
@@ -72,7 +87,10 @@ export default function Edit( { attributes, setAttributes } ) {
 			</InspectorControls>
 			<li { ...blockProps }>
 				<a
-					className="cds--header__menu-item"
+					className={ classesFor( 'header-nav', {
+						element: 'menu-item',
+						...state,
+					} ) }
 					href={ href || '#' }
 					onClick={ ( e ) => e.preventDefault() }
 				>

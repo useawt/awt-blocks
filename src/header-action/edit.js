@@ -3,6 +3,12 @@ import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
 import { PanelBody, TextControl, SelectControl } from '@wordpress/components';
 import IconPicker, { iconMaskImage } from '../shared/icon-picker';
 import LinkField from '../shared/link-field';
+import classesFor from '../shared/classes-for';
+import {
+	componentOptions,
+	withSavedValue,
+	ComponentNotes,
+} from '../shared/component-settings';
 
 const KIND_OPTIONS = [
 	{ value: 'icon-only', label: __( 'Icon only', 'awt-blocks' ) },
@@ -16,15 +22,21 @@ export default function Edit( { attributes, setAttributes } ) {
 	// (same CSS for editor + published) — no inline styles here.
 	const hasLabel = kind === 'with-label' && !! label;
 	const blockProps = useBlockProps( {
-		className: hasLabel
-			? 'cds--header__action cds--header__action--with-label'
-			: 'cds--header__action',
+		className: classesFor( 'header-action', { with_label: hasLabel } ),
 	} );
+	// The kinds this sidebar offers, after `awt.componentOptions`
+	// (src/shared/component-settings.js); `null` leaves the control out.
+	const kindChoices = componentOptions(
+		'header-action',
+		'kind',
+		KIND_OPTIONS,
+		attributes
+	);
 
 	const iconNode = iconName && (
 		<span
 			aria-hidden="true"
-			className="cds--header__action-icon"
+			className={ classesFor( 'header-action', { element: 'icon' } ) }
 			style={ {
 				display: 'inline-block',
 				width: '1.25rem',
@@ -46,7 +58,13 @@ export default function Edit( { attributes, setAttributes } ) {
 		<>
 			{ iconNode }
 			{ hasLabel && (
-				<span className="cds--header__action-label">{ label }</span>
+				<span
+					className={ classesFor( 'header-action', {
+						element: 'label',
+					} ) }
+				>
+					{ label }
+				</span>
 			) }
 		</>
 	);
@@ -60,6 +78,11 @@ export default function Edit( { attributes, setAttributes } ) {
 					title={ __( 'Header action', 'awt-blocks' ) }
 					initialOpen={ true }
 				>
+					<ComponentNotes
+						component="header-action"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
 					<IconPicker
 						label={ __( 'Icon', 'awt-blocks' ) }
 						value={ iconName }
@@ -78,14 +101,20 @@ export default function Edit( { attributes, setAttributes } ) {
 							setAttributes( { label: value } )
 						}
 					/>
-					<SelectControl
-						label={ __( 'Kind', 'awt-blocks' ) }
-						value={ kind }
-						options={ KIND_OPTIONS }
-						onChange={ ( value ) =>
-							setAttributes( { kind: value } )
-						}
-					/>
+					{ kindChoices && (
+						<SelectControl
+							label={ __( 'Kind', 'awt-blocks' ) }
+							value={ kind }
+							options={ withSavedValue(
+								kindChoices,
+								kind,
+								KIND_OPTIONS
+							) }
+							onChange={ ( value ) =>
+								setAttributes( { kind: value } )
+							}
+						/>
+					) }
 					<LinkField
 						label={ __( 'Link URL', 'awt-blocks' ) }
 						help={ __(

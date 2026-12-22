@@ -173,24 +173,36 @@
 			label: 'Carbon Data table',
 			url: 'https://carbondesignsystem.com/components/data-table/usage/',
 		},
+		'header-nav-item': {
+			label: 'Carbon UI shell: header',
+			url: 'https://carbondesignsystem.com/components/UI-shell-header/usage/',
+		},
+		'header-menu': {
+			label: 'Carbon UI shell: header',
+			url: 'https://carbondesignsystem.com/components/UI-shell-header/usage/',
+		},
+		'skip-link': {
+			label: 'Carbon UI shell: header',
+			url: 'https://carbondesignsystem.com/components/UI-shell-header/usage/',
+		},
 		'header-brand': {
-			label: 'Carbon UI shell — header',
+			label: 'Carbon UI shell: header',
 			url: 'https://carbondesignsystem.com/components/UI-shell-header/usage/',
 		},
 		'header-nav': {
-			label: 'Carbon UI shell — header',
+			label: 'Carbon UI shell: header',
 			url: 'https://carbondesignsystem.com/components/UI-shell-header/usage/',
 		},
 		'header-global': {
-			label: 'Carbon UI shell — header',
+			label: 'Carbon UI shell: header',
 			url: 'https://carbondesignsystem.com/components/UI-shell-header/usage/',
 		},
 		'header-action': {
-			label: 'Carbon UI shell — header',
+			label: 'Carbon UI shell: header',
 			url: 'https://carbondesignsystem.com/components/UI-shell-header/usage/',
 		},
 		'side-nav': {
-			label: 'Carbon UI shell — left panel',
+			label: 'Carbon UI shell: left panel',
 			url: 'https://carbondesignsystem.com/components/UI-shell-left-panel/usage/',
 		},
 	};

@@ -60,10 +60,15 @@ store( 'awt/side-nav', {
 				return;
 			}
 			const nav = aside.querySelector( '.cds--side-nav__navigation' );
+			// The header and its menu are found by what they are, not by a
+			// design system's class names: the <header> around the header nav
+			// block, and the <nav> in that block's own wrapper.
 			const header =
-				aside.closest( '.cds--header' ) ||
-				aside.ownerDocument.querySelector( '.cds--header' );
-			const drawer = header?.querySelector( '.cds--header__nav' );
+				aside.closest( 'header' ) ||
+				aside.ownerDocument
+					.querySelector( '.awt-header-nav' )
+					?.closest( 'header' );
+			const drawer = header?.querySelector( '.awt-header-nav > nav' );
 			if ( ! nav || ! drawer ) {
 				return;
 			}

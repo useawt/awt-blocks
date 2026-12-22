@@ -12,6 +12,9 @@ import {
 	Button,
 } from '@wordpress/components';
 import LinkField from '../shared/link-field';
+import classesFor from '../shared/classes-for';
+import { ComponentNotes } from '../shared/component-settings';
+import { applyFilters } from '@wordpress/hooks';
 
 // Empty-string value is the "inherit from AWT Settings → Identity" choice —
 // render.php's precedence chain is: per-block kind → theme default brandMode →
@@ -108,9 +111,89 @@ export default function Edit( { attributes, setAttributes } ) {
 	const hasLogo = showLogo && !! effLogoLight;
 	const blockProps = useBlockProps( {
 		className:
-			'cds--header__name awt-header-brand-preview' +
+			classesFor( 'header-brand' ) +
+			' awt-header-brand-preview' +
 			( hasLogo ? ' awt-brand--has-logo' : '' ),
 	} );
+
+	// The preview's parts, each null when not drawn, and free's own
+	// arrangement of them: the link itself, carrying the block's props. Every
+	// class comes from the active design system (src/shared/classes-for.js).
+	// Another design system can draw the same parts its own way through
+	// `awt.componentPreview`; its layout gets the block props and the link's
+	// props too, since it draws the root.
+	let logo = null;
+	if ( showLogo && effLogoLight ) {
+		logo = hasDualLogos ? (
+			<>
+				<img
+					className={ classesFor( 'header-brand', {
+						element: 'logo-light',
+					} ) }
+					src={ effLogoLight }
+					alt={ effAlt }
+				/>
+				<img
+					className={ classesFor( 'header-brand', {
+						element: 'logo-dark',
+					} ) }
+					src={ effLogoDark }
+					alt={ effAlt }
+				/>
+			</>
+		) : (
+			<img
+				className={ classesFor( 'header-brand', { element: 'logo' } ) }
+				src={ effLogoLight }
+				alt={ effAlt }
+			/>
+		);
+	}
+	const parts = {
+		logo,
+		prefix:
+			showPrefix && effPrefix ? (
+				<span
+					className={ classesFor( 'header-brand', {
+						element: 'prefix',
+					} ) }
+				>
+					{ effPrefix }&nbsp;
+				</span>
+			) : null,
+		text: showText ? (
+			<span
+				className={ classesFor( 'header-brand', {
+					element: 'name-text',
+				} ) }
+			>
+				{ effTitle || __( '(Site title)', 'awt-blocks' ) }
+			</span>
+		) : null,
+	};
+	const linkHref = href || '/';
+	const linkProps = {
+		href: linkHref,
+		onClick: ( e ) => e.preventDefault(),
+	};
+	const ownLayout = ( p, { blockProps: props } ) => (
+		// No inline sizing: the rule lives in theme.css `.cds--header__logo`,
+		// so editor and published get the same constraint via CSS.
+		<a { ...props } { ...linkProps }>
+			{ p.logo }
+			{ p.prefix }
+			{ p.text }
+		</a>
+	);
+	const preview = applyFilters(
+		'awt.componentPreview',
+		{ layout: ownLayout },
+		{ component: 'header-brand', attributes }
+	);
+	const layout =
+		preview && typeof preview.layout === 'function'
+			? preview.layout
+			: ownLayout;
 
 	return (
 		<>
@@ -119,6 +202,11 @@ export default function Edit( { attributes, setAttributes } ) {
 					title={ __( 'Header brand', 'awt-blocks' ) }
 					initialOpen={ true }
 				>
+					<ComponentNotes
+						component="header-brand"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
 					<SelectControl
 						label={ __( 'Brand mode', 'awt-blocks' ) }
 						help={
@@ -223,46 +311,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					/>
 				</PanelBody>
 			</InspectorControls>
-			<a
-				{ ...blockProps }
-				href={ href || '/' }
-				onClick={ ( e ) => e.preventDefault() }
-			>
-				{ /* No inline sizing — the rule moved to theme.css `.cds--header__logo`
-				     so editor and published get the same constraint via CSS. */ }
-				{ showLogo &&
-					effLogoLight &&
-					( hasDualLogos ? (
-						<>
-							<img
-								className="cds--header__logo cds--header__logo--light"
-								src={ effLogoLight }
-								alt={ effAlt }
-							/>
-							<img
-								className="cds--header__logo cds--header__logo--dark"
-								src={ effLogoDark }
-								alt={ effAlt }
-							/>
-						</>
-					) : (
-						<img
-							className="cds--header__logo"
-							src={ effLogoLight }
-							alt={ effAlt }
-						/>
-					) ) }
-				{ showPrefix && effPrefix && (
-					<span className="cds--header__name--prefix">
-						{ effPrefix }&nbsp;
-					</span>
-				) }
-				{ showText && (
-					<span className="cds--header__name--text">
-						{ effTitle || __( '(Site title)', 'awt-blocks' ) }
-					</span>
-				) }
-			</a>
+			{ layout( parts, { blockProps, href: linkHref, linkProps } ) }
 		</>
 	);
 }

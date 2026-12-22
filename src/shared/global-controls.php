@@ -372,11 +372,13 @@ const NAME_TARGETS = array(
 		'role' => 'name',
 		'lang' => 'name',
 	),
+	// The submenu's list, found by what it is rather than by a design
+	// system's class: the first list in the block, marked role="list".
 	'awt/header-menu'            => array(
 		'name'        => array(
 			array(
-				'tag'   => 'UL',
-				'class' => 'cds--header__menu',
+				'tag'  => 'UL',
+				'role' => 'list',
 			),
 		),
 		'describedby' => array( array( 'tag' => 'A' ) ),
@@ -390,8 +392,8 @@ const NAME_TARGETS = array(
 	'awt/side-nav-section'       => array(
 		'name' => array(
 			array(
-				'tag'   => 'UL',
-				'class' => 'cds--side-nav__menu',
+				'tag'  => 'UL',
+				'role' => 'list',
 			),
 		),
 	),

@@ -310,6 +310,121 @@ function carbonRadio( v ) {
 	}
 }
 
+/**
+ * Carbon's Skip link class, as `classes_skip_link()` in carbon.php.
+ *
+ * @return {string} Classes.
+ */
+function carbonSkipLink() {
+	return 'cds--skip-to-content';
+}
+
+/**
+ * Carbon's Header brand classes, as `classes_header_brand()` in carbon.php.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonHeaderBrand( v ) {
+	switch ( v.element ) {
+		case 'prefix':
+			return 'cds--header__name--prefix';
+		case 'name-text':
+			return 'cds--header__name--text';
+		case 'logo':
+			return 'cds--header__logo';
+		case 'logo-light':
+			return 'cds--header__logo cds--header__logo--light';
+		case 'logo-dark':
+			return 'cds--header__logo cds--header__logo--dark';
+		default:
+			return 'cds--header__name';
+	}
+}
+
+/**
+ * Carbon's Header navigation classes, for the nav, its items and its
+ * submenus, as `classes_header_nav()` in carbon.php.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonHeaderNav( v ) {
+	switch ( v.element ) {
+		case 'item':
+			return '';
+		case 'menu-bar':
+			return 'cds--header__menu-bar';
+		case 'menu-item':
+			return (
+				'cds--header__menu-item' +
+				( v.isActive ? ' cds--header__menu-item--current' : '' )
+			);
+		case 'submenu':
+			return 'cds--header__submenu';
+		case 'menu-title':
+			return 'cds--header__menu-item cds--header__menu-title';
+		case 'menu':
+			return 'cds--header__menu';
+		case 'menu-arrow':
+			return 'cds--header__menu-arrow';
+		case 'trigger':
+			return 'cds--header__action cds--header__menu-trigger cds--header__menu-toggle cds--header__menu-toggle__hidden';
+		default:
+			return 'cds--header__nav';
+	}
+}
+
+/**
+ * Carbon's Header global actions class, as `classes_header_global()`.
+ *
+ * @return {string} Classes.
+ */
+function carbonHeaderGlobal() {
+	return 'cds--header__global';
+}
+
+/**
+ * Carbon's Header action classes, as `classes_header_action()` in carbon.php.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonHeaderAction( v ) {
+	switch ( v.element ) {
+		case 'icon':
+			return 'cds--header__action-icon';
+		case 'label':
+			return 'cds--header__action-label';
+		default:
+			return (
+				'cds--header__action' +
+				( v.with_label ? ' cds--header__action--with-label' : '' )
+			);
+	}
+}
+
+/**
+ * Carbon's Footer classes, for sections and links, as `classes_footer()`.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonFooter( v ) {
+	switch ( v.element ) {
+		case 'link':
+			return 'cds--footer__link';
+		case 'anchor':
+			return 'cds--link';
+		case 'heading':
+			return 'cds--footer__heading';
+		case 'links':
+			return 'cds--footer__links';
+		default:
+			return 'cds--footer__section';
+	}
+}
+
 const CARBON = {
 	button: carbonButton,
 	'text-input': carbonTextInput,
@@ -318,6 +433,12 @@ const CARBON = {
 	'password-input': carbonPasswordInput,
 	checkbox: carbonCheckbox,
 	radio: carbonRadio,
+	'skip-link': carbonSkipLink,
+	'header-brand': carbonHeaderBrand,
+	'header-nav': carbonHeaderNav,
+	'header-global': carbonHeaderGlobal,
+	'header-action': carbonHeaderAction,
+	footer: carbonFooter,
 };
 
 /**
