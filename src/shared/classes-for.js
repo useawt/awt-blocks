@@ -266,6 +266,50 @@ function carbonCheckbox( v ) {
 	}
 }
 
+/**
+ * Carbon's Radio button classes, for both the group and its buttons, as
+ * `classes_radio()` in carbon.php.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonRadio( v ) {
+	switch ( v.element ) {
+		case 'group-root': {
+			const orientation = v.orientation ?? 'horizontal';
+			const labelPosition = v.label_position ?? 'right';
+			return (
+				'cds--radio-button-group' +
+				` cds--radio-button-group--${ orientation }` +
+				` cds--radio-button-group--label-${ labelPosition }` +
+				( v.invalid ? ' cds--radio-button-group--invalid' : '' )
+			);
+		}
+		case 'group-legend':
+			return 'cds--label';
+		case 'group-helper':
+			return 'cds--form__helper-text';
+		case 'group-error':
+			return 'cds--form-requirement';
+		case 'group-validation':
+			return 'cds--radio-button__validation-msg';
+		case 'group-icon':
+			return 'cds--radio-button__invalid-icon';
+		case 'button-wrapper':
+			return 'cds--radio-button-wrapper';
+		case 'button-input':
+			return 'cds--radio-button';
+		case 'button-label':
+			return 'cds--radio-button__label';
+		case 'button-appearance':
+			return 'cds--radio-button__appearance';
+		case 'button-label-text':
+			return 'cds--radio-button__label-text';
+		default:
+			return 'cds--radio-button-group';
+	}
+}
+
 const CARBON = {
 	button: carbonButton,
 	'text-input': carbonTextInput,
@@ -273,6 +317,7 @@ const CARBON = {
 	select: carbonSelect,
 	'password-input': carbonPasswordInput,
 	checkbox: carbonCheckbox,
+	radio: carbonRadio,
 };
 
 /**

@@ -328,3 +328,112 @@ test( 'Checkbox', async ( { admin, editor, page, requestUtils } ) => {
 	).toHaveCount( 0 );
 	await expect( sidebar.getByText( 'Gate note.' ) ).toBeVisible();
 } );
+
+const RADIO_GROUP = `<!-- wp:awt/radio-button-group {"legend":"Contact","name":"contact","invalid":true,"invalidText":"Bad","helperText":"Help"} --><!-- wp:awt/radio-button {"label":"Email","value":"email"} /--><!-- wp:awt/radio-button {"label":"Phone","value":"phone"} /--><!-- /wp:awt/radio-button-group -->`;
+
+test( 'Radio button group', async ( { admin, editor, page, requestUtils } ) => {
+	const sidebar = await openWith(
+		{ admin, editor, page, requestUtils },
+		RADIO_GROUP
+	);
+	const block = editor.canvas.locator( '.wp-block-awt-radio-button-group' );
+
+	await expect( block ).toHaveClass( /cds--radio-button-group--invalid/ );
+	expect(
+		( await block.evaluate( CHILDREN ) ).map( ( c ) => c.split( '.' )[ 0 ] )
+	).toEqual( [ 'legend', 'div', 'div', 'div' ] );
+	for ( const label of [ 'Orientation', 'Label position' ] ) {
+		await expect(
+			sidebar.getByLabel( label, { exact: true } )
+		).toHaveCount( 1 );
+	}
+
+	await page.evaluate( ADD_FILTERS, {
+		component: 'radio-button-group',
+		order: [ 'message', 'legend', 'helper', 'items' ],
+		hide: [ 'orientation', 'labelPosition' ],
+	} );
+	// The group's classes come from the `radio` component.
+	await page.evaluate( () =>
+		window.wp.hooks.addFilter(
+			'awt.classesFor',
+			'gate/radio',
+			( classes, c, v ) =>
+				c === 'radio' && v.element?.startsWith( 'group-' )
+					? `gate-${ v.element }${ v.invalid ? ' gate-invalid' : '' }`
+					: classes
+		)
+	);
+	await page.evaluate( SELECT_FIRST );
+
+	await expect( block ).toHaveClass( /gate-group-root gate-invalid/ );
+	const children = await block.evaluate( CHILDREN );
+	expect( children.slice( 0, 3 ) ).toEqual( [
+		'div.gate-group-validation',
+		'legend.gate-group-legend',
+		'div.gate-group-helper',
+	] );
+	// The buttons stay editable inner blocks.
+	await expect( block.locator( '.wp-block-awt-radio-button' ) ).toHaveCount(
+		2
+	);
+	for ( const label of [ 'Orientation', 'Label position' ] ) {
+		await expect(
+			sidebar.getByLabel( label, { exact: true } )
+		).toHaveCount( 0 );
+	}
+	await expect( sidebar.getByText( 'Gate note.' ) ).toBeVisible();
+} );
+
+test( 'Radio button', async ( { admin, editor, page, requestUtils } ) => {
+	const sidebar = await openWith(
+		{ admin, editor, page, requestUtils },
+		RADIO_GROUP
+	);
+	const button = editor.canvas
+		.locator( '.wp-block-awt-radio-button' )
+		.first();
+	expect( await button.evaluate( CHILDREN ) ).toEqual( [
+		'input.cds--radio-button',
+		'label.cds--radio-button__label',
+	] );
+
+	await page.evaluate( () => {
+		const { addFilter } = window.wp.hooks;
+		const { createElement, Fragment } = window.wp.element;
+		addFilter( 'awt.classesFor', 'gate/rb', ( classes, c, v ) =>
+			c === 'radio' && v.element?.startsWith( 'button-' )
+				? `gate-${ v.element }`
+				: classes
+		);
+		addFilter( 'awt.componentPreview', 'gate/rb', ( preview, ctx ) =>
+			ctx.component === 'radio-button'
+				? {
+						layout: ( p ) =>
+							createElement( Fragment, null, p.label, p.control ),
+				  }
+				: preview
+		);
+		addFilter( 'awt.componentNotes', 'gate/rb', ( notes, ctx ) =>
+			ctx.component === 'radio-button'
+				? [ ...notes, { status: 'info', message: 'Button note.' } ]
+				: notes
+		);
+		const { select, dispatch } = window.wp.data;
+		const group = select( 'core/block-editor' ).getBlocks()[ 0 ];
+		dispatch( 'core/block-editor' ).selectBlock(
+			group.innerBlocks[ 0 ].clientId
+		);
+	} );
+
+	await expect( button ).toHaveClass( /gate-button-wrapper/ );
+	expect( await button.evaluate( CHILDREN ) ).toEqual( [
+		'label.gate-button-label',
+		'input.gate-button-input',
+	] );
+	await expect( button.locator( '.gate-button-label-text' ) ).toHaveAttribute(
+		'contenteditable',
+		'true'
+	);
+	await expect( sidebar.getByText( 'Button note.' ) ).toBeVisible();
+} );

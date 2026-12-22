@@ -41,6 +41,8 @@ $ds = function_exists( '\AWT\Theme\DesignSystem\get_active' ) ? \AWT\Theme\Desig
 $rbg_legend_class = $ds ? $ds->classes_for( 'radio', array( 'element' => 'group-legend' ) ) : 'cds--label';
 $rbg_helper_class = $ds ? $ds->classes_for( 'radio', array( 'element' => 'group-helper' ) ) : 'cds--form__helper-text';
 $rbg_error_class  = $ds ? $ds->classes_for( 'radio', array( 'element' => 'group-error' ) ) : 'cds--form-requirement';
+$rbg_valid_class  = $ds ? $ds->classes_for( 'radio', array( 'element' => 'group-validation' ) ) : 'cds--radio-button__validation-msg';
+$rbg_icon_class   = $ds ? $ds->classes_for( 'radio', array( 'element' => 'group-icon' ) ) : 'cds--radio-button__invalid-icon';
 
 $modifiers = array(
 	$orientation,
@@ -80,7 +82,7 @@ $html .= $content;
 // there: Carbon shows it only as the fieldset's next sibling, so before this
 // it rendered with `display: none` (found 2026-12-22). The icon is decorative.
 if ( $invalid ) {
-	$html .= '<div class="cds--radio-button__validation-msg">' . icon( 'warning--filled', 16, 'cds--radio-button__invalid-icon' );
+	$html .= '<div class="' . esc_attr( $rbg_valid_class ) . '">' . icon( 'warning--filled', 16, $rbg_icon_class );
 	if ( $invalid_text !== '' ) {
 		$html .= '<div id="' . esc_attr( $invalid_id ) . '" class="' . esc_attr( $rbg_error_class ) . '">' . wp_kses_post( $invalid_text ) . '</div>';
 	}
