@@ -66,6 +66,14 @@ async function openWith( { admin, editor, page, requestUtils }, content ) {
 	return page.locator( '.block-editor-block-inspector' );
 }
 
+// Opens a closed sidebar panel by its title.
+async function openPanel( sidebar, title ) {
+	const toggle = sidebar.getByRole( 'button', { name: title, exact: true } );
+	if ( ( await toggle.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
+		await toggle.click();
+	}
+}
+
 // The tag and class of each element child of the block, in order.
 const CHILDREN = ( el ) =>
 	[ ...el.children ].map(
@@ -93,7 +101,14 @@ test( 'Text input', async ( { admin, editor, page, requestUtils } ) => {
 	await expect( block.locator( '> .cds--form__helper-text' ) ).toHaveText(
 		'Help'
 	);
-	for ( const label of [ 'Size', 'Inline layout', 'Fluid layout' ] ) {
+	await openPanel( sidebar, 'Help & validation' );
+	for ( const label of [
+		'Size',
+		'Inline layout',
+		'Fluid layout',
+		'Warning',
+		'Warning message',
+	] ) {
 		await expect(
 			sidebar.getByLabel( label, { exact: true } )
 		).toHaveCount( 1 );
@@ -109,6 +124,7 @@ test( 'Text input', async ( { admin, editor, page, requestUtils } ) => {
 	} );
 	await page.evaluate( SELECT_FIRST );
 
+	await openPanel( sidebar, 'Help & validation' );
 	await expect( block ).toHaveClass( /gate-root/ );
 	await expect( block ).not.toHaveClass( /cds--text-input-wrapper/ );
 	expect( await block.evaluate( CHILDREN ) ).toEqual( [
@@ -139,6 +155,50 @@ test( 'Text input', async ( { admin, editor, page, requestUtils } ) => {
 	).toHaveCount( 0 );
 	await expect(
 		sidebar.getByRole( 'link', { name: /Carbon usage guidelines/ } )
+	).toHaveCount( 0 );
+	await expect( sidebar.getByText( 'Gate note.' ) ).toBeVisible();
+} );
+
+test( 'Text area', async ( { admin, editor, page, requestUtils } ) => {
+	const sidebar = await openWith(
+		{ admin, editor, page, requestUtils },
+		`<!-- wp:awt/text-area {"label":"Message","invalid":true,"invalidText":"Bad","helperText":"Help"} /-->`
+	);
+	const block = editor.canvas.locator( '.wp-block-awt-text-area' );
+
+	await expect( block ).toHaveClass( /cds--text-area-wrapper/ );
+	expect( await block.evaluate( CHILDREN ) ).toEqual( [
+		'label.block-editor-rich-text__editable cds--label rich-text',
+		'div.cds--text-area__wrapper cds--text-area__wrapper--invalid',
+		'div.cds--form-requirement',
+		'div.cds--form__helper-text',
+	] );
+	await openPanel( sidebar, 'Help & validation' );
+	await expect(
+		sidebar.getByLabel( 'Warning', { exact: true } )
+	).toHaveCount( 1 );
+
+	await page.evaluate( ADD_FILTERS, {
+		component: 'text-area',
+		order: [ 'label', 'helper', 'message', 'control', 'icon', 'counter' ],
+		hide: [ 'warn', 'carbonDefault' ],
+	} );
+	await page.evaluate( SELECT_FIRST );
+
+	await openPanel( sidebar, 'Help & validation' );
+	await expect( block ).toHaveClass( /gate-root/ );
+	expect( await block.evaluate( CHILDREN ) ).toEqual( [
+		'label.block-editor-rich-text__editable gate-label rich-text',
+		'div.gate-helper',
+		'div.gate-message',
+		'textarea.gate-textarea',
+		'svg.gate-icon',
+	] );
+	await expect(
+		sidebar.getByLabel( 'Warning', { exact: true } )
+	).toHaveCount( 0 );
+	await expect(
+		sidebar.getByRole( 'button', { name: 'Style', exact: true } )
 	).toHaveCount( 0 );
 	await expect( sidebar.getByText( 'Gate note.' ) ).toBeVisible();
 } );

@@ -112,7 +112,13 @@ export default function Edit( {
 	// Every class comes from the active design system, with the variants
 	// render.php passes (src/shared/classes-for.js).
 	const wrapperClasses = [
-		classesFor( 'text-input', { inline, readonly, fluid } ),
+		classesFor( 'text-input', {
+			inline,
+			readonly,
+			fluid,
+			invalid,
+			warn,
+		} ),
 		fieldFrameClass( carbonDefault ),
 	]
 		.filter( Boolean )

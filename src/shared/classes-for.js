@@ -107,9 +107,52 @@ function carbonTextInput( v ) {
 	}
 }
 
+/**
+ * Carbon's Text area classes, as `classes_text_area()` in carbon.php.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonTextArea( v ) {
+	const join = ( list ) => list.filter( Boolean ).join( ' ' );
+	switch ( v.element ) {
+		case 'icon':
+			return ! v.invalid && v.warn
+				? 'cds--text-area__invalid-icon cds--text-area__invalid-icon--warning'
+				: 'cds--text-area__invalid-icon';
+		case 'message':
+			return 'cds--form-requirement';
+		case 'helper':
+			return 'cds--form__helper-text';
+		case 'inner-wrapper':
+			return join( [
+				'cds--text-area__wrapper',
+				v.invalid && 'cds--text-area__wrapper--invalid',
+				v.warn && 'cds--text-area__wrapper--warn',
+			] );
+		case 'textarea':
+			return join( [
+				'cds--text-area',
+				v.invalid && 'cds--text-area--invalid',
+				v.warn && 'cds--text-area--warn',
+			] );
+		case 'label':
+			return join( [
+				'cds--label',
+				v.hideLabel && 'cds--visually-hidden',
+			] );
+		default:
+			return join( [
+				'cds--form-item cds--text-area-wrapper',
+				v.readonly && 'cds--text-area-wrapper--readonly',
+			] );
+	}
+}
+
 const CARBON = {
 	button: carbonButton,
 	'text-input': carbonTextInput,
+	'text-area': carbonTextArea,
 };
 
 /**

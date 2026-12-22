@@ -88,6 +88,8 @@ $wrapper_class = $ds
 			'inline'   => $inline,
 			'readonly' => $readonly,
 			'fluid'    => $fluid,
+			'invalid'  => $invalid,
+			'warn'     => $warn,
 		)
 	)
 	: $_wrapper_class_fallback;
