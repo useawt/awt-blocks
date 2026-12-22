@@ -186,7 +186,11 @@ export default function Edit( {
 					) }
 				</PanelBody>
 				<PanelBody
-					title={ __( 'Target & icon', 'awt-blocks' ) }
+					title={
+						showIcon
+							? __( 'Target & icon', 'awt-blocks' )
+							: __( 'Target', 'awt-blocks' )
+					}
 					initialOpen={ false }
 				>
 					<SelectControl

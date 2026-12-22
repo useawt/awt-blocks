@@ -138,7 +138,11 @@ test( 'design system filters shape the Link preview and settings', async ( {
 	await expect( sidebar.getByLabel( 'Inline style' ) ).toBeVisible();
 	await expect( sidebar.getByLabel( 'Show visited state' ) ).toHaveCount( 0 );
 	await expect( sidebar.getByLabel( 'Disabled' ) ).toHaveCount( 0 );
-	await openPanel( sidebar, 'Target & icon' );
+	// With the icon picker gone, the panel is titled for what is left.
+	await expect(
+		sidebar.getByRole( 'button', { name: 'Target & icon', exact: true } )
+	).toHaveCount( 0 );
+	await openPanel( sidebar, 'Target' );
 	await expect( sidebar.getByText( 'Trailing icon' ) ).toHaveCount( 0 );
 
 	// The note, at the top of the Link panel.
