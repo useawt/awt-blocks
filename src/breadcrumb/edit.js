@@ -5,6 +5,8 @@ import {
 	InspectorControls,
 } from '@wordpress/block-editor';
 import { PanelBody, TextControl, ToggleControl } from '@wordpress/components';
+import classesFor from '../shared/classes-for';
+import { componentOptions, ComponentNotes } from '../shared/component-settings';
 
 const TEMPLATE = [
 	[ 'awt/breadcrumb-item', { text: 'Home', href: '/' } ],
@@ -14,19 +16,30 @@ const TEMPLATE = [
 
 export default function Edit( { attributes, setAttributes } ) {
 	const { noTrailingSlash, ariaLabel } = attributes;
-	const classes = [
-		'cds--breadcrumb',
-		noTrailingSlash ? 'cds--breadcrumb--no-trailing-slash' : null,
-	]
-		.filter( Boolean )
-		.join( ' ' );
+	// The toggle this sidebar shows, after the `awt.componentOptions` filter
+	// (src/shared/component-settings.js); `null` leaves it out.
+	const showNoTrailingSlash =
+		componentOptions(
+			'breadcrumb',
+			'noTrailingSlash',
+			true,
+			attributes
+		) !== null;
 
+	// The preview asks the active design system for its classes, with the
+	// variants render.php passes (src/shared/classes-for.js).
 	const blockProps = useBlockProps( {
-		className: classes,
+		className:
+			classesFor( 'breadcrumb', {
+				noTrailingSlash: !! noTrailingSlash,
+			} ) || undefined,
 		'aria-label': ariaLabel || 'Breadcrumbs',
 	} );
 	const innerProps = useInnerBlocksProps(
-		{ className: 'cds--breadcrumb__list' },
+		{
+			className:
+				classesFor( 'breadcrumb', { element: 'list' } ) || undefined,
+		},
 		{
 			template: TEMPLATE,
 			allowedBlocks: [ 'awt/breadcrumb-item' ],
@@ -38,6 +51,11 @@ export default function Edit( { attributes, setAttributes } ) {
 		<>
 			<InspectorControls>
 				<PanelBody title={ __( 'Breadcrumb', 'awt-blocks' ) }>
+					<ComponentNotes
+						component="breadcrumb"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
 					<TextControl
 						label={ __(
 							'Accessible name (aria-label)',
@@ -46,13 +64,15 @@ export default function Edit( { attributes, setAttributes } ) {
 						value={ ariaLabel }
 						onChange={ ( v ) => setAttributes( { ariaLabel: v } ) }
 					/>
-					<ToggleControl
-						label={ __( 'No trailing slash', 'awt-blocks' ) }
-						checked={ noTrailingSlash }
-						onChange={ ( v ) =>
-							setAttributes( { noTrailingSlash: v } )
-						}
-					/>
+					{ showNoTrailingSlash && (
+						<ToggleControl
+							label={ __( 'No trailing slash', 'awt-blocks' ) }
+							checked={ noTrailingSlash }
+							onChange={ ( v ) =>
+								setAttributes( { noTrailingSlash: v } )
+							}
+						/>
+					) }
 				</PanelBody>
 			</InspectorControls>
 			<nav { ...blockProps }>

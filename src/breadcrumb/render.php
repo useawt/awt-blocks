@@ -25,7 +25,7 @@ $nav_class = $ds
 
 $list_class = $ds ? $ds->classes_for( 'breadcrumb', array( 'element' => 'list' ) ) : 'cds--breadcrumb__list';
 
-$class         = classnames( $nav_class, array(), (string) ( $attributes['className'] ?? '' ) );
+$class         = trim( classnames( $nav_class, array(), (string) ( $attributes['className'] ?? '' ) ) );
 $wrapper_attrs = get_block_wrapper_attributes(
 	array(
 		'class'      => $class,
@@ -36,8 +36,10 @@ $wrapper_attrs = get_block_wrapper_attributes(
 printf(
 	// `role="list"`: Carbon takes the markers off the trail, and Safari then
 	// stops treating a list with no markers as a list, as for the header menus.
-	'<nav %1$s><ol class="%2$s" role="list">%3$s</ol></nav>',
+	// A design system may give the list no class; then it has no class
+	// attribute at all.
+	'<nav %1$s><ol%2$s role="list">%3$s</ol></nav>',
 	$wrapper_attrs, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() output is pre-escaped by core.
-	esc_attr( $list_class ),
+	$list_class !== '' ? ' class="' . esc_attr( $list_class ) . '"' : '', // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped with esc_attr() here.
 	$content // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- inner-block markup, escaped by each inner block on render.
 );

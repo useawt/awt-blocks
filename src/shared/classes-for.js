@@ -495,7 +495,30 @@ function carbonTag( v ) {
 		.join( ' ' );
 }
 
+/**
+ * Carbon's Breadcrumb classes, as `classes_breadcrumb()` in carbon.php.
+ * Breadcrumb item asks for `item` and `link`.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonBreadcrumb( v ) {
+	switch ( v.element ) {
+		case 'list':
+			return 'cds--breadcrumb__list';
+		case 'item':
+			return 'cds--breadcrumb-item';
+		case 'link':
+			return 'cds--link';
+		default:
+			return v.noTrailingSlash
+				? 'cds--breadcrumb cds--breadcrumb--no-trailing-slash'
+				: 'cds--breadcrumb';
+	}
+}
+
 const CARBON = {
+	breadcrumb: carbonBreadcrumb,
 	button: carbonButton,
 	link: carbonLink,
 	list: carbonList,
