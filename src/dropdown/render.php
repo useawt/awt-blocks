@@ -30,6 +30,7 @@ $helper_text  = isset( $attributes['helperText'] ) ? (string) $attributes['helpe
 $invalid      = ! empty( $attributes['invalid'] );
 $invalid_text = isset( $attributes['invalidText'] ) ? (string) $attributes['invalidText'] : '';
 $disabled     = ! empty( $attributes['disabled'] );
+$required     = ! empty( $attributes['required'] );
 $size         = isset( $attributes['size'] ) ? (string) $attributes['size'] : 'md';
 $name         = isset( $attributes['name'] ) ? (string) $attributes['name'] : '';
 $options      = isset( $attributes['options'] ) && is_array( $attributes['options'] ) ? $attributes['options'] : array();
@@ -54,6 +55,12 @@ if ( $described !== '' ) {
 }
 if ( $invalid ) {
 	$trigger_described .= ' aria-invalid="true"';
+}
+// A combobox has no native `required`, so a required dropdown says so with
+// `aria-required`, which screen readers announce as the other fields'
+// `required` is. Nothing here stops the form being sent with it empty.
+if ( $required ) {
+	$trigger_described .= ' aria-required="true"';
 }
 
 // Carbon's error icon inside the field, as on Select and Text input, so the

@@ -14,8 +14,9 @@ import CarbonDefaultToggle, {
 	fieldFrameClass,
 } from '../shared/carbon-default-toggle';
 import OptionsField from '../shared/options-field';
+import InvalidMessageControl from '../shared/invalid-message-control';
 
-export default function Edit( { attributes, setAttributes } ) {
+export default function Edit( { attributes, name: blockName, setAttributes } ) {
 	const {
 		label,
 		placeholder,
@@ -23,6 +24,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		invalid,
 		invalidText,
 		disabled,
+		required,
 		size,
 		name,
 		options,
@@ -59,6 +61,11 @@ export default function Edit( { attributes, setAttributes } ) {
 						checked={ disabled }
 						onChange={ ( v ) => setAttributes( { disabled: v } ) }
 					/>
+					<ToggleControl
+						label={ __( 'Required', 'awt-blocks' ) }
+						checked={ required }
+						onChange={ ( v ) => setAttributes( { required: v } ) }
+					/>
 					<OptionsField
 						options={ options }
 						onChange={ ( v ) => setAttributes( { options: v } ) }
@@ -89,13 +96,10 @@ export default function Edit( { attributes, setAttributes } ) {
 						checked={ invalid }
 						onChange={ ( v ) => setAttributes( { invalid: v } ) }
 					/>
-					<TextControl
-						label={ __( 'Invalid message', 'awt-blocks' ) }
-						value={ invalidText }
-						onChange={ ( v ) =>
-							setAttributes( { invalidText: v } )
-						}
-						disabled={ ! invalid }
+					<InvalidMessageControl
+						name={ blockName }
+						attributes={ attributes }
+						setAttributes={ setAttributes }
 					/>
 				</PanelBody>
 			</InspectorControls>
