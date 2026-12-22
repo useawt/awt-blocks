@@ -551,7 +551,44 @@ function carbonNotification( v ) {
 		.join( ' ' );
 }
 
+/**
+ * Carbon's Accordion classes, as `classes_accordion()` in carbon.php.
+ * Accordion item and FAQ question ask for the parts.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonAccordion( v ) {
+	switch ( v.element ) {
+		case 'item':
+			return [
+				'cds--accordion__item',
+				v.defaultExpanded ? 'cds--accordion__item--active' : null,
+				v.disabled ? 'cds--accordion__item--disabled' : null,
+			]
+				.filter( Boolean )
+				.join( ' ' );
+		case 'heading':
+			return 'cds--accordion__heading';
+		case 'title':
+			return 'cds--accordion__title';
+		case 'content':
+			return 'cds--accordion__content';
+		case 'arrow':
+			return 'cds--accordion__arrow';
+		default:
+			return [
+				'cds--accordion',
+				v.align ? `cds--accordion--${ v.align }` : null,
+				v.size ? `cds--accordion--${ v.size }` : null,
+			]
+				.filter( Boolean )
+				.join( ' ' );
+	}
+}
+
 const CARBON = {
+	accordion: carbonAccordion,
 	breadcrumb: carbonBreadcrumb,
 	notification: carbonNotification,
 	button: carbonButton,
