@@ -50,6 +50,10 @@
 		"description": {
 			"type": "string",
 			"default": ""
+		},
+		"checkFields": {
+			"type": "boolean",
+			"default": true
 		}
 	},
 	"editorScript": "file:./index.js",

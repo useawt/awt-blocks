@@ -10,6 +10,7 @@ import {
 	SelectControl,
 	ToggleControl,
 } from '@wordpress/components';
+import PremiumNotice from '../shared/premium-notice';
 
 const METHOD_OPTIONS = [
 	{ label: 'POST', value: 'post' },
@@ -89,6 +90,19 @@ export default function Edit( { attributes, setAttributes } ) {
 						) }
 						value={ ariaLabel }
 						onChange={ ( v ) => setAttributes( { ariaLabel: v } ) }
+					/>
+					<PremiumNotice
+						feature="form-checks"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						title={ __(
+							'Check fields before sending',
+							'awt-blocks'
+						) }
+						description={ __(
+							'Check every field when someone sends the form, and show the Invalid message next to each field to fix.',
+							'awt-blocks'
+						) }
 					/>
 				</PanelBody>
 				<PanelBody
