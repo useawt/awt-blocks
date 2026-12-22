@@ -190,11 +190,58 @@ function carbonSelect( v ) {
 	}
 }
 
+/**
+ * Carbon's Password input classes, as `classes_password_input()` in
+ * carbon.php.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonPasswordInput( v ) {
+	const join = ( list ) => list.filter( Boolean ).join( ' ' );
+	switch ( v.element ) {
+		case 'outer-wrapper':
+			return 'cds--text-input__field-outer-wrapper';
+		case 'toggle':
+			return 'cds--text-input--password__visibility__toggle';
+		case 'message':
+			return 'cds--form-requirement';
+		case 'helper':
+			return 'cds--form__helper-text';
+		case 'field-wrapper':
+			return join( [
+				'cds--text-input__field-wrapper',
+				v.invalid && 'cds--text-input__field-wrapper--invalid',
+				v.warn && 'cds--text-input__field-wrapper--warning',
+			] );
+		case 'input': {
+			const size = String( v.size ?? 'md' );
+			return join( [
+				'cds--text-input',
+				size !== '' && `cds--text-input--${ size }`,
+				v.invalid && 'cds--text-input--invalid',
+				v.warn && 'cds--text-input--warning',
+				'cds--password-input',
+				[ 'sm', 'md', 'lg' ].includes( size ) &&
+					`cds--layout--size-${ size }`,
+			] );
+		}
+		case 'label':
+			return join( [
+				'cds--label',
+				v.hideLabel && 'cds--visually-hidden',
+			] );
+		default:
+			return 'cds--form-item cds--text-input-wrapper cds--password-input-wrapper';
+	}
+}
+
 const CARBON = {
 	button: carbonButton,
 	'text-input': carbonTextInput,
 	'text-area': carbonTextArea,
 	select: carbonSelect,
+	'password-input': carbonPasswordInput,
 };
 
 /**

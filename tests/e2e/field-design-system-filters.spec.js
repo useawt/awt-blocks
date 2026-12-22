@@ -245,3 +245,45 @@ test( 'Select', async ( { admin, editor, page, requestUtils } ) => {
 	).toHaveCount( 0 );
 	await expect( sidebar.getByText( 'Gate note.' ) ).toBeVisible();
 } );
+
+test( 'Password input', async ( { admin, editor, page, requestUtils } ) => {
+	const sidebar = await openWith(
+		{ admin, editor, page, requestUtils },
+		`<!-- wp:awt/password-input {"label":"Password","warn":true,"warnText":"Weak","helperText":"Help"} /-->`
+	);
+	const block = editor.canvas.locator( '.wp-block-awt-password-input' );
+
+	await expect( block ).toHaveClass( /cds--password-input-wrapper/ );
+	expect( await block.evaluate( CHILDREN ) ).toEqual( [
+		'label.block-editor-rich-text__editable cds--label rich-text',
+		'div.cds--text-input__field-outer-wrapper',
+		'div.cds--form__helper-text',
+	] );
+	await openPanel( sidebar, 'Help & validation' );
+	await expect(
+		sidebar.getByLabel( 'Warning', { exact: true } )
+	).toHaveCount( 1 );
+
+	await page.evaluate( ADD_FILTERS, {
+		component: 'password-input',
+		order: [ 'label', 'helper', 'message', 'control', 'toggle', 'icon' ],
+		hide: [ 'size', 'warn', 'carbonDefault' ],
+	} );
+	await page.evaluate( SELECT_FIRST );
+	await openPanel( sidebar, 'Help & validation' );
+
+	await expect( block ).toHaveClass( /gate-root/ );
+	expect( await block.evaluate( CHILDREN ) ).toEqual( [
+		'label.block-editor-rich-text__editable gate-label rich-text',
+		'div.gate-helper',
+		'div.gate-message',
+		'input.gate-input',
+		'button.gate-toggle',
+	] );
+	for ( const label of [ 'Size', 'Warning' ] ) {
+		await expect(
+			sidebar.getByLabel( label, { exact: true } )
+		).toHaveCount( 0 );
+	}
+	await expect( sidebar.getByText( 'Gate note.' ) ).toBeVisible();
+} );

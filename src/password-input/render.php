@@ -46,7 +46,13 @@ $ds = function_exists( '\AWT\Theme\DesignSystem\get_active' ) ? \AWT\Theme\Desig
 
 $_wrapper_class_fallback = 'cds--form-item cds--text-input-wrapper cds--password-input-wrapper';
 $wrapper_class           = $ds
-	? $ds->classes_for( 'password-input' )
+	? $ds->classes_for(
+		'password-input',
+		array(
+			'invalid' => $invalid,
+			'warn'    => $warn,
+		)
+	)
 	: $_wrapper_class_fallback;
 
 // `data-invalid` on the field wrapper below is what Carbon keys the error
@@ -149,25 +155,33 @@ $input_attrs = html_attrs(
 
 $eye_open_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 3C4.5 3 1.7 5 .3 8 1.7 11 4.5 13 8 13c3.5 0 6.3-2 7.7-5C14.3 5 11.5 3 8 3zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5S6.1 4.5 8 4.5s3.5 1.6 3.5 3.5S9.9 11.5 8 11.5z"/><circle cx="8" cy="8" r="2"/></svg>';
 
+// The parts that used to be written here as fixed classes are asked of the
+// design system too, so the editor preview (src/shared/classes-for.js) and
+// the page name every element the same way.
+$part_class    = static function ( string $element, string $fallback ) use ( $ds ): string {
+	return $ds ? $ds->classes_for( 'password-input', array( 'element' => $element ) ) : $fallback;
+};
+$message_class = $part_class( 'message', 'cds--form-requirement' );
+
 $requirement_html = '';
 if ( $invalid && $invalid_text !== '' ) {
-	$requirement_html = sprintf( '<div id="%1$s" class="cds--form-requirement">%2$s</div>', esc_attr( $invalid_id ), wp_kses_post( $invalid_text ) );
+	$requirement_html = sprintf( '<div id="%1$s" class="%3$s">%2$s</div>', esc_attr( $invalid_id ), wp_kses_post( $invalid_text ), esc_attr( $message_class ) );
 } elseif ( $warn && $warn_text !== '' ) {
-	$requirement_html = sprintf( '<div id="%1$s" class="cds--form-requirement">%2$s</div>', esc_attr( $warn_id ), wp_kses_post( $warn_text ) );
+	$requirement_html = sprintf( '<div id="%1$s" class="%3$s">%2$s</div>', esc_attr( $warn_id ), wp_kses_post( $warn_text ), esc_attr( $message_class ) );
 }
 
 $helper_html = $helper_text !== ''
-	? sprintf( '<div id="%1$s" class="cds--form__helper-text">%2$s</div>', esc_attr( $helper_id ), wp_kses_post( $helper_text ) )
+	? sprintf( '<div id="%1$s" class="%3$s">%2$s</div>', esc_attr( $helper_id ), wp_kses_post( $helper_text ), esc_attr( $part_class( 'helper', 'cds--form__helper-text' ) ) )
 	: '';
 
 ob_start();
 ?>
 <div <?php echo $wrapper_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() output is pre-escaped by core. ?>>
 	<label for="<?php echo esc_attr( $input_id ); ?>" class="<?php echo esc_attr( $label_class ); ?>"><?php echo wp_kses_post( $label ); ?></label>
-	<div class="cds--text-input__field-outer-wrapper">
+	<div class="<?php echo esc_attr( $part_class( 'outer-wrapper', 'cds--text-input__field-outer-wrapper' ) ); ?>">
 		<div class="<?php echo esc_attr( $field_wrapper_class ); ?>"<?php echo $invalid ? ' data-invalid="true"' : ''; ?>>
 			<input <?php echo $input_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by html_attrs(), which escapes every attribute name and value. ?> />
-			<button type="button" class="cds--text-input--password__visibility__toggle" aria-label="<?php echo esc_attr( $show_label ); ?>" aria-controls="<?php echo esc_attr( $input_id ); ?>"<?php echo $disabled ? ' disabled' : ''; ?> data-wp-on--click="actions.toggle">
+			<button type="button" class="<?php echo esc_attr( $part_class( 'toggle', 'cds--text-input--password__visibility__toggle' ) ); ?>" aria-label="<?php echo esc_attr( $show_label ); ?>" aria-controls="<?php echo esc_attr( $input_id ); ?>"<?php echo $disabled ? ' disabled' : ''; ?> data-wp-on--click="actions.toggle">
 				<?php echo $eye_open_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static plugin-authored SVG; dynamic classes escaped with esc_attr() above. ?>
 			</button>
 		</div>

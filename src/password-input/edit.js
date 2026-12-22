@@ -15,6 +15,13 @@ import CarbonDefaultToggle, {
 } from '../shared/carbon-default-toggle';
 import { keepClickInLabel } from '../shared/label-click';
 import InvalidMessageControl from '../shared/invalid-message-control';
+import classesFor from '../shared/classes-for';
+import {
+	componentOptions,
+	withSavedValue,
+	ComponentNotes,
+} from '../shared/component-settings';
+import { applyFilters } from '@wordpress/hooks';
 
 const SIZE_OPTIONS = [
 	{ label: 'Small (sm)', value: 'sm' },
@@ -48,10 +55,161 @@ export default function Edit( {
 	} = attributes;
 	const id = `awt-pi-${ clientId.slice( 0, 8 ) }`;
 
+	// Every class comes from the active design system, with the variants
+	// render.php passes (src/shared/classes-for.js).
+	const wrapperClasses = [
+		classesFor( 'password-input', { invalid, warn } ),
+		fieldFrameClass( carbonDefault ),
+	]
+		.filter( Boolean )
+		.join( ' ' );
+
+	// The settings this sidebar shows, after `awt.componentOptions`
+	// (src/shared/component-settings.js); `null` leaves a control out.
+	const sizeChoices = componentOptions(
+		'password-input',
+		'size',
+		SIZE_OPTIONS,
+		attributes
+	);
+	const show = ( setting ) =>
+		componentOptions( 'password-input', setting, true, attributes ) !==
+		null;
+
+	// The preview's parts, each null when not drawn, and free's own
+	// arrangement of them. Another design system can arrange the same parts
+	// differently through `awt.componentPreview`. Free draws no status icon
+	// here, on the page or in the editor.
+	let message = null;
+	if ( invalid && invalidText ) {
+		message = invalidText;
+	} else if ( warn && ! invalid && warnText ) {
+		message = warnText;
+	}
+	const parts = {
+		label: (
+			<RichText
+				identifier="label"
+				tagName="label"
+				htmlFor={ id }
+				onClick={ keepClickInLabel }
+				className={ classesFor( 'password-input', {
+					element: 'label',
+					hideLabel,
+				} ) }
+				value={ label }
+				onChange={ ( v ) => setAttributes( { label: v } ) }
+				placeholder={ __( 'Label', 'awt-blocks' ) }
+				allowedFormats={ [] }
+			/>
+		),
+		control: (
+			<input
+				id={ id }
+				type="password"
+				className={ classesFor( 'password-input', {
+					element: 'input',
+					size,
+					invalid,
+					warn,
+				} ) }
+				placeholder={ placeholder }
+				disabled={ disabled }
+				readOnly
+				aria-invalid={ invalid ? 'true' : undefined }
+			/>
+		),
+		toggle: (
+			<button
+				type="button"
+				className={ classesFor( 'password-input', {
+					element: 'toggle',
+				} ) }
+				aria-label={ showLabel }
+				disabled={ disabled }
+				onClick={ ( e ) => e.preventDefault() }
+			>
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					viewBox="0 0 16 16"
+					width="16"
+					height="16"
+					fill="currentColor"
+					aria-hidden="true"
+					focusable="false"
+				>
+					<path d="M8 3C4.5 3 1.7 5 .3 8 1.7 11 4.5 13 8 13c3.5 0 6.3-2 7.7-5C14.3 5 11.5 3 8 3zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5S6.1 4.5 8 4.5s3.5 1.6 3.5 3.5S9.9 11.5 8 11.5z" />
+					<circle cx="8" cy="8" r="2" />
+				</svg>
+			</button>
+		),
+		icon: null,
+		message: message ? (
+			<div
+				className={ classesFor( 'password-input', {
+					element: 'message',
+				} ) }
+			>
+				{ message }
+			</div>
+		) : null,
+		helper: helperText ? (
+			<div
+				className={ classesFor( 'password-input', {
+					element: 'helper',
+				} ) }
+			>
+				{ helperText }
+			</div>
+		) : null,
+	};
+	const ownLayout = ( p ) => (
+		<>
+			{ p.label }
+			<div
+				className={ classesFor( 'password-input', {
+					element: 'outer-wrapper',
+				} ) }
+			>
+				<div
+					className={ classesFor( 'password-input', {
+						element: 'field-wrapper',
+						invalid,
+						warn,
+					} ) }
+					// Carbon reveals the error message from `[data-invalid]`,
+					// not from the `--invalid` class. Mirrors render.php; see
+					// the note in text-input/edit.js.
+					data-invalid={ invalid ? 'true' : undefined }
+				>
+					{ p.control }
+					{ p.toggle }
+					{ p.icon }
+				</div>
+				{ p.message }
+			</div>
+			{ p.helper }
+		</>
+	);
+	const preview = applyFilters(
+		'awt.componentPreview',
+		{ layout: ownLayout },
+		{ component: 'password-input', attributes }
+	);
+	const layout =
+		preview && typeof preview.layout === 'function'
+			? preview.layout
+			: ownLayout;
+
 	return (
 		<>
 			<InspectorControls>
 				<PanelBody title={ __( 'Password input', 'awt-blocks' ) }>
+					<ComponentNotes
+						component="password-input"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
 					<TextControl
 						label={ __( 'Name', 'awt-blocks' ) }
 						value={ name }
@@ -64,12 +222,18 @@ export default function Edit( {
 							setAttributes( { placeholder: v } )
 						}
 					/>
-					<SelectControl
-						label={ __( 'Size', 'awt-blocks' ) }
-						value={ size }
-						options={ SIZE_OPTIONS }
-						onChange={ ( v ) => setAttributes( { size: v } ) }
-					/>
+					{ sizeChoices && (
+						<SelectControl
+							label={ __( 'Size', 'awt-blocks' ) }
+							value={ size }
+							options={ withSavedValue(
+								sizeChoices,
+								size,
+								SIZE_OPTIONS
+							) }
+							onChange={ ( v ) => setAttributes( { size: v } ) }
+						/>
+					) }
 					<ToggleControl
 						label={ __( 'Required', 'awt-blocks' ) }
 						checked={ required }
@@ -93,17 +257,19 @@ export default function Edit( {
 						}
 					/>
 				</PanelBody>
-				<PanelBody
-					title={ __( 'Style', 'awt-blocks' ) }
-					initialOpen={ false }
-				>
-					<CarbonDefaultToggle
-						value={ carbonDefault }
-						onChange={ ( v ) =>
-							setAttributes( { carbonDefault: v } )
-						}
-					/>
-				</PanelBody>
+				{ show( 'carbonDefault' ) && (
+					<PanelBody
+						title={ __( 'Style', 'awt-blocks' ) }
+						initialOpen={ false }
+					>
+						<CarbonDefaultToggle
+							value={ carbonDefault }
+							onChange={ ( v ) =>
+								setAttributes( { carbonDefault: v } )
+							}
+						/>
+					</PanelBody>
+				) }
 				<PanelBody
 					title={ __( 'Toggle button labels', 'awt-blocks' ) }
 					initialOpen={ false }
@@ -140,119 +306,29 @@ export default function Edit( {
 						attributes={ attributes }
 						setAttributes={ setAttributes }
 					/>
-					<ToggleControl
-						label={ __( 'Warning', 'awt-blocks' ) }
-						checked={ warn }
-						onChange={ ( v ) => setAttributes( { warn: v } ) }
-					/>
-					<TextControl
-						label={ __( 'Warning message', 'awt-blocks' ) }
-						value={ warnText }
-						onChange={ ( v ) => setAttributes( { warnText: v } ) }
-						disabled={ ! warn }
-					/>
+					{ show( 'warn' ) && (
+						<>
+							<ToggleControl
+								label={ __( 'Warning', 'awt-blocks' ) }
+								checked={ warn }
+								onChange={ ( v ) =>
+									setAttributes( { warn: v } )
+								}
+							/>
+							<TextControl
+								label={ __( 'Warning message', 'awt-blocks' ) }
+								value={ warnText }
+								onChange={ ( v ) =>
+									setAttributes( { warnText: v } )
+								}
+								disabled={ ! warn }
+							/>
+						</>
+					) }
 				</PanelBody>
 			</InspectorControls>
-			<div
-				{ ...useBlockProps( {
-					className: [
-						'cds--form-item cds--text-input-wrapper cds--password-input-wrapper',
-						fieldFrameClass( carbonDefault ),
-					]
-						.filter( Boolean )
-						.join( ' ' ),
-				} ) }
-			>
-				<RichText
-					identifier="label"
-					tagName="label"
-					htmlFor={ id }
-					onClick={ keepClickInLabel }
-					className={ [
-						'cds--label',
-						hideLabel ? 'cds--visually-hidden' : null,
-					]
-						.filter( Boolean )
-						.join( ' ' ) }
-					value={ label }
-					onChange={ ( v ) => setAttributes( { label: v } ) }
-					placeholder={ __( 'Label', 'awt-blocks' ) }
-					allowedFormats={ [] }
-				/>
-				<div className="cds--text-input__field-outer-wrapper">
-					<div
-						className={ [
-							'cds--text-input__field-wrapper',
-							invalid
-								? 'cds--text-input__field-wrapper--invalid'
-								: null,
-							warn && ! invalid
-								? 'cds--text-input__field-wrapper--warning'
-								: null,
-						]
-							.filter( Boolean )
-							.join( ' ' ) }
-						// Carbon reveals the error message from
-						// `[data-invalid]`, not from the `--invalid`
-						// class above. Mirrors render.php; see the note
-						// in text-input/edit.js.
-						data-invalid={ invalid ? 'true' : undefined }
-					>
-						<input
-							id={ id }
-							type="password"
-							className={ [
-								'cds--text-input',
-								`cds--text-input--${ size }`,
-								`cds--layout--size-${ size }`,
-								'cds--password-input',
-								invalid ? 'cds--text-input--invalid' : null,
-								warn && ! invalid
-									? 'cds--text-input--warning'
-									: null,
-							]
-								.filter( Boolean )
-								.join( ' ' ) }
-							placeholder={ placeholder }
-							disabled={ disabled }
-							readOnly
-							aria-invalid={ invalid ? 'true' : undefined }
-						/>
-						<button
-							type="button"
-							className="cds--text-input--password__visibility__toggle"
-							aria-label={ showLabel }
-							disabled={ disabled }
-							onClick={ ( e ) => e.preventDefault() }
-						>
-							<svg
-								xmlns="http://www.w3.org/2000/svg"
-								viewBox="0 0 16 16"
-								width="16"
-								height="16"
-								fill="currentColor"
-								aria-hidden="true"
-								focusable="false"
-							>
-								<path d="M8 3C4.5 3 1.7 5 .3 8 1.7 11 4.5 13 8 13c3.5 0 6.3-2 7.7-5C14.3 5 11.5 3 8 3zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5S6.1 4.5 8 4.5s3.5 1.6 3.5 3.5S9.9 11.5 8 11.5z" />
-								<circle cx="8" cy="8" r="2" />
-							</svg>
-						</button>
-					</div>
-					{ invalid && invalidText && (
-						<div className="cds--form-requirement">
-							{ invalidText }
-						</div>
-					) }
-					{ warn && ! invalid && warnText && (
-						<div className="cds--form-requirement">
-							{ warnText }
-						</div>
-					) }
-				</div>
-				{ helperText && (
-					<div className="cds--form__helper-text">{ helperText }</div>
-				) }
+			<div { ...useBlockProps( { className: wrapperClasses } ) }>
+				{ layout( parts ) }
 			</div>
 		</>
 	);
