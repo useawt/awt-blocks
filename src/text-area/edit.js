@@ -9,8 +9,14 @@ import CarbonDefaultToggle, {
 	fieldFrameClass,
 } from '../shared/carbon-default-toggle';
 import { keepClickInLabel } from '../shared/label-click';
+import InvalidMessageControl from '../shared/invalid-message-control';
 
-export default function Edit( { attributes, setAttributes, clientId } ) {
+export default function Edit( {
+	attributes,
+	name: blockName,
+	setAttributes,
+	clientId,
+} ) {
 	const {
 		label,
 		name,
@@ -132,13 +138,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						checked={ invalid }
 						onChange={ ( v ) => setAttributes( { invalid: v } ) }
 					/>
-					<TextControl
-						label={ __( 'Invalid message', 'awt-blocks' ) }
-						value={ invalidText }
-						onChange={ ( v ) =>
-							setAttributes( { invalidText: v } )
-						}
-						disabled={ ! invalid }
+					<InvalidMessageControl
+						name={ blockName }
+						attributes={ attributes }
+						setAttributes={ setAttributes }
 					/>
 					<ToggleControl
 						label={ __( 'Warning', 'awt-blocks' ) }

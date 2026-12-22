@@ -10,6 +10,7 @@ import {
 	SelectControl,
 	ToggleControl,
 } from '@wordpress/components';
+import InvalidMessageControl from '../shared/invalid-message-control';
 
 const TEMPLATE = [
 	[
@@ -29,7 +30,7 @@ const LABEL_POSITION = [
 	{ label: 'Right', value: 'right' },
 ];
 
-export default function Edit( { attributes, setAttributes } ) {
+export default function Edit( { attributes, name: blockName, setAttributes } ) {
 	const {
 		name,
 		legend,
@@ -113,13 +114,10 @@ export default function Edit( { attributes, setAttributes } ) {
 						checked={ invalid }
 						onChange={ ( v ) => setAttributes( { invalid: v } ) }
 					/>
-					<TextControl
-						label={ __( 'Invalid message', 'awt-blocks' ) }
-						value={ invalidText }
-						onChange={ ( v ) =>
-							setAttributes( { invalidText: v } )
-						}
-						disabled={ ! invalid }
+					<InvalidMessageControl
+						name={ blockName }
+						attributes={ attributes }
+						setAttributes={ setAttributes }
 					/>
 				</PanelBody>
 			</InspectorControls>
