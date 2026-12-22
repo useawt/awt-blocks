@@ -149,10 +149,52 @@ function carbonTextArea( v ) {
 	}
 }
 
+/**
+ * Carbon's Select classes, as `classes_select()` in carbon.php.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonSelect( v ) {
+	const join = ( list ) => list.filter( Boolean ).join( ' ' );
+	switch ( v.element ) {
+		case 'inner-wrapper':
+			return 'cds--select-input__wrapper';
+		case 'chevron':
+			return 'cds--select__arrow';
+		case 'icon':
+			return 'cds--select__invalid-icon';
+		case 'message':
+			return 'cds--form-requirement';
+		case 'helper':
+			return 'cds--form__helper-text';
+		case 'input': {
+			const size = String( v.size ?? 'md' );
+			return join( [
+				`cds--select-input cds--select-input--${ size }`,
+				v.invalid && 'cds--select-input--invalid',
+				[ 'sm', 'md', 'lg' ].includes( size ) &&
+					`cds--layout--size-${ size }`,
+			] );
+		}
+		case 'label':
+			return join( [
+				'cds--label',
+				v.hideLabel && 'cds--visually-hidden',
+			] );
+		default:
+			return join( [
+				'cds--form-item cds--select',
+				v.invalid && 'cds--select--invalid',
+			] );
+	}
+}
+
 const CARBON = {
 	button: carbonButton,
 	'text-input': carbonTextInput,
 	'text-area': carbonTextArea,
+	select: carbonSelect,
 };
 
 /**

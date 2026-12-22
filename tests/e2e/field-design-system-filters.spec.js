@@ -202,3 +202,46 @@ test( 'Text area', async ( { admin, editor, page, requestUtils } ) => {
 	).toHaveCount( 0 );
 	await expect( sidebar.getByText( 'Gate note.' ) ).toBeVisible();
 } );
+
+test( 'Select', async ( { admin, editor, page, requestUtils } ) => {
+	const sidebar = await openWith(
+		{ admin, editor, page, requestUtils },
+		`<!-- wp:awt/select {"label":"Plan","size":"sm","invalid":true,"invalidText":"Bad","helperText":"Help"} /-->`
+	);
+	const block = editor.canvas.locator( '.wp-block-awt-select' );
+
+	await expect( block ).toHaveClass( /cds--select--invalid/ );
+	expect( await block.evaluate( CHILDREN ) ).toEqual( [
+		'label.block-editor-rich-text__editable cds--label rich-text',
+		'div.cds--select-input__wrapper',
+		'div.cds--form-requirement',
+		'div.cds--form__helper-text',
+	] );
+	await expect( sidebar.getByLabel( 'Size', { exact: true } ) ).toHaveCount(
+		1
+	);
+
+	await page.evaluate( ADD_FILTERS, {
+		component: 'select',
+		order: [ 'label', 'helper', 'message', 'control', 'icon', 'status' ],
+		hide: [ 'size', 'carbonDefault' ],
+	} );
+	await page.evaluate( SELECT_FIRST );
+
+	await expect( block ).toHaveClass( /gate-root/ );
+	expect( await block.evaluate( CHILDREN ) ).toEqual( [
+		'label.block-editor-rich-text__editable gate-label rich-text',
+		'div.gate-helper',
+		'div.gate-message',
+		'select.gate-input',
+		'svg.gate-chevron',
+		'svg.gate-icon',
+	] );
+	await expect( sidebar.getByLabel( 'Size', { exact: true } ) ).toHaveCount(
+		0
+	);
+	await expect(
+		sidebar.getByRole( 'button', { name: 'Style', exact: true } )
+	).toHaveCount( 0 );
+	await expect( sidebar.getByText( 'Gate note.' ) ).toBeVisible();
+} );

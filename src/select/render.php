@@ -102,13 +102,20 @@ $select_attrs = html_attrs(
  * `data-invalid` on the wrapper below is what Carbon's CSS keys the icon's red
  * fill and the field's extra inline-end padding off.
  */
-$invalid_icon_html = $invalid ? icon( 'warning--filled', 16, 'cds--select__invalid-icon' ) : '';
+// The parts that used to be written here as fixed classes are asked of the
+// design system too, so the editor preview (src/shared/classes-for.js) and
+// the page name every element the same way.
+$part_class = static function ( string $element, string $fallback ) use ( $ds ): string {
+	return $ds ? $ds->classes_for( 'select', array( 'element' => $element ) ) : $fallback;
+};
+
+$invalid_icon_html = $invalid ? icon( 'warning--filled', 16, $part_class( 'icon', 'cds--select__invalid-icon' ) ) : '';
 
 ob_start();
 ?>
 <div <?php echo $wrapper_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() output is pre-escaped by core. ?>>
 	<label for="<?php echo esc_attr( $select_id ); ?>" class="<?php echo esc_attr( $label_class ); ?>"><?php echo wp_kses_post( $label ); ?></label>
-	<div class="cds--select-input__wrapper"<?php echo $invalid ? ' data-invalid' : ''; ?>>
+	<div class="<?php echo esc_attr( $part_class( 'inner-wrapper', 'cds--select-input__wrapper' ) ); ?>"<?php echo $invalid ? ' data-invalid' : ''; ?>>
 		<select<?php echo $select_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by html_attrs(), which escapes every attribute name and value. ?>>
 			<?php
 			/*
@@ -137,15 +144,15 @@ ob_start();
 				<option value="<?php echo esc_attr( $val ); ?>"><?php echo esc_html( $opt_label ); ?></option>
 			<?php endforeach; ?>
 		</select>
-		<svg class="cds--select__arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false">
+		<svg class="<?php echo esc_attr( $part_class( 'chevron', 'cds--select__arrow' ) ); ?>" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false">
 			<path d="M8 11L3 6l.7-.7L8 9.6l4.3-4.3.7.7z"/>
 		</svg><?php echo $invalid_icon_html . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() returns Carbon's own SVG markup read from disk. The explicit "\n" replaces the one PHP swallows after the closing tag, so a select with no error renders byte-identically to before. ?>
 	</div>
 	<?php if ( $invalid && $invalid_text !== '' ) : ?>
-		<div id="<?php echo esc_attr( $invalid_id ); ?>" class="cds--form-requirement"><?php echo wp_kses_post( $invalid_text ); ?></div>
+		<div id="<?php echo esc_attr( $invalid_id ); ?>" class="<?php echo esc_attr( $part_class( 'message', 'cds--form-requirement' ) ); ?>"><?php echo wp_kses_post( $invalid_text ); ?></div>
 	<?php endif; ?>
 	<?php if ( $helper_text !== '' ) : ?>
-		<div id="<?php echo esc_attr( $helper_id ); ?>" class="cds--form__helper-text"><?php echo wp_kses_post( $helper_text ); ?></div>
+		<div id="<?php echo esc_attr( $helper_id ); ?>" class="<?php echo esc_attr( $part_class( 'helper', 'cds--form__helper-text' ) ); ?>"><?php echo wp_kses_post( $helper_text ); ?></div>
 	<?php endif; ?>
 </div>
 <?php
