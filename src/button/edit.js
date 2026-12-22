@@ -23,6 +23,8 @@ import PremiumNotice from '../shared/premium-notice';
 import looksLikeUrl from '../shared/looks-like-url';
 import LinkField from '../shared/link-field';
 import { useRowEnter } from '../shared/row-enter';
+import classesFor from '../shared/classes-for';
+import { applyFilters } from '@wordpress/hooks';
 import {
 	componentOptions,
 	withSavedValue,
@@ -108,30 +110,20 @@ export default function Edit( {
 	const showIcon =
 		componentOptions( 'button', 'icon', true, attributes ) !== null;
 
-	// A kind or size Carbon does not have (saved by another design system)
-	// draws as primary and large, as render.php and the theme draw it.
-	const shownKind = KIND_OPTIONS.some( ( o ) => o.value === kind )
-		? kind
-		: 'primary';
-	const shownSize = SIZE_OPTIONS.some( ( o ) => o.value === size )
-		? size
-		: 'lg';
-	const classes = [
-		'cds--btn',
-		`cds--btn--${ shownKind }`,
-		`cds--btn--${ shownSize }`,
-		// Carbon's button height is set via `--cds-layout-size-height` which
-		// the `cds--layout--size-{size}` utility class supplies (see
-		// render.php for the longer note). Without this class the `--{size}`
-		// modifier above only handles peripheral details and every size
-		// renders at the same 3rem (lg) baseline.
-		`cds--layout--size-${ shownSize }`,
-		isExpressive ? 'cds--btn--expressive' : null,
-		disabled ? 'cds--btn--disabled' : null,
-	]
-		.filter( Boolean )
-		.join( ' ' );
-
+	// The preview asks the active design system for its classes, with the
+	// variants render.php passes, as the published page does
+	// (src/shared/classes-for.js). Two differ in the editor: `icon_only` is
+	// always false, because the preview always has a label to type into and an
+	// empty one shows its placeholder, which an icon-only box squeezes; and
+	// `disabled` is the preview's own, since the preview is never a disabled
+	// element, so it can still be edited.
+	const classes = classesFor( 'button', {
+		kind,
+		size,
+		expressive: !! isExpressive,
+		icon_only: false,
+		disabled: !! disabled,
+	} );
 	const blockProps = useBlockProps( { className: classes } );
 
 	const Tag = href ? 'a' : 'button';
@@ -142,7 +134,7 @@ export default function Edit( {
 	// coverage) and scale it into the 16px box via `mask-size: contain`.
 	const iconEl = iconName ? (
 		<span
-			className="cds--btn__icon"
+			className={ classesFor( 'button', { element: 'icon' } ) }
 			aria-hidden="true"
 			style={ {
 				display: 'inline-block',
@@ -160,6 +152,17 @@ export default function Edit( {
 			} }
 		/>
 	) : null;
+
+	// Parts of the preview another design system can change through the
+	// `awt.componentPreview` filter: `icon` (null leaves it out) and `end`,
+	// shown after the label.
+	const parts = applyFilters(
+		'awt.componentPreview',
+		{ icon: iconEl, end: null },
+		{ component: 'button', attributes }
+	);
+	const shownIcon = parts && 'icon' in parts ? parts.icon : iconEl;
+	const end = parts ? parts.end : null;
 
 	return (
 		<>
@@ -334,7 +337,7 @@ export default function Edit( {
 				// front-end render.php emits a normal working link).
 				onClick={ href ? ( e ) => e.preventDefault() : undefined }
 			>
-				{ iconPosition === 'leading' && iconEl }
+				{ iconPosition === 'leading' && shownIcon }
 				<RichText
 					identifier="text"
 					tagName="span"
@@ -346,7 +349,8 @@ export default function Edit( {
 					{ ...enterProps }
 					onRemove={ onRemove }
 				/>
-				{ iconPosition !== 'leading' && iconEl }
+				{ iconPosition !== 'leading' && shownIcon }
+				{ end }
 			</Tag>
 		</>
 	);

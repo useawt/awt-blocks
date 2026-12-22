@@ -12,6 +12,13 @@
  *      directly under the block-card description (top of the inspector), for
  *      any block that maps to a real Carbon component.
  *
+ * Both go through filters, so another design system can name its own:
+ * `awt.componentDocs( { label, url } | null, { block } )` for the link, and
+ * `awt.spacingScale( { options, docs }, { block, mode } )` for the Spacing
+ * panel's choices and its docs link (`docs` null leaves the link out). The
+ * choices' values are the spacing steps the server understands ('01' to
+ * '13', and '' for none on core blocks); only their labels may change.
+ *
  * The `awtSpacing` ATTRIBUTE is registered server-side (register_block_type_args,
  * see global-controls.php). This file only supplies the editor UI + the canvas
  * spacing class; global-controls.php applies the matching class on the front end.
@@ -25,6 +32,7 @@
 	}
 
 	const addFilter = wp.hooks.addFilter;
+	const applyFilters = wp.hooks.applyFilters;
 	const el = wp.element.createElement;
 	const Fragment = wp.element.Fragment;
 	const InspectorControls = wp.blockEditor.InspectorControls;
@@ -305,9 +313,18 @@
 			if ( ! isAwt && mode !== 'core' ) {
 				return el( BlockEdit, props );
 			}
-			const doc = isAwt
-				? DOCS[ props.name.slice( PREFIX.length ) ]
+			const ownDoc = isAwt
+				? DOCS[ props.name.slice( PREFIX.length ) ] || null
 				: null;
+			const filteredDoc = isAwt
+				? applyFilters( 'awt.componentDocs', ownDoc, {
+						block: props.name,
+				  } )
+				: null;
+			const doc =
+				filteredDoc && filteredDoc.url && filteredDoc.label
+					? filteredDoc
+					: null;
 			// awt/section's "No gap below" switch (its own Layout panel)
 			// overrides the token, so the Spacing panel would be a dead
 			// control while it's on — hide it instead.
@@ -353,6 +370,31 @@
 							} )
 					  )
 					: SPACING_OPTIONS;
+			const scale = applyFilters(
+				'awt.spacingScale',
+				{
+					options: spacingOptions,
+					docs: {
+						label: __( 'Carbon spacing', 'awt' ),
+						url: 'https://carbondesignsystem.com/elements/spacing/overview/#spacing',
+					},
+				},
+				{ block: props.name, mode }
+			);
+			// Only the labels may change: a choice whose value the server does
+			// not know would save a spacing nothing draws.
+			const shownOptions =
+				scale && Array.isArray( scale.options )
+					? scale.options.filter( function ( o ) {
+							return spacingOptions.some( function ( own ) {
+								return own.value === o.value;
+							} );
+					  } )
+					: spacingOptions;
+			const spacingDocs =
+				scale && scale.docs && scale.docs.url && scale.docs.label
+					? scale.docs
+					: null;
 
 			// The doc link's InspectorControls is rendered BEFORE the block's own
 			// controls so its fill mounts first and lands at the very top of the
@@ -397,28 +439,31 @@
 									'awt'
 								),
 								value: spacing,
-								options: spacingOptions,
+								options: shownOptions.length
+									? shownOptions
+									: spacingOptions,
 								onChange( v ) {
 									props.setAttributes( { awtSpacing: v } );
 								},
 							} ),
-							el(
-								'p',
-								{
-									style: {
-										margin: '4px 0 0',
-										fontSize: '0.8125rem',
-									},
-								},
+							spacingDocs &&
 								el(
-									ExternalLink,
+									'p',
 									{
-										href: 'https://carbondesignsystem.com/elements/spacing/overview/#spacing',
-										style: LINK_STYLE,
+										style: {
+											margin: '4px 0 0',
+											fontSize: '0.8125rem',
+										},
 									},
-									__( 'Carbon spacing', 'awt' )
+									el(
+										ExternalLink,
+										{
+											href: spacingDocs.url,
+											style: LINK_STYLE,
+										},
+										spacingDocs.label
+									)
 								)
-							)
 						)
 				  )
 				: null;

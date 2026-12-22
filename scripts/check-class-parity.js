@@ -58,6 +58,9 @@ const THEME = path.resolve( __dirname, '../../awt-theme' );
 // and every selector this check compares would have to survive that intact.
 const THEME_CSS = path.join( THEME, 'src/theme.css' );
 const CARBON_PHP = path.join( THEME, 'inc/design-system/carbon.php' );
+// The editor's counterpart of carbon.php: a preview that asks `classesFor()`
+// gets its Carbon classes from the `carbon<Component>()` function here.
+const CLASSES_FOR_JS = path.join( SRC, 'shared/classes-for.js' );
 
 /**
  * Asymmetries that are correct on purpose.
@@ -239,6 +242,30 @@ function mapperBody( php, component ) {
 	return '';
 }
 
+/**
+ * The body of the `carbon<Component>()` mapper in src/shared/classes-for.js,
+ * the editor side's equivalent of `mapperBody()`.
+ *
+ * @param {string} js        The file's source, comments stripped.
+ * @param {string} component Component name, such as 'side-nav'.
+ * @return {string} The function body, or '' when there is none.
+ */
+function jsMapperBody( js, component ) {
+	const name =
+		'carbon' +
+		component
+			.split( '-' )
+			.map( ( w ) => w.charAt( 0 ).toUpperCase() + w.slice( 1 ) )
+			.join( '' );
+	return mapperBody(
+		js.replace(
+			`function ${ name }(`,
+			`function classes_${ component.replace( /-/g, '_' ) }(`
+		),
+		component
+	);
+}
+
 function main() {
 	for ( const f of [ THEME_CSS, CARBON_PHP ] ) {
 		if ( ! fs.existsSync( f ) ) {
@@ -268,6 +295,9 @@ function main() {
 		].map( ( m ) => m[ 1 ] )
 	);
 	const carbonPhp = stripComments( fs.readFileSync( CARBON_PHP, 'utf8' ) );
+	const classesForJs = fs.existsSync( CLASSES_FOR_JS )
+		? stripComments( fs.readFileSync( CLASSES_FOR_JS, 'utf8' ) )
+		: '';
 
 	// Group by `awt_component`, not by block. One Carbon component is usually
 	// several blocks — side-nav / side-nav-section / side-nav-link all map to
@@ -315,7 +345,11 @@ function main() {
 		const renderSide = tokens(
 			fam.render + ' ' + mapperBody( carbonPhp, component )
 		);
-		const editSide = tokens( fam.edit );
+		// Edit side is the family's edit.js files PLUS the shared JS mapper,
+		// for previews that ask `classesFor()` instead of spelling classes out.
+		const editSide = tokens(
+			fam.edit + ' ' + jsMapperBody( classesForJs, component )
+		);
 
 		// `view.js` contributes the runtime state the server never prints — the
 		// selectable tile gains `cds--tile--is-selected` on click. But it also READS
