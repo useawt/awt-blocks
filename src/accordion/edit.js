@@ -11,6 +11,7 @@ import {
 	componentOptions,
 	withSavedValue,
 	ComponentNotes,
+	hasComponentNotes,
 } from '../shared/component-settings';
 
 // A FAQ question is an accordion item that keeps its question in a heading,
@@ -54,6 +55,13 @@ export default function Edit( { attributes, setAttributes } ) {
 		componentOptions( 'accordion', 'singleOpen', true, attributes ) !==
 		null;
 
+	// A panel with no control and no note left in it is left out.
+	const showPanel =
+		alignChoices ||
+		sizeChoices ||
+		showSingleOpen ||
+		hasComponentNotes( 'accordion', attributes );
+
 	// The preview asks the active design system for its classes, with the
 	// variants render.php passes (src/shared/classes-for.js).
 	const blockProps = useBlockProps( {
@@ -79,53 +87,59 @@ export default function Edit( { attributes, setAttributes } ) {
 	return (
 		<>
 			<InspectorControls>
-				<PanelBody title={ __( 'Accordion', 'awt-blocks' ) }>
-					<ComponentNotes
-						component="accordion"
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-					/>
-					{ alignChoices && (
-						<SelectControl
-							label={ __( 'Arrow position', 'awt-blocks' ) }
-							value={ align }
-							options={ withSavedValue(
-								alignChoices,
-								align,
-								ALIGN_OPTIONS
-							) }
-							onChange={ ( v ) => setAttributes( { align: v } ) }
+				{ showPanel && (
+					<PanelBody title={ __( 'Accordion', 'awt-blocks' ) }>
+						<ComponentNotes
+							component="accordion"
+							attributes={ attributes }
+							setAttributes={ setAttributes }
 						/>
-					) }
-					{ sizeChoices && (
-						<SelectControl
-							label={ __( 'Size', 'awt-blocks' ) }
-							value={ size }
-							options={ withSavedValue(
-								sizeChoices,
-								size,
-								SIZE_OPTIONS
-							) }
-							onChange={ ( v ) => setAttributes( { size: v } ) }
-						/>
-					) }
-					{ showSingleOpen && (
-						<ToggleControl
-							label={ __(
-								'Open one section at a time',
-								'awt-blocks'
-							) }
-							help={ __(
-								'Only one item can be open at a time. Opening one closes the others.',
-								'awt-blocks'
-							) }
-							checked={ singleOpen }
-							onChange={ ( v ) =>
-								setAttributes( { singleOpen: v } )
-							}
-						/>
-					) }
-				</PanelBody>
+						{ alignChoices && (
+							<SelectControl
+								label={ __( 'Arrow position', 'awt-blocks' ) }
+								value={ align }
+								options={ withSavedValue(
+									alignChoices,
+									align,
+									ALIGN_OPTIONS
+								) }
+								onChange={ ( v ) =>
+									setAttributes( { align: v } )
+								}
+							/>
+						) }
+						{ sizeChoices && (
+							<SelectControl
+								label={ __( 'Size', 'awt-blocks' ) }
+								value={ size }
+								options={ withSavedValue(
+									sizeChoices,
+									size,
+									SIZE_OPTIONS
+								) }
+								onChange={ ( v ) =>
+									setAttributes( { size: v } )
+								}
+							/>
+						) }
+						{ showSingleOpen && (
+							<ToggleControl
+								label={ __(
+									'Open one section at a time',
+									'awt-blocks'
+								) }
+								help={ __(
+									'Only one item can be open at a time. Opening one closes the others.',
+									'awt-blocks'
+								) }
+								checked={ singleOpen }
+								onChange={ ( v ) =>
+									setAttributes( { singleOpen: v } )
+								}
+							/>
+						) }
+					</PanelBody>
+				) }
 			</InspectorControls>
 			<Root { ...innerProps }>
 				{ start }

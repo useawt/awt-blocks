@@ -12,6 +12,7 @@ import {
 	componentOptions,
 	withSavedValue,
 	ComponentNotes,
+	hasComponentNotes,
 } from '../shared/component-settings';
 
 const TEMPLATE = [
@@ -43,15 +44,30 @@ export default function Edit( { attributes, setAttributes, context } ) {
 
 	// The settings this sidebar shows, after the `awt.componentOptions`
 	// filter (src/shared/component-settings.js). `null` leaves a control out.
+	// They also hear whether the question sits in an Accordion
+	// (`inAccordion`): another design system may draw a lone question with
+	// no heading, where the heading level does nothing.
+	const where = { inAccordion };
 	const levelChoices = componentOptions(
 		'faq-item',
 		'level',
 		LEVEL_OPTIONS,
-		attributes
+		attributes,
+		where
 	);
 	const showDefaultExpanded =
-		componentOptions( 'faq-item', 'defaultExpanded', true, attributes ) !==
-		null;
+		componentOptions(
+			'faq-item',
+			'defaultExpanded',
+			true,
+			attributes,
+			where
+		) !== null;
+	// A panel with no control and no note left in it is left out.
+	const showPanel =
+		levelChoices ||
+		showDefaultExpanded ||
+		hasComponentNotes( 'faq-item', attributes, where );
 
 	// The preview asks the active design system for the accordion's classes,
 	// as render.php does (src/shared/classes-for.js), and keeps the FAQ
@@ -158,41 +174,46 @@ export default function Edit( { attributes, setAttributes, context } ) {
 	return (
 		<>
 			<InspectorControls>
-				<PanelBody title={ __( 'FAQ question', 'awt-blocks' ) }>
-					<ComponentNotes
-						component="faq-item"
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-					/>
-					{ levelChoices && (
-						<SelectControl
-							label={ __(
-								'Question heading level',
-								'awt-blocks'
-							) }
-							help={ __(
-								'The heading level for the question.',
-								'awt-blocks'
-							) }
-							value={ level }
-							options={ withSavedValue(
-								levelChoices,
-								level,
-								LEVEL_OPTIONS
-							) }
-							onChange={ ( v ) => setAttributes( { level: v } ) }
+				{ showPanel && (
+					<PanelBody title={ __( 'FAQ question', 'awt-blocks' ) }>
+						<ComponentNotes
+							component="faq-item"
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							context={ where }
 						/>
-					) }
-					{ showDefaultExpanded && (
-						<ToggleControl
-							label={ __( 'Open by default', 'awt-blocks' ) }
-							checked={ defaultExpanded }
-							onChange={ ( v ) =>
-								setAttributes( { defaultExpanded: v } )
-							}
-						/>
-					) }
-				</PanelBody>
+						{ levelChoices && (
+							<SelectControl
+								label={ __(
+									'Question heading level',
+									'awt-blocks'
+								) }
+								help={ __(
+									'The heading level for the question.',
+									'awt-blocks'
+								) }
+								value={ level }
+								options={ withSavedValue(
+									levelChoices,
+									level,
+									LEVEL_OPTIONS
+								) }
+								onChange={ ( v ) =>
+									setAttributes( { level: v } )
+								}
+							/>
+						) }
+						{ showDefaultExpanded && (
+							<ToggleControl
+								label={ __( 'Open by default', 'awt-blocks' ) }
+								checked={ defaultExpanded }
+								onChange={ ( v ) =>
+									setAttributes( { defaultExpanded: v } )
+								}
+							/>
+						) }
+					</PanelBody>
+				) }
 			</InspectorControls>
 			<RootTag { ...blockProps }>{ layout( parts ) }</RootTag>
 		</>

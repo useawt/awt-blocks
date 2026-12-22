@@ -230,3 +230,80 @@ test( 'design system filters shape the Accordion previews and settings', async (
 		'Answer'
 	);
 } );
+
+test( 'an empty panel is left out, and a FAQ question knows where it sits', async ( {
+	admin,
+	editor,
+	page,
+	requestUtils,
+} ) => {
+	const created = await requestUtils.createPage( {
+		title: 'gate: accordion empty panel and FAQ context',
+		content: CONTENT,
+		status: 'publish',
+	} );
+	await admin.editPost( created.id );
+	await editor.canvas.locator( '.wp-block-awt-accordion' ).waitFor();
+	await editor.openDocumentSettingsSidebar();
+	const sidebar = page.locator( '.block-editor-block-inspector' );
+	const panel = ( name ) =>
+		sidebar.getByRole( 'button', { name, exact: true } );
+
+	// Every Accordion setting hidden and no note: no Accordion panel.
+	await page.evaluate( () => {
+		window.wp.hooks.addFilter(
+			'awt.componentOptions',
+			'gate/empty',
+			( options, ctx ) => {
+				if ( ctx.component === 'accordion' ) {
+					return null;
+				}
+				// A lone question has no heading level to choose.
+				if ( ctx.component === 'faq-item' && ctx.setting === 'level' ) {
+					return ctx.inAccordion ? options : null;
+				}
+				return options;
+			}
+		);
+	} );
+	await page.evaluate( SELECT, 'accordion' );
+	await expect( panel( 'Accordion' ) ).toHaveCount( 0 );
+
+	// A note brings it back, with the note in it.
+	await page.evaluate( () => {
+		window.wp.hooks.addFilter(
+			'awt.componentNotes',
+			'gate/empty',
+			( notes, ctx ) => {
+				if ( ctx.component === 'accordion' ) {
+					return [ ...notes, { message: 'Accordion note.' } ];
+				}
+				if ( ctx.component === 'faq-item' ) {
+					return [
+						...notes,
+						{ message: `In an accordion: ${ ctx.inAccordion }` },
+					];
+				}
+				return notes;
+			}
+		);
+	} );
+	await page.evaluate( SELECT, 'item' );
+	await page.evaluate( SELECT, 'accordion' );
+	await expect( panel( 'Accordion' ) ).toBeVisible();
+	await expect( sidebar.getByText( 'Accordion note.' ) ).toBeVisible();
+
+	// The FAQ question's settings and notes hear whether it is in an
+	// Accordion.
+	await page.evaluate( SELECT, 'faq' );
+	await expect(
+		sidebar.getByLabel( 'Question heading level' )
+	).toBeVisible();
+	await expect( sidebar.getByText( 'In an accordion: true' ) ).toBeVisible();
+	await page.evaluate( SELECT, 'alone' );
+	await expect( sidebar.getByLabel( 'Question heading level' ) ).toHaveCount(
+		0
+	);
+	await expect( sidebar.getByLabel( 'Open by default' ) ).toBeVisible();
+	await expect( sidebar.getByText( 'In an accordion: false' ) ).toBeVisible();
+} );

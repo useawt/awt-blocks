@@ -17,6 +17,7 @@ import {
 	componentOptions,
 	withSavedValue,
 	ComponentNotes,
+	hasComponentNotes,
 } from '../shared/component-settings';
 
 const TYPE_OPTIONS = [
@@ -91,6 +92,13 @@ export default function Edit( {
 	const showFilter = shows( 'filter' );
 	const showLink = shows( 'link' );
 
+	// A panel with no control and no note left in it is left out.
+	const showPanel =
+		typeChoices ||
+		sizeChoices ||
+		showFilter ||
+		hasComponentNotes( 'tag', attributes );
+
 	// The preview asks the active design system for its classes, with the
 	// variants render.php passes (src/shared/classes-for.js).
 	const rootClass =
@@ -113,53 +121,64 @@ export default function Edit( {
 	return (
 		<>
 			<InspectorControls>
-				<PanelBody title={ __( 'Tag', 'awt-blocks' ) }>
-					<ComponentNotes
-						component="tag"
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-					/>
-					{ typeChoices && (
-						<SelectControl
-							label={ __( 'Color', 'awt-blocks' ) }
-							value={ type }
-							options={ withSavedValue(
-								typeChoices,
-								type,
-								TYPE_OPTIONS
-							) }
-							onChange={ ( v ) => setAttributes( { type: v } ) }
+				{ showPanel && (
+					<PanelBody title={ __( 'Tag', 'awt-blocks' ) }>
+						<ComponentNotes
+							component="tag"
+							attributes={ attributes }
+							setAttributes={ setAttributes }
 						/>
-					) }
-					{ sizeChoices && (
-						<SelectControl
-							label={ __( 'Size', 'awt-blocks' ) }
-							value={ size }
-							options={ withSavedValue(
-								sizeChoices,
-								size,
-								SIZE_OPTIONS
-							) }
-							onChange={ ( v ) => setAttributes( { size: v } ) }
-						/>
-					) }
-					{ showFilter && (
-						<ToggleControl
-							label={ __( 'Filter (dismissible)', 'awt-blocks' ) }
-							help={
-								isLink
-									? __(
-											'Not available when the tag is a link.',
-											'awt-blocks'
-									  )
-									: undefined
-							}
-							checked={ filter }
-							disabled={ isLink }
-							onChange={ ( v ) => setAttributes( { filter: v } ) }
-						/>
-					) }
-				</PanelBody>
+						{ typeChoices && (
+							<SelectControl
+								label={ __( 'Color', 'awt-blocks' ) }
+								value={ type }
+								options={ withSavedValue(
+									typeChoices,
+									type,
+									TYPE_OPTIONS
+								) }
+								onChange={ ( v ) =>
+									setAttributes( { type: v } )
+								}
+							/>
+						) }
+						{ sizeChoices && (
+							<SelectControl
+								label={ __( 'Size', 'awt-blocks' ) }
+								value={ size }
+								options={ withSavedValue(
+									sizeChoices,
+									size,
+									SIZE_OPTIONS
+								) }
+								onChange={ ( v ) =>
+									setAttributes( { size: v } )
+								}
+							/>
+						) }
+						{ showFilter && (
+							<ToggleControl
+								label={ __(
+									'Filter (dismissible)',
+									'awt-blocks'
+								) }
+								help={
+									isLink
+										? __(
+												'Not available when the tag is a link.',
+												'awt-blocks'
+										  )
+										: undefined
+								}
+								checked={ filter }
+								disabled={ isLink }
+								onChange={ ( v ) =>
+									setAttributes( { filter: v } )
+								}
+							/>
+						) }
+					</PanelBody>
+				) }
 				{ showLink && (
 					<PanelBody
 						title={ __( 'Link', 'awt-blocks' ) }

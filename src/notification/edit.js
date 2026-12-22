@@ -11,6 +11,7 @@ import {
 	componentOptions,
 	withSavedValue,
 	ComponentNotes,
+	hasComponentNotes,
 } from '../shared/component-settings';
 
 const KIND_OPTIONS = [ 'info', 'success', 'warning', 'error' ].map( ( k ) => ( {
@@ -131,6 +132,14 @@ export default function Edit( { attributes, setAttributes } ) {
 	const showLowContrast = shows( 'lowContrast' );
 	const showHideClose = shows( 'hideCloseButton' );
 
+	// A panel with no control and no note left in it is left out.
+	const showPanel =
+		kindChoices ||
+		variantChoices ||
+		showLowContrast ||
+		showHideClose ||
+		hasComponentNotes( 'notification', attributes );
+
 	// The preview asks the active design system for its classes, with the
 	// variants render.php passes (src/shared/classes-for.js); an empty answer
 	// gives no class attribute.
@@ -241,57 +250,64 @@ export default function Edit( { attributes, setAttributes } ) {
 	return (
 		<>
 			<InspectorControls>
-				<PanelBody title={ __( 'Notification', 'awt-blocks' ) }>
-					<ComponentNotes
-						component="notification"
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-					/>
-					{ kindChoices && (
-						<SelectControl
-							label={ __( 'Kind', 'awt-blocks' ) }
-							value={ kind }
-							options={ withSavedValue(
-								kindChoices,
-								kind,
-								KIND_OPTIONS
-							) }
-							onChange={ ( v ) => setAttributes( { kind: v } ) }
+				{ showPanel && (
+					<PanelBody title={ __( 'Notification', 'awt-blocks' ) }>
+						<ComponentNotes
+							component="notification"
+							attributes={ attributes }
+							setAttributes={ setAttributes }
 						/>
-					) }
-					{ variantChoices && (
-						<SelectControl
-							label={ __( 'Variant', 'awt-blocks' ) }
-							value={ variant }
-							options={ withSavedValue(
-								variantChoices,
-								variant,
-								VARIANT_OPTIONS
-							) }
-							onChange={ ( v ) =>
-								setAttributes( { variant: v } )
-							}
-						/>
-					) }
-					{ showLowContrast && (
-						<ToggleControl
-							label={ __( 'Low contrast', 'awt-blocks' ) }
-							checked={ lowContrast }
-							onChange={ ( v ) =>
-								setAttributes( { lowContrast: v } )
-							}
-						/>
-					) }
-					{ showHideClose && (
-						<ToggleControl
-							label={ __( 'Hide close button', 'awt-blocks' ) }
-							checked={ hideCloseButton }
-							onChange={ ( v ) =>
-								setAttributes( { hideCloseButton: v } )
-							}
-						/>
-					) }
-				</PanelBody>
+						{ kindChoices && (
+							<SelectControl
+								label={ __( 'Kind', 'awt-blocks' ) }
+								value={ kind }
+								options={ withSavedValue(
+									kindChoices,
+									kind,
+									KIND_OPTIONS
+								) }
+								onChange={ ( v ) =>
+									setAttributes( { kind: v } )
+								}
+							/>
+						) }
+						{ variantChoices && (
+							<SelectControl
+								label={ __( 'Variant', 'awt-blocks' ) }
+								value={ variant }
+								options={ withSavedValue(
+									variantChoices,
+									variant,
+									VARIANT_OPTIONS
+								) }
+								onChange={ ( v ) =>
+									setAttributes( { variant: v } )
+								}
+							/>
+						) }
+						{ showLowContrast && (
+							<ToggleControl
+								label={ __( 'Low contrast', 'awt-blocks' ) }
+								checked={ lowContrast }
+								onChange={ ( v ) =>
+									setAttributes( { lowContrast: v } )
+								}
+							/>
+						) }
+						{ showHideClose && (
+							<ToggleControl
+								label={ __(
+									'Hide close button',
+									'awt-blocks'
+								) }
+								checked={ hideCloseButton }
+								onChange={ ( v ) =>
+									setAttributes( { hideCloseButton: v } )
+								}
+							/>
+						) }
+					</PanelBody>
+				) }
 			</InspectorControls>
 			<div
 				{ ...blockProps }

@@ -12,6 +12,7 @@ import {
 	componentOptions,
 	withSavedValue,
 	ComponentNotes,
+	hasComponentNotes,
 } from '../shared/component-settings';
 
 const TEMPLATE = [
@@ -45,6 +46,13 @@ export default function Edit( { attributes, setAttributes } ) {
 		null;
 	const showDefaultExpanded = shows( 'defaultExpanded' );
 	const showDisabled = shows( 'disabled' );
+
+	// A panel with no control and no note left in it is left out.
+	const showPanel =
+		levelChoices ||
+		showDefaultExpanded ||
+		showDisabled ||
+		hasComponentNotes( 'accordion-item', attributes );
 
 	// The preview asks the active design system for its classes, with the
 	// variants render.php passes (src/shared/classes-for.js). A disabled item
@@ -135,47 +143,54 @@ export default function Edit( { attributes, setAttributes } ) {
 	return (
 		<>
 			<InspectorControls>
-				<PanelBody title={ __( 'Accordion item', 'awt-blocks' ) }>
-					<ComponentNotes
-						component="accordion-item"
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-					/>
-					{ levelChoices && (
-						<SelectControl
-							label={ __( 'Title heading level', 'awt-blocks' ) }
-							help={ __(
-								'The heading level for the section title.',
-								'awt-blocks'
-							) }
-							value={ level }
-							options={ withSavedValue(
-								levelChoices,
-								level,
-								LEVEL_OPTIONS
-							) }
-							onChange={ ( v ) => setAttributes( { level: v } ) }
+				{ showPanel && (
+					<PanelBody title={ __( 'Accordion item', 'awt-blocks' ) }>
+						<ComponentNotes
+							component="accordion-item"
+							attributes={ attributes }
+							setAttributes={ setAttributes }
 						/>
-					) }
-					{ showDefaultExpanded && (
-						<ToggleControl
-							label={ __( 'Open by default', 'awt-blocks' ) }
-							checked={ defaultExpanded }
-							onChange={ ( v ) =>
-								setAttributes( { defaultExpanded: v } )
-							}
-						/>
-					) }
-					{ showDisabled && (
-						<ToggleControl
-							label={ __( 'Disabled', 'awt-blocks' ) }
-							checked={ disabled }
-							onChange={ ( v ) =>
-								setAttributes( { disabled: v } )
-							}
-						/>
-					) }
-				</PanelBody>
+						{ levelChoices && (
+							<SelectControl
+								label={ __(
+									'Title heading level',
+									'awt-blocks'
+								) }
+								help={ __(
+									'The heading level for the section title.',
+									'awt-blocks'
+								) }
+								value={ level }
+								options={ withSavedValue(
+									levelChoices,
+									level,
+									LEVEL_OPTIONS
+								) }
+								onChange={ ( v ) =>
+									setAttributes( { level: v } )
+								}
+							/>
+						) }
+						{ showDefaultExpanded && (
+							<ToggleControl
+								label={ __( 'Open by default', 'awt-blocks' ) }
+								checked={ defaultExpanded }
+								onChange={ ( v ) =>
+									setAttributes( { defaultExpanded: v } )
+								}
+							/>
+						) }
+						{ showDisabled && (
+							<ToggleControl
+								label={ __( 'Disabled', 'awt-blocks' ) }
+								checked={ disabled }
+								onChange={ ( v ) =>
+									setAttributes( { disabled: v } )
+								}
+							/>
+						) }
+					</PanelBody>
+				) }
 			</InspectorControls>
 			<Root { ...blockProps }>{ layout( parts ) }</Root>
 		</>
