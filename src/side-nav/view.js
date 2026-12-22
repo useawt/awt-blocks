@@ -71,13 +71,18 @@ store( 'awt/side-nav', {
 			const nav = aside.querySelector( ':scope > nav' );
 			// The header and its menu are found by what they are, not by a
 			// design system's class names: the <header> around the header nav
-			// block, and the <nav> in that block's own wrapper.
+			// block, and the <nav> in that block's own wrapper. The wrapper is
+			// found by WordPress's block class, which every design system's
+			// output carries; `awt-header-nav` is only on Carbon's, where it
+			// also switches on the header's own fit measuring.
 			const header =
 				aside.closest( 'header' ) ||
 				aside.ownerDocument
-					.querySelector( '.awt-header-nav' )
+					.querySelector( '.wp-block-awt-header-nav' )
 					?.closest( 'header' );
-			const drawer = header?.querySelector( '.awt-header-nav > nav' );
+			const drawer = header?.querySelector(
+				'.wp-block-awt-header-nav > nav'
+			);
 			if ( ! nav || ! drawer ) {
 				return;
 			}

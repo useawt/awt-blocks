@@ -5,9 +5,11 @@
  * side-nav/view.js used to find its `<nav>` by Carbon's class name
  * (`.cds--side-nav__navigation`) and fold below a fixed `65.98rem`, Carbon's
  * `lg`. It now takes the `<aside>`'s own `<nav>` child, and the width from the
- * `--awt-side-nav-fold` CSS custom property on the `<aside>`. Here the page's
- * HTML is changed before the browser reads it: once without the nav's class,
- * once with a narrower fold width, as another design system would set.
+ * `--awt-side-nav-fold` CSS custom property on the `<aside>`, and the header
+ * menu by WordPress's block class rather than Carbon's `awt-header-nav`. Here
+ * the page's HTML is changed before the browser reads it: without the nav's
+ * class, without the header menu's Carbon class, and with a narrower fold
+ * width, as another design system would set.
  */
 
 const { test, expect } = require( './fixtures' );
@@ -26,7 +28,7 @@ const where = ( page ) =>
 		const nav = document.querySelector( 'nav[aria-label="On this page"]' );
 		return {
 			inAside: nav.parentElement.matches( 'aside.wp-block-awt-side-nav' ),
-			inHeaderMenu: !! nav.closest( '.awt-header-nav > nav' ),
+			inHeaderMenu: !! nav.closest( '.wp-block-awt-header-nav > nav' ),
 		};
 	} );
 
@@ -81,6 +83,21 @@ test.describe( 'Side nav under any design system', () => {
 		await page.setViewportSize( { width: 1440, height: 900 } );
 		await expect
 			.poll( async () => ( await where( page ) ).inAside )
+			.toBe( true );
+	} );
+
+	test( 'folds into a header menu without the Carbon wrapper class', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 800, height: 900 } );
+		await openEdited( page, id, ( html ) =>
+			html.replace(
+				/class="awt-header-nav wp-block-awt-header-nav"/,
+				'class="wp-block-awt-header-nav"'
+			)
+		);
+		await expect
+			.poll( async () => ( await where( page ) ).inHeaderMenu )
 			.toBe( true );
 	} );
 
