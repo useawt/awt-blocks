@@ -10,6 +10,13 @@
      markdownlint enforces the structure in CI. Newest release first.
      The Unreleased section accumulates entries between releases. -->
 
+## Unreleased
+
+### [Improvement]
+
+- Text area, Password input, Select and Dropdown blocks can be added inside a Form.
+- The Dropdown block has a Required setting.
+
 ## 2026.12.4 (2026-12-21)
 
 ### [New]
