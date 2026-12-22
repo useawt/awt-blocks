@@ -2,7 +2,8 @@
 /**
  * AWT Tag — server-rendered output.
  *
- * @var array $attributes
+ * @var array    $attributes
+ * @var WP_Block $block
  *
  * @package AWT\Blocks
  */
@@ -74,12 +75,20 @@ $tag_close_class = $ds
 // and did nothing, and every one was named just "Dismiss"; it now names the
 // tag it removes, "Dismiss Region: us-east" (reported by the outside
 // accessibility review, 2026-10-15).
+//
+// The `awt_tag_dismiss_url` filter can give a filter tag a place to go
+// instead: when it returns a URL, the dismiss control is a link to it, with
+// the same look and name, and the tag has no hide script.
+$dismiss_url = $filter
+	? trim( (string) apply_filters( 'awt_tag_dismiss_url', '', $attributes, $block ?? null ) )
+	: '';
+
 $wrapper_extra = array( 'class' => $tag_root_class );
 if ( ! $is_link && ! $filter ) {
 	$wrapper_extra['data-wp-interactive'] = 'awt/tag';
 	$wrapper_extra['data-wp-init']        = 'callbacks.init';
 }
-if ( $filter ) {
+if ( $filter && $dismiss_url === '' ) {
 	$wrapper_extra['data-wp-interactive']  = 'awt/tag';
 	$wrapper_extra['data-wp-context']      = wp_json_encode( array( 'dismissed' => false ) );
 	$wrapper_extra['data-wp-bind--hidden'] = 'context.dismissed';
@@ -87,16 +96,26 @@ if ( $filter ) {
 $wrapper_attrs = get_block_wrapper_attributes( $wrapper_extra );
 $label_title   = trim( html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 
-$dismiss = $filter
-	? sprintf(
-		'<button type="button" class="%1$s" aria-label="%2$s" data-wp-on--click="actions.dismiss">%3$s</button>',
-		esc_attr( $tag_close_class ),
-		// A tag with no text renders nothing, so there is always a label to name.
-		/* translators: %s: the tag's label, for example "Region: us-east". */
-		esc_attr( sprintf( __( 'Dismiss %s', 'awt-blocks' ), $label_title ) ),
-		icon( 'close' )
-	)
-	: '';
+$dismiss = '';
+if ( $filter ) {
+	// A tag with no text renders nothing, so there is always a label to name.
+	/* translators: %s: the tag's label, for example "Region: us-east". */
+	$dismiss_name = sprintf( __( 'Dismiss %s', 'awt-blocks' ), $label_title );
+	$dismiss      = $dismiss_url !== ''
+		? sprintf(
+			'<a href="%1$s" class="%2$s" aria-label="%3$s">%4$s</a>',
+			esc_url( $dismiss_url ),
+			esc_attr( $tag_close_class ),
+			esc_attr( $dismiss_name ),
+			icon( 'close' )
+		)
+		: sprintf(
+			'<button type="button" class="%1$s" aria-label="%2$s" data-wp-on--click="actions.dismiss">%3$s</button>',
+			esc_attr( $tag_close_class ),
+			esc_attr( $dismiss_name ),
+			icon( 'close' )
+		);
+}
 
 $tag_name   = $is_link ? 'a' : 'span';
 $link_attrs = $is_link

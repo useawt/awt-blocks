@@ -87,6 +87,58 @@ class Test_Tag_Filter extends WP_UnitTestCase {
 	}
 
 	/**
+	 * With a URL from `awt_tag_dismiss_url`, the dismiss control is a link to
+	 * it, named and drawn as the button is, and the tag gets no hide script.
+	 */
+	public function test_dismiss_url_makes_a_link() {
+		$seen = array();
+		$cb   = static function ( $url, $attributes, $block ) use ( &$seen ) {
+			$seen = array( $url, $attributes['text'], $block instanceof WP_Block );
+			return '/news/?tag=a&b=1';
+		};
+		add_filter( 'awt_tag_dismiss_url', $cb, 10, 3 );
+		$html = $this->render(
+			array(
+				'text'   => 'Region: us-east',
+				'filter' => true,
+			)
+		);
+		remove_filter( 'awt_tag_dismiss_url', $cb, 10 );
+
+		$this->assertSame( array( '', 'Region: us-east', true ), $seen );
+		$this->assertMatchesRegularExpression(
+			'#<a href="/news/\?tag=a&\#038;b=1" class="[^"]*cds--tag__close-icon[^"]*" aria-label="Dismiss Region: us-east"><svg#',
+			$html
+		);
+		$this->assertStringNotContainsString( '<button', $html );
+		$this->assertStringNotContainsString( 'data-wp-interactive', $html );
+		$this->assertStringNotContainsString( 'context.dismissed', $html );
+	}
+
+	/**
+	 * An empty answer keeps the button, and only filter tags ask.
+	 */
+	public function test_dismiss_url_only_for_filter_tags() {
+		$calls = 0;
+		$cb    = static function () use ( &$calls ) {
+			++$calls;
+			return '';
+		};
+		add_filter( 'awt_tag_dismiss_url', $cb );
+		$filter_tag = $this->render(
+			array(
+				'text'   => 'Region: us-east',
+				'filter' => true,
+			)
+		);
+		$this->render( array( 'text' => 'Region: us-east' ) );
+		remove_filter( 'awt_tag_dismiss_url', $cb );
+
+		$this->assertSame( 1, $calls );
+		$this->assertStringContainsString( 'data-wp-on--click="actions.dismiss"', $filter_tag );
+	}
+
+	/**
 	 * A linked tag never gets a button, Filter or not.
 	 */
 	public function test_link_tag_has_no_button() {
