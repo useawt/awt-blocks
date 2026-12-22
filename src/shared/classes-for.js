@@ -425,8 +425,30 @@ function carbonFooter( v ) {
 	}
 }
 
+/**
+ * Carbon's Link classes, as `classes_link()` in carbon.php.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonLink( v ) {
+	if ( v.element === 'icon' ) {
+		return 'cds--link__icon';
+	}
+	return [
+		'cds--link',
+		`cds--link--${ v.size ?? 'md' }`,
+		v.inline ? 'cds--link--inline' : null,
+		v.visited ? 'cds--link--visited' : null,
+		v.disabled ? 'cds--link--disabled' : null,
+	]
+		.filter( Boolean )
+		.join( ' ' );
+}
+
 const CARBON = {
 	button: carbonButton,
+	link: carbonLink,
 	'text-input': carbonTextInput,
 	'text-area': carbonTextArea,
 	select: carbonSelect,

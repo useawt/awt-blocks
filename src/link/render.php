@@ -97,13 +97,23 @@ if ( $icon_name !== '' ) {
 	}
 }
 
+// A disabled link has no address. With its href it stayed in the Tab order and
+// Enter followed it, while it told screen readers it was disabled (reported
+// 2026-12-22). Without one, it is out of the Tab order and goes nowhere;
+// role="link" keeps it a link to screen readers, and aria-disabled says it is
+// dimmed. Carbon's React Link does the same. The target goes too, so it is
+// not announced as opening a new tab.
 $attrs = html_attrs(
-	array(
-		'href'          => $href !== '' ? $href : '#',
-		'target'        => $target,
-		'rel'           => compute_rel( $target, $rel ),
-		'aria-disabled' => $disabled ? 'true' : null,
-	)
+	$disabled
+		? array(
+			'role'          => 'link',
+			'aria-disabled' => 'true',
+		)
+		: array(
+			'href'   => $href !== '' ? $href : '#',
+			'target' => $target,
+			'rel'    => compute_rel( $target, $rel ),
+		)
 );
 
 printf(

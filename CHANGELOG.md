@@ -16,6 +16,7 @@
 
 - Screen readers no longer list an extra, unnamed landmark around the Side nav block.
 - Two side navigations on one page no longer share an ID.
+- A disabled Link block can no longer be reached with the Tab key or followed.
 
 ### [Improvement]
 
