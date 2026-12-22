@@ -236,12 +236,43 @@ function carbonPasswordInput( v ) {
 	}
 }
 
+/**
+ * Carbon's Checkbox classes, as `classes_checkbox()` in carbon.php.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonCheckbox( v ) {
+	switch ( v.element ) {
+		case 'input':
+			return 'cds--checkbox';
+		case 'label':
+			return 'cds--checkbox-label';
+		case 'label-text':
+			return 'cds--checkbox-label-text';
+		case 'helper-text':
+			return 'cds--form__helper-text';
+		case 'requirement':
+			return 'cds--form-requirement';
+		case 'validation':
+			return 'cds--checkbox__validation-msg';
+		case 'icon':
+			return 'cds--checkbox__invalid-icon';
+		default:
+			return (
+				'cds--form-item cds--checkbox-wrapper' +
+				( v.invalid ? ' cds--checkbox-wrapper--invalid' : '' )
+			);
+	}
+}
+
 const CARBON = {
 	button: carbonButton,
 	'text-input': carbonTextInput,
 	'text-area': carbonTextArea,
 	select: carbonSelect,
 	'password-input': carbonPasswordInput,
+	checkbox: carbonCheckbox,
 };
 
 /**

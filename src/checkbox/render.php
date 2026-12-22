@@ -37,21 +37,21 @@ $describedby = describedby( array( $helper_id, $invalid_id ) );
 
 $ds = function_exists( '\AWT\Theme\DesignSystem\get_active' ) ? \AWT\Theme\DesignSystem\get_active() : null;
 
-$cb_root_class        = $ds ? $ds->classes_for( 'checkbox' ) : 'cds--form-item cds--checkbox-wrapper';
+$cb_root_class        = $ds ? $ds->classes_for( 'checkbox', array( 'invalid' => $invalid ) ) : 'cds--form-item cds--checkbox-wrapper' . ( $invalid ? ' cds--checkbox-wrapper--invalid' : '' );
 $cb_input_class       = $ds ? $ds->classes_for( 'checkbox', array( 'element' => 'input' ) ) : 'cds--checkbox';
 $cb_label_class       = $ds ? $ds->classes_for( 'checkbox', array( 'element' => 'label' ) ) : 'cds--checkbox-label';
 $cb_label_text_class  = $ds ? $ds->classes_for( 'checkbox', array( 'element' => 'label-text' ) ) : 'cds--checkbox-label-text';
 $cb_helper_class      = $ds ? $ds->classes_for( 'checkbox', array( 'element' => 'helper-text' ) ) : 'cds--form__helper-text';
 $cb_requirement_class = $ds ? $ds->classes_for( 'checkbox', array( 'element' => 'requirement' ) ) : 'cds--form-requirement';
+$cb_validation_class  = $ds ? $ds->classes_for( 'checkbox', array( 'element' => 'validation' ) ) : 'cds--checkbox__validation-msg';
+$cb_icon_class        = $ds ? $ds->classes_for( 'checkbox', array( 'element' => 'icon' ) ) : 'cds--checkbox__invalid-icon';
 
 // An invalid checkbox follows Carbon's: the wrapper's `--invalid` modifier, and
 // the message inside `__validation-msg` with Carbon's error icon. Carbon's CSS
 // shows a checkbox's message only there, so before this the message rendered
 // with `display: none`, and only a screen reader, through `aria-describedby`,
-// could reach it (found 2026-12-22). The icon is decorative.
-if ( $invalid ) {
-	$cb_root_class .= ' cds--checkbox-wrapper--invalid';
-}
+// could reach it (found 2026-12-22). The icon is decorative. Every class here
+// comes from the design system, so the editor preview names them the same way.
 
 $wrapper_attrs = get_block_wrapper_attributes( array( 'class' => $cb_root_class ) );
 
@@ -78,7 +78,7 @@ $html .= '<span class="' . esc_attr( $cb_label_text_class ) . '">' . wp_kses_pos
 $html .= '</label>';
 
 if ( $invalid ) {
-	$html .= '<div class="cds--checkbox__validation-msg">' . icon( 'warning--filled', 16, 'cds--checkbox__invalid-icon' );
+	$html .= '<div class="' . esc_attr( $cb_validation_class ) . '">' . icon( 'warning--filled', 16, $cb_icon_class );
 	if ( $invalid_text !== '' ) {
 		$html .= '<div id="' . esc_attr( $invalid_id ) . '" class="' . esc_attr( $cb_requirement_class ) . '">' . wp_kses_post( $invalid_text ) . '</div>';
 	}

@@ -287,3 +287,44 @@ test( 'Password input', async ( { admin, editor, page, requestUtils } ) => {
 	}
 	await expect( sidebar.getByText( 'Gate note.' ) ).toBeVisible();
 } );
+
+test( 'Checkbox', async ( { admin, editor, page, requestUtils } ) => {
+	const sidebar = await openWith(
+		{ admin, editor, page, requestUtils },
+		`<!-- wp:awt/checkbox {"label":"I agree","invalid":true,"invalidText":"Bad","helperText":"Help"} /-->`
+	);
+	const block = editor.canvas.locator( '.wp-block-awt-checkbox' );
+
+	await expect( block ).toHaveClass( /cds--checkbox-wrapper--invalid/ );
+	expect( await block.evaluate( CHILDREN ) ).toEqual( [
+		'input.cds--checkbox',
+		'label.cds--checkbox-label',
+		'div.cds--checkbox__validation-msg',
+		'div.cds--form__helper-text',
+	] );
+	await expect(
+		sidebar.getByLabel( 'Indeterminate (partially checked)' )
+	).toHaveCount( 1 );
+
+	await page.evaluate( ADD_FILTERS, {
+		component: 'checkbox',
+		order: [ 'message', 'helper', 'control', 'label' ],
+		hide: [ 'indeterminate' ],
+	} );
+	await page.evaluate( SELECT_FIRST );
+
+	await expect( block ).toHaveClass( /gate-root/ );
+	expect( await block.evaluate( CHILDREN ) ).toEqual( [
+		'div.gate-validation',
+		'div.gate-helper-text',
+		'input.gate-input',
+		'label.gate-label',
+	] );
+	await expect(
+		block.locator( '.gate-label > .gate-label-text' )
+	).toHaveAttribute( 'contenteditable', 'true' );
+	await expect(
+		sidebar.getByLabel( 'Indeterminate (partially checked)' )
+	).toHaveCount( 0 );
+	await expect( sidebar.getByText( 'Gate note.' ) ).toBeVisible();
+} );
