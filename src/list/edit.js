@@ -24,6 +24,12 @@ import {
 } from '../shared/import-format';
 import PremiumNotice from '../shared/premium-notice';
 import { SOURCE_NOTE_STYLE, useLinkGuard } from '../shared/source-locked';
+import classesFor from '../shared/classes-for';
+import {
+	componentOptions,
+	withSavedValue,
+	ComponentNotes,
+} from '../shared/component-settings';
 
 const TYPE_OPTIONS = [
 	{ label: 'Bulleted', value: 'unordered' },
@@ -301,20 +307,28 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		setDataText( '' );
 	};
 
-	let modifierBase = 'cds--list--unordered';
-	if ( type === 'ordered-native' ) {
-		modifierBase = 'cds--list--ordered--native';
-	} else if ( isOrdered ) {
-		modifierBase = 'cds--list--ordered';
-	}
+	// The settings this sidebar shows, after the `awt.componentOptions`
+	// filter (src/shared/component-settings.js). `null` leaves a control out.
+	const typeChoices = componentOptions(
+		'list',
+		'type',
+		TYPE_OPTIONS,
+		attributes
+	);
+	const showExpressive =
+		componentOptions( 'list', 'isExpressive', true, attributes ) !== null;
+	const showNested =
+		componentOptions( 'list', 'nested', true, attributes ) !== null;
 
-	const classes = [
-		modifierBase,
-		isExpressive ? 'cds--list--expressive' : null,
-		nested ? 'cds--list--nested' : null,
-	]
-		.filter( Boolean )
-		.join( ' ' );
+	// The preview asks the active design system for its classes, with the
+	// variants render.php passes (src/shared/classes-for.js). Either may be
+	// empty under another system: no class attribute is printed then.
+	const classes = classesFor( 'list', {
+		type,
+		nested: !! nested,
+		isExpressive: !! isExpressive,
+	} );
+	const itemClass = classesFor( 'list', { element: 'item' } );
 
 	const blockProps = useBlockProps(
 		sourceNote ? {} : { className: classes }
@@ -331,32 +345,47 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		<>
 			<InspectorControls>
 				<PanelBody title={ __( 'List', 'awt-blocks' ) }>
-					<SelectControl
-						label={ __( 'Type', 'awt-blocks' ) }
-						value={ type }
-						options={ TYPE_OPTIONS }
-						onChange={ ( v ) => setAttributes( { type: v } ) }
+					<ComponentNotes
+						component="list"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
 					/>
-					<ToggleControl
-						label={ __( 'Expressive text size', 'awt-blocks' ) }
-						help={ __(
-							'Grows with the screen size. Good for landing pages.',
-							'awt-blocks'
-						) }
-						checked={ isExpressive }
-						onChange={ ( v ) =>
-							setAttributes( { isExpressive: v } )
-						}
-					/>
-					<ToggleControl
-						label={ __( 'Style as a sub-list', 'awt-blocks' ) }
-						help={ __(
-							'Turn this on when this list sits inside another list, so its markers match.',
-							'awt-blocks'
-						) }
-						checked={ nested }
-						onChange={ ( v ) => setAttributes( { nested: v } ) }
-					/>
+					{ typeChoices && (
+						<SelectControl
+							label={ __( 'Type', 'awt-blocks' ) }
+							value={ type }
+							options={ withSavedValue(
+								typeChoices,
+								type,
+								TYPE_OPTIONS
+							) }
+							onChange={ ( v ) => setAttributes( { type: v } ) }
+						/>
+					) }
+					{ showExpressive && (
+						<ToggleControl
+							label={ __( 'Expressive text size', 'awt-blocks' ) }
+							help={ __(
+								'Grows with the screen size. Good for landing pages.',
+								'awt-blocks'
+							) }
+							checked={ isExpressive }
+							onChange={ ( v ) =>
+								setAttributes( { isExpressive: v } )
+							}
+						/>
+					) }
+					{ showNested && (
+						<ToggleControl
+							label={ __( 'Style as a sub-list', 'awt-blocks' ) }
+							help={ __(
+								'Turn this on when this list sits inside another list, so its markers match.',
+								'awt-blocks'
+							) }
+							checked={ nested }
+							onChange={ ( v ) => setAttributes( { nested: v } ) }
+						/>
+					) }
 				</PanelBody>
 				<PanelBody
 					title={ __( 'Data', 'awt-blocks' ) }
@@ -403,12 +432,15 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				<div { ...blockProps }>
 					<p style={ SOURCE_NOTE_STYLE }>{ sourceNote }</p>
 					{ /* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- catches link clicks, which Enter on a link also fires. */ }
-					<Tag className={ classes } onClick={ guardLinks }>
+					<Tag
+						className={ classes || undefined }
+						onClick={ guardLinks }
+					>
 						{ innerItems.map( ( item ) => (
 							<RichText.Content
 								key={ item.clientId }
 								tagName="li"
-								className="cds--list__item"
+								className={ itemClass || undefined }
 								value={ sanitizeInlineHtml(
 									item.attributes?.content || ''
 								) }

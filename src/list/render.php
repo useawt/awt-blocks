@@ -89,8 +89,8 @@ if ( is_array( $live_items ) ) {
 			continue;
 		}
 		$live_content .= sprintf(
-			'<li class="%1$s">%2$s</li>',
-			esc_attr( $item_class ),
+			'<li%1$s>%2$s</li>',
+			'' !== $item_class ? ' class="' . esc_attr( $item_class ) . '"' : '',
 			'' !== $url ? '<a href="' . $url . '">' . $text . '</a>' : $text
 		);
 	}

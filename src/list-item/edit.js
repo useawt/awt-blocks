@@ -5,6 +5,7 @@ import {
 	RichText,
 } from '@wordpress/block-editor';
 import { IndentControls, useIndentKeys } from './indent';
+import classesFor from '../shared/classes-for';
 
 /**
  * List items optionally contain a nested awt/list as an inner block — that's
@@ -22,7 +23,11 @@ export default function Edit( {
 	clientId,
 } ) {
 	const { content } = attributes;
-	const blockProps = useBlockProps( { className: 'cds--list__item' } );
+	// The item's classes from the active design system, as render.php asks;
+	// empty under a system whose items have none.
+	const blockProps = useBlockProps( {
+		className: classesFor( 'list', { element: 'item' } ) || undefined,
+	} );
 	// The inner blocks sit directly inside the <li>, which is what render.php
 	// emits and what a nested list needs: a wrapper element between the item
 	// and its sub-list would indent it differently here than on the page.

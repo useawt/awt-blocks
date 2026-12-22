@@ -446,9 +446,36 @@ function carbonLink( v ) {
 		.join( ' ' );
 }
 
+/**
+ * Carbon's List classes, as `classes_list()` in carbon.php: a type Carbon
+ * does not have draws as bulleted.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonList( v ) {
+	if ( v.element === 'item' ) {
+		return 'cds--list__item';
+	}
+	let base = 'cds--list--unordered';
+	if ( v.type === 'ordered-native' ) {
+		base = 'cds--list--ordered--native';
+	} else if ( v.type === 'ordered' ) {
+		base = 'cds--list--ordered';
+	}
+	return [
+		base,
+		v.isExpressive ? 'cds--list--expressive' : null,
+		v.nested ? 'cds--list--nested' : null,
+	]
+		.filter( Boolean )
+		.join( ' ' );
+}
+
 const CARBON = {
 	button: carbonButton,
 	link: carbonLink,
+	list: carbonList,
 	'text-input': carbonTextInput,
 	'text-area': carbonTextArea,
 	select: carbonSelect,
