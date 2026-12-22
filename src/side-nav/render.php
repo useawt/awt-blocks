@@ -33,13 +33,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $nav_mode   = isset( $attributes['mode'] ) ? (string) $attributes['mode'] : 'persistent';
 $aria_label = isset( $attributes['ariaLabel'] ) ? (string) $attributes['ariaLabel'] : __( 'Side navigation', 'awt-blocks' );
-$dom_id     = isset( $attributes['id'] ) ? (string) $attributes['id'] : 'side-nav';
+$dom_id     = isset( $attributes['id'] ) && trim( (string) $attributes['id'] ) !== '' ? trim( (string) $attributes['id'] ) : 'side-nav';
 
 if ( $nav_mode === 'none' ) {
 	return;
 }
 
 $nav_mode = 'persistent';
+
+// Two side navs on one page (the Documentation header's and an "On this page"
+// menu in a post) both defaulted to id="side-nav". The first keeps the id the
+// author sees in the editor; a later one gets a number added.
+$dom_id = \AWT\Blocks\Render\first_use_id( $dom_id );
 
 $ds = function_exists( '\AWT\Theme\DesignSystem\get_active' ) ? \AWT\Theme\DesignSystem\get_active() : null;
 
@@ -52,9 +57,18 @@ $root_class = $ds
 $nav_class   = $ds ? $ds->classes_for( 'side-nav', array( 'element' => 'navigation' ) ) : 'cds--side-nav__navigation';
 $items_class = $ds ? $ds->classes_for( 'side-nav', array( 'element' => 'items' ) ) : 'cds--side-nav__items';
 
-// The name goes on the inner `<nav>` only. It was on the `<aside>` too, so a
+// The name goes on the inner `<nav>` only. It was on the wrapper too, so a
 // screen reader listed two landmarks with the same name (issue
 // useawt/awt-workspace#13, 2026-09-27).
+//
+// The wrapper is a plain `<div>`. It was an `<aside>`, which made every side
+// nav an unnamed complementary landmark around its navigation landmark: one
+// more stop in a screen reader's landmarks list that says nothing, and with
+// two side navs on a page, two identical ones (axe `landmark-unique`; and
+// `landmark-complementary-is-top-level` for the one inside the header).
+// Carbon's own side nav is a single `<nav>` with no wrapping landmark. The
+// wrapper still exists because it is the fixed panel, and the `<nav>` moves
+// out of it into the header menu on a narrow screen (view.js).
 $wrapper_attrs = get_block_wrapper_attributes(
 	array(
 		'class'               => $root_class,
@@ -67,7 +81,7 @@ $wrapper_attrs = get_block_wrapper_attributes(
 printf(
 	// `role="list"`: Carbon takes the markers off its lists, and Safari then
 	// stops treating a list with no markers as a list, as for the header menus.
-	'<aside %1$s><nav class="%2$s" aria-label="%3$s"><ul class="%4$s" role="list">%5$s</ul></nav></aside>',
+	'<div %1$s><nav class="%2$s" aria-label="%3$s"><ul class="%4$s" role="list">%5$s</ul></nav></div>',
 	$wrapper_attrs, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() output is pre-escaped by core.
 	esc_attr( $nav_class ),
 	esc_attr( $aria_label ),

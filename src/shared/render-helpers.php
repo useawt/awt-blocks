@@ -38,6 +38,40 @@ function unique_id( string $prefix = 'awt' ): string {
 }
 
 /**
+ * An author-facing id, kept as given the first time it is used on the page and
+ * numbered after that: 'side-nav', then 'side-nav-2', 'side-nav-3'.
+ *
+ * For a block whose id the author can see and set (the Side nav's "HTML ID"),
+ * where unique_id()'s counter would replace even the first one.
+ *
+ * The ids used so far live in a non-persistent object cache group, so they
+ * last one request even on a site with a persistent object cache, and the
+ * test suite's cache flush between tests clears them. A `static` here (as in
+ * faq-anchor.php) would last the whole PHPUnit process, and a test that
+ * rendered the same id first would shift a snapshot's number.
+ *
+ * @param string $id The id the block would use.
+ * @return string The id, or the id with a number added if it was used already.
+ */
+function first_use_id( string $id ): string {
+	$group = 'awt-blocks-ids';
+	wp_cache_add_non_persistent_groups( $group );
+	$used = wp_cache_get( 'used', $group );
+	if ( ! is_array( $used ) ) {
+		$used = array();
+	}
+	$out = $id;
+	$i   = 2;
+	while ( isset( $used[ $out ] ) ) {
+		$out = $id . '-' . $i;
+		++$i;
+	}
+	$used[ $out ] = true;
+	wp_cache_set( 'used', $used, $group );
+	return $out;
+}
+
+/**
  * Render a Carbon icon as an inline SVG string.
  *
  * Lookup order (first match wins):

@@ -45,8 +45,8 @@
  * the breakpoint. All four shipped header presets pair the two.
  *
  * Nothing here depends on a design system's class names or breakpoints. The
- * nav is the `<aside>`'s own `<nav>` child, and the width it folds at comes
- * from the `--awt-side-nav-fold` CSS custom property on the `<aside>`, so a
+ * nav is the wrapper's own `<nav>` child, and the width it folds at comes
+ * from the `--awt-side-nav-fold` CSS custom property on the wrapper, so a
  * design system whose header menu button appears at a different width sets its
  * own. theme.css sets Carbon's; it must match the `max-width` of the media query
  * there that hides the docked nav, because CSS cannot use a custom property in
@@ -64,11 +64,11 @@ const DEFAULT_FOLD = '65.98rem';
 store( 'awt/side-nav', {
 	callbacks: {
 		foldIntoHeaderMenu() {
-			const aside = getElement().ref;
-			if ( ! aside ) {
+			const panel = getElement().ref;
+			if ( ! panel ) {
 				return;
 			}
-			const nav = aside.querySelector( ':scope > nav' );
+			const nav = panel.querySelector( ':scope > nav' );
 			// The header and its menu are found by what they are, not by a
 			// design system's class names: the <header> around the header nav
 			// block, and the <nav> in that block's own wrapper. The wrapper is
@@ -76,8 +76,8 @@ store( 'awt/side-nav', {
 			// output carries; `awt-header-nav` is only on Carbon's, where it
 			// also switches on the header's own fit measuring.
 			const header =
-				aside.closest( 'header' ) ||
-				aside.ownerDocument
+				panel.closest( 'header' ) ||
+				panel.ownerDocument
 					.querySelector( '.wp-block-awt-header-nav' )
 					?.closest( 'header' );
 			const drawer = header?.querySelector(
@@ -87,10 +87,10 @@ store( 'awt/side-nav', {
 				return;
 			}
 
-			const view = aside.ownerDocument.defaultView;
+			const view = panel.ownerDocument.defaultView;
 			const fold =
 				view
-					.getComputedStyle( aside )
+					.getComputedStyle( panel )
 					.getPropertyValue( '--awt-side-nav-fold' )
 					.trim() || DEFAULT_FOLD;
 			let mq = view.matchMedia( `(max-width: ${ fold })` );
@@ -103,9 +103,9 @@ store( 'awt/side-nav', {
 						nav.classList.add( 'awt-side-nav--in-header-menu' );
 						drawer.append( nav );
 					}
-				} else if ( nav.parentElement !== aside ) {
+				} else if ( nav.parentElement !== panel ) {
 					nav.classList.remove( 'awt-side-nav--in-header-menu' );
-					aside.append( nav );
+					panel.append( nav );
 				}
 			};
 

@@ -330,8 +330,8 @@ add_filter(
  *                 for blocks whose first tag is not the block: the header
  *                 navigation prints its menu button first; the side
  *                 navigation's `<nav>` moves into the header on small screens,
- *                 leaving its `<aside>` behind, so its language goes with the
- *                 `<nav>` while a Role stays on the `<aside>`, where it has
+ *                 leaving its wrapper behind, so its language goes with the
+ *                 `<nav>` while a Role stays on the wrapper, where it has
  *                 always gone; a tile in a radio group prints its input
  *                 before the `<label>` that is the tile.
  *

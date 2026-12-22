@@ -580,8 +580,7 @@ HTML;
 
 	/**
 	 * The side nav's language goes with its `<nav>`, which moves into the
-	 * header on small screens; a Role stays on the `<aside>`, and presentation
-	 * there still removes that landmark.
+	 * header on small screens; a Role stays on the wrapper `<div>` around it.
 	 */
 	public function test_side_nav_role_and_language() {
 		$html = $this->render(
@@ -592,7 +591,7 @@ HTML;
 			),
 			'<!-- wp:awt/side-nav-link {"text":"A","href":"/a"} /-->'
 		);
-		$this->assertMatchesRegularExpression( '/<aside\b(?=[^>]*\srole="presentation")/', $html );
+		$this->assertMatchesRegularExpression( '/^\s*<div\b(?=[^>]*\srole="presentation")/', $html );
 		$this->assertMatchesRegularExpression( '/<nav\b(?=[^>]*\slang="fr")/', $html );
 		$this->assertDoesNotMatchRegularExpression( '/<nav\b[^>]*\srole=/', $html );
 	}

@@ -130,14 +130,14 @@ export default function Edit( { attributes, setAttributes } ) {
 	return (
 		<>
 			{ inspector }
-			<aside { ...blockProps }>
+			<div { ...blockProps }>
 				<nav
 					className="cds--side-nav__navigation"
 					aria-label={ ariaLabel || 'Side navigation' }
 				>
 					<ul { ...innerBlocksProps } />
 				</nav>
-			</aside>
+			</div>
 		</>
 	);
 }

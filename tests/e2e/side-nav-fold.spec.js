@@ -39,7 +39,7 @@ const where = ( page ) =>
 				.querySelector( '.cds--side-nav__link-text' );
 		const long_ = text( long );
 		return {
-			inAside: !! nav.parentElement.closest( 'aside.cds--side-nav' ),
+			inAside: !! nav.parentElement.closest( '.cds--side-nav' ),
 			inHeaderMenu: !! nav.closest( '.cds--header .cds--header__nav' ),
 			visible: links.every( ( a ) => a.getClientRects().length > 0 ),
 			// A label cut short scrolls inside its box; a wrapped one does not.

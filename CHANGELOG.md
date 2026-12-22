@@ -12,6 +12,11 @@
 
 ## Unreleased
 
+### [A11y]
+
+- Screen readers no longer list an extra, unnamed landmark around the Side nav block.
+- Two side navigations on one page no longer share an ID.
+
 ### [Improvement]
 
 - The Footer section block no longer shows an Icon setting, which had no effect.
