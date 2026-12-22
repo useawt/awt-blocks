@@ -23,6 +23,11 @@ import PremiumNotice from '../shared/premium-notice';
 import looksLikeUrl from '../shared/looks-like-url';
 import LinkField from '../shared/link-field';
 import { useRowEnter } from '../shared/row-enter';
+import {
+	componentOptions,
+	withSavedValue,
+	ComponentNotes,
+} from '../shared/component-settings';
 
 const KIND_OPTIONS = [
 	{ label: 'Primary', value: 'primary' },
@@ -84,16 +89,43 @@ export default function Edit( {
 		// content, but the editor only shows the Premium upsell (no control).
 	} = attributes;
 
+	// The settings this sidebar shows, after the `awt.componentOptions`
+	// filter (src/shared/component-settings.js). `null` leaves a control out.
+	const kindChoices = componentOptions(
+		'button',
+		'kind',
+		KIND_OPTIONS,
+		attributes
+	);
+	const sizeChoices = componentOptions(
+		'button',
+		'size',
+		SIZE_OPTIONS,
+		attributes
+	);
+	const showExpressive =
+		componentOptions( 'button', 'isExpressive', true, attributes ) !== null;
+	const showIcon =
+		componentOptions( 'button', 'icon', true, attributes ) !== null;
+
+	// A kind or size Carbon does not have (saved by another design system)
+	// draws as primary and large, as render.php and the theme draw it.
+	const shownKind = KIND_OPTIONS.some( ( o ) => o.value === kind )
+		? kind
+		: 'primary';
+	const shownSize = SIZE_OPTIONS.some( ( o ) => o.value === size )
+		? size
+		: 'lg';
 	const classes = [
 		'cds--btn',
-		`cds--btn--${ kind }`,
-		`cds--btn--${ size }`,
+		`cds--btn--${ shownKind }`,
+		`cds--btn--${ shownSize }`,
 		// Carbon's button height is set via `--cds-layout-size-height` which
 		// the `cds--layout--size-{size}` utility class supplies (see
 		// render.php for the longer note). Without this class the `--{size}`
 		// modifier above only handles peripheral details and every size
 		// renders at the same 3rem (lg) baseline.
-		`cds--layout--size-${ size }`,
+		`cds--layout--size-${ shownSize }`,
 		isExpressive ? 'cds--btn--expressive' : null,
 		disabled ? 'cds--btn--disabled' : null,
 	]
@@ -133,29 +165,48 @@ export default function Edit( {
 		<>
 			<InspectorControls>
 				<PanelBody title={ __( 'Button', 'awt-blocks' ) } initialOpen>
-					<SelectControl
-						label={ __( 'Kind', 'awt-blocks' ) }
-						value={ kind }
-						options={ KIND_OPTIONS }
-						onChange={ ( v ) => setAttributes( { kind: v } ) }
+					<ComponentNotes
+						component="button"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
 					/>
-					<SelectControl
-						label={ __( 'Size', 'awt-blocks' ) }
-						value={ size }
-						options={ SIZE_OPTIONS }
-						onChange={ ( v ) => setAttributes( { size: v } ) }
-					/>
-					<ToggleControl
-						label={ __( 'Expressive text size', 'awt-blocks' ) }
-						help={ __(
-							'Grows with the screen size. Good for landing pages.',
-							'awt-blocks'
-						) }
-						checked={ isExpressive }
-						onChange={ ( v ) =>
-							setAttributes( { isExpressive: v } )
-						}
-					/>
+					{ kindChoices && (
+						<SelectControl
+							label={ __( 'Kind', 'awt-blocks' ) }
+							value={ kind }
+							options={ withSavedValue(
+								kindChoices,
+								kind,
+								KIND_OPTIONS
+							) }
+							onChange={ ( v ) => setAttributes( { kind: v } ) }
+						/>
+					) }
+					{ sizeChoices && (
+						<SelectControl
+							label={ __( 'Size', 'awt-blocks' ) }
+							value={ size }
+							options={ withSavedValue(
+								sizeChoices,
+								size,
+								SIZE_OPTIONS
+							) }
+							onChange={ ( v ) => setAttributes( { size: v } ) }
+						/>
+					) }
+					{ showExpressive && (
+						<ToggleControl
+							label={ __( 'Expressive text size', 'awt-blocks' ) }
+							help={ __(
+								'Grows with the screen size. Good for landing pages.',
+								'awt-blocks'
+							) }
+							checked={ isExpressive }
+							onChange={ ( v ) =>
+								setAttributes( { isExpressive: v } )
+							}
+						/>
+					) }
 					<ToggleControl
 						label={ __( 'Submit the form', 'awt-blocks' ) }
 						help={
@@ -219,29 +270,33 @@ export default function Edit( {
 						disabled={ ! href }
 					/>
 				</PanelBody>
-				<PanelBody
-					title={ __( 'Icon', 'awt-blocks' ) }
-					initialOpen={ false }
-				>
-					<IconPicker
-						label={ __( 'Icon', 'awt-blocks' ) }
-						help={ __(
-							'Search the Carbon icon library, or leave empty for none.',
-							'awt-blocks'
-						) }
-						value={ iconName }
-						onChange={ ( v ) => setAttributes( { iconName: v } ) }
-					/>
-					<SelectControl
-						label={ __( 'Icon position', 'awt-blocks' ) }
-						value={ iconPosition }
-						options={ ICON_POSITION_OPTIONS }
-						onChange={ ( v ) =>
-							setAttributes( { iconPosition: v } )
-						}
-						disabled={ ! iconName }
-					/>
-				</PanelBody>
+				{ showIcon && (
+					<PanelBody
+						title={ __( 'Icon', 'awt-blocks' ) }
+						initialOpen={ false }
+					>
+						<IconPicker
+							label={ __( 'Icon', 'awt-blocks' ) }
+							help={ __(
+								'Search the Carbon icon library, or leave empty for none.',
+								'awt-blocks'
+							) }
+							value={ iconName }
+							onChange={ ( v ) =>
+								setAttributes( { iconName: v } )
+							}
+						/>
+						<SelectControl
+							label={ __( 'Icon position', 'awt-blocks' ) }
+							value={ iconPosition }
+							options={ ICON_POSITION_OPTIONS }
+							onChange={ ( v ) =>
+								setAttributes( { iconPosition: v } )
+							}
+							disabled={ ! iconName }
+						/>
+					</PanelBody>
+				) }
 				<PanelBody
 					title={ __( 'On click', 'awt-blocks' ) }
 					initialOpen={ false }

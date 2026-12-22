@@ -51,9 +51,15 @@ if ( \AWT\Blocks\Render\is_blank( $text ) && $icon_name === '' ) {
 
 $ds = function_exists( '\AWT\Theme\DesignSystem\get_active' ) ? \AWT\Theme\DesignSystem\get_active() : null;
 
+// Without the theme's design system the classes are built here. A kind or
+// size Carbon does not have (saved by another design system) draws as primary
+// and large, as the theme's Carbon classes draw it.
+$carbon_kind = in_array( $kind, array( 'primary', 'secondary', 'tertiary', 'ghost', 'danger', 'danger--tertiary', 'danger--ghost' ), true ) ? $kind : 'primary';
+$carbon_size = in_array( $size, array( 'sm', 'md', 'lg', 'xl', '2xl' ), true ) ? $size : 'lg';
+
 $modifiers = array(
-	$kind,
-	$size,
+	$carbon_kind,
+	$carbon_size,
 	$expressive ? 'expressive' : '',
 	$icon_name !== '' ? 'icon-only' : '',
 );
@@ -71,9 +77,7 @@ if ( $text !== '' ) {
 // Without this class, every button defaults to the lg (3rem) baseline
 // regardless of the size prop. @carbon/react sets this class internally;
 // we have to mirror that behavior here.
-$layout_size_class = in_array( $size, array( 'xs', 'sm', 'md', 'lg', 'xl', '2xl' ), true )
-	? 'cds--layout--size-' . $size
-	: '';
+$layout_size_class = 'cds--layout--size-' . $carbon_size;
 
 $btn_root_class = $ds
 	? $ds->classes_for(
