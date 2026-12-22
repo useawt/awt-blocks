@@ -10,7 +10,7 @@
      markdownlint enforces the structure in CI. Newest release first.
      The Unreleased section accumulates entries between releases. -->
 
-## Unreleased
+## 2026.12.5 (2026-12-22)
 
 ### [A11y]
 

@@ -1,5 +1,10 @@
-## 2026.12.4 (2026-12-21)
+## 2026.12.5 (2026-12-22)
 
-### [New]
+### [A11y]
 
-- A link to a page that ends in # and a Modal's ID opens that modal when the page loads.
+- Checkbox and Radio button group show their Invalid message under the field, with an error icon.
+
+### [Improvement]
+
+- Text area, Password input, Select and Dropdown blocks can be added inside a Form.
+- The Dropdown block has a Required setting.

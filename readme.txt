@@ -4,7 +4,7 @@ Tags: accessibility, blocks, carbon-design-system, block-editor
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2026.12.4
+Stable tag: 2026.12.5
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -330,6 +330,11 @@ Known limitations: page builders (Elementor, Beaver Builder) work alongside AWT,
 == Changelog ==
 
 <!-- CHANGELOG_START -->
+= 2026.12.5 (2026-12-22) =
+* [A11y] Checkbox and Radio button group show their Invalid message under the field, with an error icon.
+* [Improvement] Text area, Password input, Select and Dropdown blocks can be added inside a Form.
+* [Improvement] The Dropdown block has a Required setting.
+
 = 2026.12.4 (2026-12-21) =
 * [New] A link to a page that ends in # and a Modal's ID opens that modal when the page loads.
 
@@ -359,8 +364,5 @@ Known limitations: page builders (Elementor, Beaver Builder) work alongside AWT,
 * [Improvement] Accessibility checks count the headings of Accordion item, FAQ question, Pricing tile and Form blocks when they check heading levels.
 
 = 2026.10.15 (2026-10-25) =
-* [Improvement] No changes in the plugin itself. It carries the same version number as the AWT theme, which has changes in this release.
-
-= 2026.10.14 (2026-10-25) =
 * [Improvement] No changes in the plugin itself. It carries the same version number as the AWT theme, which has changes in this release.
 <!-- CHANGELOG_END -->

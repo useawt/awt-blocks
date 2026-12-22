@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-3.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: AWT Blocks 2026.12.4\n"
+"Project-Id-Version: AWT Blocks 2026.12.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/awt-blocks\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T15:14:55+00:00\n"
+"POT-Creation-Date: 2026-12-22T09:16:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: awt-blocks\n"
@@ -87,8 +87,8 @@ msgstr ""
 msgid "Button"
 msgstr ""
 
-#: src/checkbox/render.php:20
-#: src/checkbox/edit.js:137
+#: src/checkbox/render.php:21
+#: src/checkbox/edit.js:145
 msgid "Checkbox label"
 msgstr ""
 
@@ -169,7 +169,7 @@ msgid "Not included"
 msgstr ""
 
 #: src/dropdown/render.php:27
-#: src/dropdown/edit.js:34
+#: src/dropdown/edit.js:36
 msgid "Dropdown"
 msgstr ""
 
@@ -319,7 +319,7 @@ msgid "Option"
 msgstr ""
 
 #: src/select/render.php:24
-#: src/select/edit.js:39
+#: src/select/edit.js:45
 msgid "Select"
 msgstr ""
 
@@ -378,13 +378,13 @@ msgstr ""
 msgid "Scroll tabs right"
 msgstr ""
 
-#: src/tag/render.php:20
+#: src/tag/render.php:21
 #: src/tag/edit.js:71
 msgid "Tag"
 msgstr ""
 
 #. translators: %s: the tag's label, for example "Region: us-east".
-#: src/tag/render.php:96
+#: src/tag/render.php:103
 #: src/tag/edit.js:158
 #, php-format,js-format
 msgid "Dismiss %s"
@@ -396,19 +396,19 @@ msgid "Read the full story"
 msgstr ""
 
 #: src/text-area/render.php:33
-#: src/form/edit.js:108
+#: src/form/edit.js:129
 #: src/toggletip/edit.js:79
 #: src/tooltip/edit.js:42
 msgid "Description"
 msgstr ""
 
 #: src/text-input/render.php:40
-#: src/dropdown/edit.js:124
+#: src/dropdown/edit.js:128
 #: src/menu-button/edit.js:103
-#: src/password-input/edit.js:176
-#: src/select/edit.js:143
-#: src/text-area/edit.js:170
-#: src/text-input/edit.js:307
+#: src/password-input/edit.js:179
+#: src/select/edit.js:146
+#: src/text-area/edit.js:173
+#: src/text-input/edit.js:310
 msgid "Label"
 msgstr ""
 
@@ -509,7 +509,7 @@ msgstr ""
 #: src/accessibility-panel.js:339
 #: src/breadcrumb/edit.js:42
 #: src/content-switcher/edit.js:133
-#: src/form/edit.js:86
+#: src/form/edit.js:94
 #: src/header-global/edit.js:42
 #: src/header-menu/edit.js:71
 #: src/header-nav/edit.js:41
@@ -599,18 +599,18 @@ msgstr ""
 
 #: src/accordion-item/edit.js:75
 #: src/button/edit.js:179
-#: src/checkbox/edit.js:73
+#: src/checkbox/edit.js:79
 #: src/content-switcher-item/edit.js:36
-#: src/dropdown/edit.js:58
+#: src/dropdown/edit.js:60
 #: src/link/edit.js:107
 #: src/menu-button/edit.js:87
 #: src/menu-button/edit.js:128
-#: src/password-input/edit.js:73
+#: src/password-input/edit.js:79
 #: src/radio-button/edit.js:29
-#: src/select/edit.js:66
+#: src/select/edit.js:72
 #: src/tab/edit.js:29
-#: src/text-area/edit.js:95
-#: src/text-input/edit.js:181
+#: src/text-area/edit.js:101
+#: src/text-input/edit.js:187
 #: src/toggle/edit.js:81
 msgid "Disabled"
 msgstr ""
@@ -643,16 +643,16 @@ msgstr ""
 #: src/button/edit.js:143
 #: src/content-switcher/edit.js:123
 #: src/data-table/edit.js:569
-#: src/dropdown/edit.js:48
+#: src/dropdown/edit.js:50
 #: src/icon/edit.js:69
 #: src/link/edit.js:91
 #: src/menu-button/edit.js:73
 #: src/modal-opener/edit.js:62
 #: src/modal/edit.js:84
-#: src/password-input/edit.js:62
-#: src/select/edit.js:56
+#: src/password-input/edit.js:68
+#: src/select/edit.js:62
 #: src/tag/edit.js:82
-#: src/text-input/edit.js:170
+#: src/text-input/edit.js:176
 #: src/toggle/edit.js:65
 msgid "Size"
 msgstr ""
@@ -796,83 +796,74 @@ msgstr ""
 msgid "Button label"
 msgstr ""
 
-#: src/checkbox/edit.js:41
+#: src/checkbox/edit.js:47
 msgid "Checkbox"
 msgstr ""
 
-#: src/checkbox/edit.js:43
-#: src/dropdown/edit.js:36
-#: src/password-input/edit.js:50
-#: src/select/edit.js:41
-#: src/text-area/edit.js:49
-#: src/text-input/edit.js:143
+#: src/checkbox/edit.js:49
+#: src/dropdown/edit.js:38
+#: src/password-input/edit.js:56
+#: src/select/edit.js:47
+#: src/text-area/edit.js:55
+#: src/text-input/edit.js:149
 #: src/toggle/edit.js:60
 msgid "Name"
 msgstr ""
 
-#: src/checkbox/edit.js:48
+#: src/checkbox/edit.js:54
 #: src/menu-button/edit.js:121
 #: src/radio-button/edit.js:19
 #: src/tile/edit.js:178
 msgid "Value"
 msgstr ""
 
-#: src/checkbox/edit.js:53
+#: src/checkbox/edit.js:59
 #: src/radio-button/edit.js:24
 msgid "Checked by default"
 msgstr ""
 
-#: src/checkbox/edit.js:58
+#: src/checkbox/edit.js:64
 msgid "Indeterminate (partially checked)"
 msgstr ""
 
-#: src/checkbox/edit.js:68
-#: src/password-input/edit.js:68
-#: src/radio-button-group/edit.js:97
-#: src/select/edit.js:71
-#: src/text-area/edit.js:90
-#: src/text-input/edit.js:176
+#: src/checkbox/edit.js:74
+#: src/dropdown/edit.js:65
+#: src/password-input/edit.js:74
+#: src/radio-button-group/edit.js:98
+#: src/select/edit.js:77
+#: src/text-area/edit.js:96
+#: src/text-input/edit.js:182
 msgid "Required"
 msgstr ""
 
-#: src/checkbox/edit.js:79
-#: src/dropdown/edit.js:79
-#: src/password-input/edit.js:119
-#: src/radio-button-group/edit.js:103
-#: src/select/edit.js:97
-#: src/text-area/edit.js:122
-#: src/text-input/edit.js:236
+#: src/checkbox/edit.js:85
+#: src/dropdown/edit.js:86
+#: src/password-input/edit.js:125
+#: src/radio-button-group/edit.js:104
+#: src/select/edit.js:103
+#: src/text-area/edit.js:128
+#: src/text-input/edit.js:242
 msgid "Help & validation"
 msgstr ""
 
-#: src/checkbox/edit.js:83
-#: src/dropdown/edit.js:83
-#: src/password-input/edit.js:123
-#: src/radio-button-group/edit.js:107
-#: src/select/edit.js:101
-#: src/text-area/edit.js:126
-#: src/text-input/edit.js:240
+#: src/checkbox/edit.js:89
+#: src/dropdown/edit.js:90
+#: src/password-input/edit.js:129
+#: src/radio-button-group/edit.js:108
+#: src/select/edit.js:107
+#: src/text-area/edit.js:132
+#: src/text-input/edit.js:246
 msgid "Helper text"
 msgstr ""
 
-#: src/checkbox/edit.js:88
-#: src/dropdown/edit.js:88
-#: src/password-input/edit.js:128
-#: src/radio-button-group/edit.js:112
-#: src/select/edit.js:106
-#: src/text-area/edit.js:131
-#: src/text-input/edit.js:245
+#: src/checkbox/edit.js:94
+#: src/dropdown/edit.js:95
+#: src/password-input/edit.js:134
+#: src/radio-button-group/edit.js:113
+#: src/select/edit.js:112
+#: src/text-area/edit.js:137
+#: src/text-input/edit.js:251
 msgid "Invalid"
-msgstr ""
-
-#: src/checkbox/edit.js:93
-#: src/dropdown/edit.js:93
-#: src/password-input/edit.js:133
-#: src/radio-button-group/edit.js:117
-#: src/select/edit.js:111
-#: src/text-area/edit.js:136
-#: src/text-input/edit.js:250
-msgid "Invalid message"
 msgstr ""
 
 #: src/code-snippet/edit.js:105
@@ -1206,18 +1197,18 @@ msgstr ""
 msgid "Leave it empty and tick “Mark as decorative”."
 msgstr ""
 
-#: src/dropdown/edit.js:41
-#: src/password-input/edit.js:55
-#: src/text-area/edit.js:54
-#: src/text-input/edit.js:158
+#: src/dropdown/edit.js:43
+#: src/password-input/edit.js:61
+#: src/text-area/edit.js:60
+#: src/text-input/edit.js:164
 msgid "Placeholder"
 msgstr ""
 
-#: src/dropdown/edit.js:68
-#: src/password-input/edit.js:91
-#: src/select/edit.js:86
-#: src/text-area/edit.js:111
-#: src/text-input/edit.js:225
+#: src/dropdown/edit.js:75
+#: src/password-input/edit.js:97
+#: src/select/edit.js:92
+#: src/text-area/edit.js:117
+#: src/text-input/edit.js:231
 msgid "Style"
 msgstr ""
 
@@ -1288,40 +1279,48 @@ msgstr ""
 msgid "Section heading (optional)"
 msgstr ""
 
-#: src/form/edit.js:56
+#: src/form/edit.js:64
 msgid "Form"
 msgstr ""
 
-#: src/form/edit.js:58
+#: src/form/edit.js:66
 msgid "Action URL"
 msgstr ""
 
-#: src/form/edit.js:63
+#: src/form/edit.js:71
 msgid "Method"
 msgstr ""
 
-#: src/form/edit.js:69
+#: src/form/edit.js:77
 msgid "Encoding (enctype)"
 msgstr ""
 
-#: src/form/edit.js:72
+#: src/form/edit.js:80
 msgid "Use multipart/form-data if the form uploads files."
 msgstr ""
 
-#: src/form/edit.js:78
+#: src/form/edit.js:86
 msgid "Skip browser validation (novalidate)"
 msgstr ""
 
-#: src/form/edit.js:95
+#: src/form/edit.js:105
+msgid "Check fields before sending"
+msgstr ""
+
+#: src/form/edit.js:109
+msgid "Check every field when someone sends the form, and show the Invalid message next to each field to fix."
+msgstr ""
+
+#: src/form/edit.js:116
 msgid "Header"
 msgstr ""
 
-#: src/form/edit.js:99
-#: src/radio-button-group/edit.js:76
+#: src/form/edit.js:120
+#: src/radio-button-group/edit.js:77
 msgid "Legend"
 msgstr ""
 
-#: src/form/edit.js:102
+#: src/form/edit.js:123
 msgid "Shows as a heading at the top of the form."
 msgstr ""
 
@@ -1704,7 +1703,7 @@ msgid "Inline set"
 msgstr ""
 
 #: src/inline-set/edit.js:60
-#: src/radio-button-group/edit.js:81
+#: src/radio-button-group/edit.js:82
 #: src/tabs/edit.js:56
 msgid "Orientation"
 msgstr ""
@@ -1746,9 +1745,9 @@ msgid "Error"
 msgstr ""
 
 #: src/linter/Panel.js:14
-#: src/password-input/edit.js:141
-#: src/text-area/edit.js:144
-#: src/text-input/edit.js:258
+#: src/password-input/edit.js:144
+#: src/text-area/edit.js:147
+#: src/text-input/edit.js:261
 msgid "Warning"
 msgstr ""
 
@@ -1833,7 +1832,7 @@ msgid "List"
 msgstr ""
 
 #: src/list/edit.js:335
-#: src/text-input/edit.js:148
+#: src/text-input/edit.js:154
 msgid "Type"
 msgstr ""
 
@@ -2013,38 +2012,38 @@ msgstr ""
 msgid "Base URL (leave blank to use the current page)"
 msgstr ""
 
-#: src/password-input/edit.js:48
+#: src/password-input/edit.js:54
 msgid "Password input"
 msgstr ""
 
-#: src/password-input/edit.js:78
-#: src/select/edit.js:76
-#: src/text-area/edit.js:105
-#: src/text-input/edit.js:191
+#: src/password-input/edit.js:84
+#: src/select/edit.js:82
+#: src/text-area/edit.js:111
+#: src/text-input/edit.js:197
 #: src/toggle/edit.js:76
 msgid "Visually hide label"
 msgstr ""
 
-#: src/password-input/edit.js:83
-#: src/text-input/edit.js:290
+#: src/password-input/edit.js:89
+#: src/text-input/edit.js:293
 msgid "Autocomplete"
 msgstr ""
 
-#: src/password-input/edit.js:102
+#: src/password-input/edit.js:108
 msgid "Toggle button labels"
 msgstr ""
 
-#: src/password-input/edit.js:106
+#: src/password-input/edit.js:112
 msgid "Show-password label"
 msgstr ""
 
-#: src/password-input/edit.js:111
+#: src/password-input/edit.js:117
 msgid "Hide-password label"
 msgstr ""
 
-#: src/password-input/edit.js:146
-#: src/text-area/edit.js:149
-#: src/text-input/edit.js:263
+#: src/password-input/edit.js:149
+#: src/text-area/edit.js:152
+#: src/text-input/edit.js:266
 msgid "Warning message"
 msgstr ""
 
@@ -2120,20 +2119,20 @@ msgstr ""
 msgid "Get started"
 msgstr ""
 
-#: src/radio-button-group/edit.js:65
+#: src/radio-button-group/edit.js:66
 msgid "Group"
 msgstr ""
 
-#: src/radio-button-group/edit.js:67
+#: src/radio-button-group/edit.js:68
 #: src/tile/edit.js:166
 msgid "Group name"
 msgstr ""
 
-#: src/radio-button-group/edit.js:68
+#: src/radio-button-group/edit.js:69
 msgid "Radio buttons with the same name let people pick only one."
 msgstr ""
 
-#: src/radio-button-group/edit.js:89
+#: src/radio-button-group/edit.js:90
 msgid "Label position"
 msgstr ""
 
@@ -2243,7 +2242,7 @@ msgstr ""
 msgid "Recommended when a page has more than one <section>."
 msgstr ""
 
-#: src/select/edit.js:46
+#: src/select/edit.js:52
 msgid "Placeholder (first option)"
 msgstr ""
 
@@ -2303,6 +2302,10 @@ msgstr ""
 
 #: src/shared/icon-picker.js:331
 msgid "Icons could not be loaded. Reload the page, and if that does not help, reinstall the AWT Blocks plugin."
+msgstr ""
+
+#: src/shared/invalid-message-control.js:23
+msgid "Invalid message"
 msgstr ""
 
 #: src/shared/link-field.js:49
@@ -2550,67 +2553,67 @@ msgstr ""
 msgid "Organization"
 msgstr ""
 
-#: src/text-area/edit.js:47
+#: src/text-area/edit.js:53
 msgid "Text area"
 msgstr ""
 
-#: src/text-area/edit.js:61
-#: src/text-input/edit.js:165
+#: src/text-area/edit.js:67
+#: src/text-input/edit.js:171
 msgid "Default value"
 msgstr ""
 
-#: src/text-area/edit.js:66
+#: src/text-area/edit.js:72
 msgid "Rows"
 msgstr ""
 
-#: src/text-area/edit.js:74
+#: src/text-area/edit.js:80
 msgid "Columns (0 = auto)"
 msgstr ""
 
-#: src/text-area/edit.js:82
-#: src/text-input/edit.js:274
+#: src/text-area/edit.js:88
+#: src/text-input/edit.js:277
 msgid "Max length"
 msgstr ""
 
-#: src/text-area/edit.js:100
-#: src/text-input/edit.js:186
+#: src/text-area/edit.js:106
+#: src/text-input/edit.js:192
 #: src/toggle/edit.js:86
 msgid "Read-only"
 msgstr ""
 
-#: src/text-input/edit.js:141
+#: src/text-input/edit.js:147
 msgid "Field"
 msgstr ""
 
-#: src/text-input/edit.js:152
+#: src/text-input/edit.js:158
 msgid "Sets the phone keyboard, autofill and browser checks. Most types look the same on desktop."
 msgstr ""
 
-#: src/text-input/edit.js:196
+#: src/text-input/edit.js:202
 msgid "Inline layout"
 msgstr ""
 
-#: src/text-input/edit.js:197
+#: src/text-input/edit.js:203
 msgid "Puts the label beside the field."
 msgstr ""
 
-#: src/text-input/edit.js:211
+#: src/text-input/edit.js:217
 msgid "Carbon usage guidelines"
 msgstr ""
 
-#: src/text-input/edit.js:215
+#: src/text-input/edit.js:221
 msgid "Fluid layout"
 msgstr ""
 
-#: src/text-input/edit.js:216
+#: src/text-input/edit.js:222
 msgid "Puts the label inside the field. Suited to data-entry forms."
 msgstr ""
 
-#: src/text-input/edit.js:270
+#: src/text-input/edit.js:273
 msgid "Constraints"
 msgstr ""
 
-#: src/text-input/edit.js:282
+#: src/text-input/edit.js:285
 msgid "Pattern (regular expression)"
 msgstr ""
 
