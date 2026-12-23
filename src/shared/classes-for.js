@@ -809,10 +809,34 @@ function carbonCodeSnippet( v ) {
 	}
 }
 
+/**
+ * Carbon's Content switcher classes, as `classes_content_switcher()` in
+ * carbon.php. The segment asks for the parts. Carbon's layout-size class is
+ * added by the callers, on both sides.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonContentSwitcher( v ) {
+	switch ( v.element ) {
+		case 'btn':
+			return 'cds--content-switcher-btn';
+		case 'btn-selected':
+			return 'cds--content-switcher-btn cds--content-switcher--selected';
+		case 'label':
+			return 'cds--content-switcher__label';
+		default:
+			return v.size
+				? `cds--content-switcher cds--content-switcher--${ v.size }`
+				: 'cds--content-switcher';
+	}
+}
+
 const CARBON = {
 	accordion: carbonAccordion,
 	breadcrumb: carbonBreadcrumb,
 	'code-snippet': carbonCodeSnippet,
+	'content-switcher': carbonContentSwitcher,
 	'data-table': carbonDataTable,
 	dropdown: carbonDropdown,
 	form: carbonForm,

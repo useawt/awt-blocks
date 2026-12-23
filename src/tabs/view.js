@@ -19,19 +19,19 @@ function getRoot( ref ) {
 function getTabList( root ) {
 	// For horizontal tabs, the <ul> is now nested inside `.awt-tabs__strip`.
 	// For vertical it remains a direct child. A bare descendant query
-	// finds both — there's never a nested tablist inside a tab.
+	// finds both: the block's own list comes before its panels, which can
+	// hold other tabs.
 	return root.querySelector( '.cds--tab--list' );
 }
 
 function getTabs( root ) {
 	// `role="tab"` lives on the inner button, not on the wrapping `<li>`
 	// (the LI carries `role="presentation"` to take it out of the
-	// accessibility tree). Loosened from the old `:scope > .cds--tab--list`
-	// path now that horizontal tabs wrap the <ul> in `.awt-tabs__strip` —
-	// the tab buttons are still uniquely the only `[role="tab"]` descendants.
-	return Array.from(
-		root.querySelectorAll( '.cds--tab--list [role="tab"]' )
-	);
+	// accessibility tree). Only the block's own list: a panel can hold other
+	// tabs, and counting those too left them with no tab selected and none
+	// in the Tab order.
+	const list = getTabList( root );
+	return list ? Array.from( list.querySelectorAll( '[role="tab"]' ) ) : [];
 }
 
 function isEnabled( tab ) {

@@ -5,7 +5,8 @@
  * pairs segments with panels by DOM order (wiring aria-controls /
  * aria-labelledby) and activates the first. Click or arrow-key navigation
  * (Left/Right/Home/End — WAI-ARIA automatic-activation pattern) swaps the
- * selected segment and its panel.
+ * selected segment and its panel. The keys skip disabled segments and wrap
+ * between the first and last segment that is not disabled.
  *
  * A `awt:content-switcher-change` CustomEvent (detail: { value }) still fires
  * on every change for app/JS consumers that want the raw value too.
@@ -18,9 +19,15 @@ function getRoot( ref ) {
 }
 
 function getSegments( root ) {
-	return Array.from(
-		root.querySelectorAll( '.cds--content-switcher [role="tab"]' )
-	);
+	// The switcher's own segments: its tab list comes first. A panel can hold
+	// another switcher, whose segments were counted too, so on load this one
+	// left the inner one with no segment selected and none in the Tab order.
+	const list = root.querySelector( '[role="tablist"]' );
+	return list ? Array.from( list.querySelectorAll( '[role="tab"]' ) ) : [];
+}
+
+function isEnabled( seg ) {
+	return ! seg.disabled && seg.getAttribute( 'aria-disabled' ) !== 'true';
 }
 
 function getPanels( root ) {
@@ -62,8 +69,7 @@ store( 'awt/content-switcher', {
 				}
 			} );
 			// Activate the first enabled segment (skip a leading disabled one).
-			const first =
-				segments.find( ( s ) => ! s.disabled ) || segments[ 0 ];
+			const first = segments.find( isEnabled ) || segments[ 0 ];
 			if ( first ) {
 				activate( root, first );
 			}
@@ -92,7 +98,10 @@ store( 'awt/content-switcher', {
 			if ( ! root ) {
 				return;
 			}
-			const all = getSegments( root );
+			// Disabled segments are left out. A disabled button cannot take
+			// focus, so landing on one selected it and showed its panel while
+			// focus stayed on the segment before.
+			const all = getSegments( root ).filter( isEnabled );
 			let idx = all.indexOf( seg );
 			if ( event.key === 'ArrowLeft' ) {
 				idx = ( idx - 1 + all.length ) % all.length;

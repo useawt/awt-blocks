@@ -21,6 +21,9 @@
 - The Code snippet's copy button, the Password input's show button and the Color scheme toggle keep
   their default names when the label setting is empty.
 - Password input and Radio button keep their default label when the label is empty.
+- The arrow keys, Home and End skip disabled segments in the Content switcher.
+- A Content switcher or Tabs inside a panel of another one keeps its first segment or tab selected
+  and can be reached with the Tab key.
 
 ### [New]
 
@@ -36,6 +39,7 @@
 - Importing data into a Data table keeps its yes/no columns and its default sort column when their
   headings stay the same.
 - Code in the Code snippet block reads left to right on right-to-left pages.
+- In the editor, clicking a Content switcher inside a panel no longer changes the outer one.
 
 ## 2026.12.5 (2026-12-22)
 

@@ -86,10 +86,6 @@ const ALLOWED = {
 			'Editor-only scope preview, as above. The render resolves the scope through the theme instead.',
 		'cds--g100': 'Editor-only scope preview, as above.',
 	},
-	'content-switcher': {
-		'cds--content-switcher-btn':
-			'edit.js READS this class (classList.contains / querySelector) to find the selected button; it never writes it. The render emits it.',
-	},
 	'data-table': {
 		'cds--table-sort__icon':
 			'Column sorting is not previewed in the editor, so the sort button and its icon exist only in the render.',
