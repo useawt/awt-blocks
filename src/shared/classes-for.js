@@ -619,10 +619,39 @@ function carbonTabs( v ) {
 	}
 }
 
+/**
+ * Carbon's Pagination classes, as `classes_pagination()` in carbon.php.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonPagination( v ) {
+	switch ( v.element ) {
+		case 'list':
+			return 'cds--pagination-nav__list';
+		case 'list-item':
+			return 'cds--pagination-nav__list-item';
+		case 'page':
+			return [
+				'cds--pagination-nav__page',
+				v.disabled ? 'cds--pagination-nav__page--disabled' : null,
+				v.current ? 'cds--pagination-nav__page--current' : null,
+				v.ellipsis ? 'cds--pagination-nav__page--ellipsis' : null,
+			]
+				.filter( Boolean )
+				.join( ' ' );
+		case 'visually-hidden':
+			return 'cds--visually-hidden';
+		default:
+			return 'cds--pagination-nav';
+	}
+}
+
 const CARBON = {
 	accordion: carbonAccordion,
 	breadcrumb: carbonBreadcrumb,
 	notification: carbonNotification,
+	pagination: carbonPagination,
 	button: carbonButton,
 	link: carbonLink,
 	list: carbonList,

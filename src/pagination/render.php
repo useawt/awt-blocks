@@ -109,6 +109,11 @@ $pagination_page_ell_class   = $ds ? $ds->classes_for(
 ) : 'cds--pagination-nav__page cds--pagination-nav__page--ellipsis';
 $pagination_vis_hidden_class = $ds ? $ds->classes_for( 'pagination', array( 'element' => 'visually-hidden' ) ) : 'cds--visually-hidden';
 
+// An empty class answer leaves the class attribute out.
+$class_attr = static function ( string $classes ): string {
+	return $classes !== '' ? ' class="' . esc_attr( $classes ) . '"' : '';
+};
+
 $wrapper_attrs = get_block_wrapper_attributes(
 	array(
 		'class'      => $pagination_nav_class,
@@ -120,52 +125,52 @@ $prev_disabled = $current_page <= 1;
 $next_disabled = $current_page >= $total_pages;
 
 $prev_html = sprintf(
-	'<li class="%2$s">%1$s</li>',
+	'<li%2$s>%1$s</li>',
 	$prev_disabled
 		? sprintf(
-			'<span class="%4$s" aria-disabled="true">%1$s<span class="%3$s">%2$s</span></span>',
+			'<span%4$s aria-disabled="true">%1$s<span%3$s>%2$s</span></span>',
 			icon( 'chevron--left', 16 ),
 			esc_html__( 'Previous page', 'awt-blocks' ),
-			esc_attr( $pagination_vis_hidden_class ),
-			esc_attr( $pagination_page_dis_class )
+			$class_attr( $pagination_vis_hidden_class ),
+			$class_attr( $pagination_page_dis_class )
 		)
 		: sprintf(
-			'<a class="%3$s" href="%1$s" aria-label="%2$s">%4$s</a>',
+			'<a%3$s href="%1$s" aria-label="%2$s">%4$s</a>',
 			esc_url( $page_link( $current_page - 1 ) ),
 			esc_attr__( 'Previous page', 'awt-blocks' ),
-			esc_attr( $pagination_page_class ),
+			$class_attr( $pagination_page_class ),
 			icon( 'chevron--left', 16 )
 		),
-	esc_attr( $pagination_list_item_class )
+	$class_attr( $pagination_list_item_class )
 );
 
 $next_html = sprintf(
-	'<li class="%2$s">%1$s</li>',
+	'<li%2$s>%1$s</li>',
 	$next_disabled
 		? sprintf(
-			'<span class="%4$s" aria-disabled="true">%1$s<span class="%3$s">%2$s</span></span>',
+			'<span%4$s aria-disabled="true">%1$s<span%3$s>%2$s</span></span>',
 			icon( 'chevron--right', 16 ),
 			esc_html__( 'Next page', 'awt-blocks' ),
-			esc_attr( $pagination_vis_hidden_class ),
-			esc_attr( $pagination_page_dis_class )
+			$class_attr( $pagination_vis_hidden_class ),
+			$class_attr( $pagination_page_dis_class )
 		)
 		: sprintf(
-			'<a class="%3$s" href="%1$s" aria-label="%2$s">%4$s</a>',
+			'<a%3$s href="%1$s" aria-label="%2$s">%4$s</a>',
 			esc_url( $page_link( $current_page + 1 ) ),
 			esc_attr__( 'Next page', 'awt-blocks' ),
-			esc_attr( $pagination_page_class ),
+			$class_attr( $pagination_page_class ),
 			icon( 'chevron--right', 16 )
 		),
-	esc_attr( $pagination_list_item_class )
+	$class_attr( $pagination_list_item_class )
 );
 
 $items_html = '';
 foreach ( $pages_to_render as $item ) {
 	if ( $item === '…' ) {
 		$items_html .= sprintf(
-			'<li class="%1$s"><span class="%2$s" aria-hidden="true">…</span></li>',
-			esc_attr( $pagination_list_item_class ),
-			esc_attr( $pagination_page_ell_class )
+			'<li%1$s><span%2$s aria-hidden="true">…</span></li>',
+			$class_attr( $pagination_list_item_class ),
+			$class_attr( $pagination_page_ell_class )
 		);
 		continue;
 	}
@@ -175,23 +180,23 @@ foreach ( $pages_to_render as $item ) {
 		// an aria-label on it is not reliably read (axe flags it as
 		// aria-prohibited-attr, issue useawt/awt-workspace#13, 2026-09-28).
 		$items_html .= sprintf(
-			'<li class="%3$s"><span class="%4$s" aria-current="page"><span class="%5$s">%1$s</span><span aria-hidden="true">%2$d</span></span></li>',
+			'<li%3$s><span%4$s aria-current="page"><span%5$s>%1$s</span><span aria-hidden="true">%2$d</span></span></li>',
 			// translators: %d — the page number of the current page.
 			esc_html( sprintf( __( 'Page %d, current page', 'awt-blocks' ), $item ) ),
 			$item,
-			esc_attr( $pagination_list_item_class ),
-			esc_attr( $pagination_page_cur_class ),
-			esc_attr( $pagination_vis_hidden_class )
+			$class_attr( $pagination_list_item_class ),
+			$class_attr( $pagination_page_cur_class ),
+			$class_attr( $pagination_vis_hidden_class )
 		);
 	} else {
 		$items_html .= sprintf(
-			'<li class="%4$s"><a class="%5$s" href="%1$s" aria-label="%2$s">%3$d</a></li>',
+			'<li%4$s><a%5$s href="%1$s" aria-label="%2$s">%3$d</a></li>',
 			esc_url( $page_link( $item ) ),
 			// translators: %d — the page number the link navigates to.
 			esc_attr( sprintf( __( 'Page %d', 'awt-blocks' ), $item ) ),
 			$item,
-			esc_attr( $pagination_list_item_class ),
-			esc_attr( $pagination_page_class )
+			$class_attr( $pagination_list_item_class ),
+			$class_attr( $pagination_page_class )
 		);
 	}
 }
@@ -199,10 +204,10 @@ foreach ( $pages_to_render as $item ) {
 printf(
 	// `role="list"`: Carbon takes the markers off the pages, and Safari then
 	// stops treating a list with no markers as a list, as for the header menus.
-	'<nav %1$s><ul class="%5$s" role="list">%2$s%3$s%4$s</ul></nav>',
+	'<nav %1$s><ul%5$s role="list">%2$s%3$s%4$s</ul></nav>',
 	$wrapper_attrs, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() output is pre-escaped by core.
 	$prev_html, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with all dynamic parts escaped.
 	$items_html, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with all dynamic parts escaped.
 	$next_html, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with all dynamic parts escaped.
-	esc_attr( $pagination_list_class )
+	$class_attr( $pagination_list_class ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by $class_attr() with esc_attr().
 );
