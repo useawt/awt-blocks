@@ -14,7 +14,7 @@
 
 const { test, expect } = require( './fixtures' );
 
-const CONTENT = '<!-- wp:awt/pagination {"totalPages":3,"currentPage":2} /-->';
+const CONTENT = '<!-- wp:awt/pagination {"totalPages":3,"currentPage":1} /-->';
 
 // Selecting the block draws it again, with the filters.
 const SELECT = () => {

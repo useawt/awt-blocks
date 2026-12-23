@@ -23,6 +23,8 @@
 - The Footer section block no longer shows an Icon setting, which had no effect.
 - The accessibility checks in the editor now flag a Link block that shows only an icon and has no
   accessible name.
+- The Pagination block's preview in the editor shows the same page links as the published page.
+- Current page 0 in the Pagination block's settings marks the page being viewed as current.
 
 ## 2026.12.5 (2026-12-22)
 

@@ -36,6 +36,10 @@ if ( $total_pages === 0 ) {
 		$total_pages  = 1;
 		$current_page = 1;
 	}
+} elseif ( $current_page <= 0 ) {
+	// Current page 0 = the page being viewed. `page` is what a static front
+	// page and a post split into pages use; `paged` everything else.
+	$current_page = max( 1, (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ) );
 }
 
 if ( $total_pages <= 1 ) {
