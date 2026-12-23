@@ -171,7 +171,8 @@ test.describe( 'Data table editing', () => {
 		// A yes/no column refreshed from a spreadsheet came back as the plain
 		// words "yes" and "no": the import's columns replaced the old ones
 		// whole (reported 2026-12-23). A column with the same key, or else
-		// the same heading, now keeps its settings.
+		// the same heading, now keeps its settings, and stays the default
+		// sort column.
 		await admin.createNewPost( { title: 'Refreshed table' } );
 		await editor.insertBlock( {
 			name: 'awt/data-table',
@@ -182,6 +183,8 @@ test.describe( 'Data table editing', () => {
 					{ key: 'col3', text: 'Signed', cellType: 'boolean' },
 				],
 				rows: [ { name: 'Acme', paid: 'yes', col3: 'no' } ],
+				sortable: true,
+				defaultSortKey: 'col3',
 			},
 		} );
 
@@ -197,13 +200,12 @@ test.describe( 'Data table editing', () => {
 			.click();
 		await expect( dialog ).toBeHidden();
 
-		const headers = await page.evaluate(
+		const { headers, defaultSortKey } = await page.evaluate(
 			() =>
 				window.wp.data
 					.select( 'core/block-editor' )
 					.getBlocks()
 					.find( ( b ) => b.name === 'awt/data-table' ).attributes
-					.headers
 		);
 		expect( headers ).toEqual( [
 			{ key: 'name', text: 'Name' },
@@ -211,6 +213,8 @@ test.describe( 'Data table editing', () => {
 			{ key: 'signed', text: 'Signed', cellType: 'boolean' },
 			{ key: 'notes', text: 'Notes' },
 		] );
+		// The default sort column follows its column to the new key.
+		expect( defaultSortKey ).toBe( 'signed' );
 		await expect(
 			editor.canvas.getByRole( 'button', {
 				name: 'Paid, row 1: included',

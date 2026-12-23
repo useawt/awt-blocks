@@ -35,18 +35,15 @@ export function dedupeKeys( headers ) {
 }
 
 /**
- * Imported columns keep what was set on the columns they replace. A column
- * with the same key, or else the same heading, hands its other settings
- * (a yes/no cellType, and whatever another design system keeps there) to the
- * imported one; the key and the heading come from the import. Without this, a
- * table refreshed from a spreadsheet lost its yes/no columns every time
- * (reported by the AWT Premium session, 2026-12-23).
+ * Which old column each imported column replaces: the one with the same key,
+ * or else the same heading (case ignored), each old column used once and key
+ * matches first.
  *
  * @param {Array} previous The columns the table has now.
  * @param {Array} imported The columns from the import.
- * @return {Array} The imported columns, with the settings they keep.
+ * @return {Map} Imported column to the old column it replaces.
  */
-export function keepColumnSettings( previous, imported ) {
+export function matchColumns( previous, imported ) {
 	const heading = ( h ) => plainText( h.text ).toLowerCase();
 	const match = new Map();
 	const used = new Set();
@@ -65,7 +62,43 @@ export function keepColumnSettings( previous, imported ) {
 		} );
 	pair( ( p, h ) => p.key === h.key );
 	pair( ( p, h ) => heading( p ) !== '' && heading( p ) === heading( h ) );
+	return match;
+}
+
+/**
+ * Imported columns keep what was set on the columns they replace: each takes
+ * the other settings of its old column (a yes/no cellType, and whatever
+ * another design system keeps there); the key and the heading come from the
+ * import. Without this, a table refreshed from a spreadsheet lost its yes/no
+ * columns every time (reported by the AWT Premium session, 2026-12-23).
+ *
+ * @param {Array} previous The columns the table has now.
+ * @param {Array} imported The columns from the import.
+ * @return {Array} The imported columns, with the settings they keep.
+ */
+export function keepColumnSettings( previous, imported ) {
+	const match = matchColumns( previous, imported );
 	return imported.map( ( h ) =>
 		match.has( h ) ? { ...match.get( h ), key: h.key, text: h.text } : h
 	);
+}
+
+/**
+ * The default sort column after an import: the imported column that replaces
+ * the old one, under its new key, or none.
+ *
+ * @param {string} sortKey  The default sort column's key now.
+ * @param {Array}  previous The columns the table has now.
+ * @param {Array}  imported The columns from the import.
+ * @return {string} The key to sort by, or ''.
+ */
+export function keepSortColumn( sortKey, previous, imported ) {
+	if ( ! sortKey ) {
+		return '';
+	}
+	const match = matchColumns( previous, imported );
+	const column =
+		imported.find( ( h ) => match.get( h )?.key === sortKey ) ||
+		imported.find( ( h ) => ! match.has( h ) && h.key === sortKey );
+	return column ? column.key : '';
 }

@@ -5,7 +5,7 @@
  * text, because the import's columns replaced the old ones whole.
  */
 
-const { keepColumnSettings } = require( './columns' );
+const { keepColumnSettings, keepSortColumn } = require( './columns' );
 
 describe( 'keepColumnSettings', () => {
 	const previous = [
@@ -60,5 +60,39 @@ describe( 'keepColumnSettings', () => {
 		expect(
 			keepColumnSettings( previous, [ { key: 'notes', text: 'Notes' } ] )
 		).toEqual( [ { key: 'notes', text: 'Notes' } ] );
+	} );
+} );
+
+describe( 'keepSortColumn', () => {
+	const previous = [
+		{ key: 'col1', text: 'Customer' },
+		{ key: 'col2', text: 'Paid', cellType: 'boolean' },
+	];
+	const imported = [
+		{ key: 'customer', text: 'Customer' },
+		{ key: 'paid', text: 'Paid' },
+	];
+
+	it( 'follows the sort column to its new key', () => {
+		expect( keepSortColumn( 'col2', previous, imported ) ).toBe( 'paid' );
+	} );
+
+	it( 'keeps a key the import still has', () => {
+		expect(
+			keepSortColumn(
+				'paid',
+				[ { key: 'paid', text: 'Paid' } ],
+				imported
+			)
+		).toBe( 'paid' );
+	} );
+
+	it( 'is none when the sort column is gone, or there was none', () => {
+		expect(
+			keepSortColumn( 'col2', previous, [
+				{ key: 'notes', text: 'Notes' },
+			] )
+		).toBe( '' );
+		expect( keepSortColumn( '', previous, imported ) ).toBe( '' );
 	} );
 } );
