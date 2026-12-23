@@ -356,6 +356,13 @@ const HANDWRITTEN = `
 <!-- wp:paragraph --><p>A quote block, which Carbon ships no component for.</p><!-- /wp:paragraph -->
 </blockquote>
 <!-- /wp:quote -->
+
+<!-- WordPress's Table block: its figure scrolls sideways, so the theme makes
+     it a tab stop named by the caption (inc/core-table.php), and the Stripes
+     style takes the zone's layer colour. -->
+<!-- wp:table {"className":"is-style-stripes"} -->
+<figure class="wp-block-table is-style-stripes"><table><thead><tr><th>Plan</th><th>Price</th></tr></thead><tbody><tr><td>Standard</td><td>1980</td></tr><tr><td>Plus</td><td>2980</td></tr></tbody></table><figcaption class="wp-element-caption">Plans and prices</figcaption></figure>
+<!-- /wp:table -->
 <!-- /wp:awt/section -->
 `;
 
