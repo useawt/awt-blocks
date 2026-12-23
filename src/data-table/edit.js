@@ -40,7 +40,7 @@ import {
 	withSavedValue,
 	ComponentNotes,
 } from '../shared/component-settings';
-import { plainText } from './columns';
+import { plainText, keepColumnSettings } from './columns';
 import { IMPORT_FORMATS } from './import';
 
 const ICONS = {
@@ -489,7 +489,7 @@ export default function Edit( {
 			return;
 		}
 		setAttributes( {
-			headers: parsed.headers,
+			headers: keepColumnSettings( headers, parsed.headers ),
 			rows: parsed.rows,
 			...( parsed.headers.some( ( h ) => h.key === defaultSortKey )
 				? {}

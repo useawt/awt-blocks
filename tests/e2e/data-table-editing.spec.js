@@ -163,6 +163,70 @@ test.describe( 'Data table editing', () => {
 		expect( html ).toContain( '>1,4</td>' );
 	} );
 
+	test( 'an import keeps what was set on the columns it replaces', async ( {
+		admin,
+		editor,
+		page,
+	} ) => {
+		// A yes/no column refreshed from a spreadsheet came back as the plain
+		// words "yes" and "no": the import's columns replaced the old ones
+		// whole (reported 2026-12-23). A column with the same key, or else
+		// the same heading, now keeps its settings.
+		await admin.createNewPost( { title: 'Refreshed table' } );
+		await editor.insertBlock( {
+			name: 'awt/data-table',
+			attributes: {
+				headers: [
+					{ key: 'name', text: 'Name' },
+					{ key: 'paid', text: 'Paid', cellType: 'boolean' },
+					{ key: 'col3', text: 'Signed', cellType: 'boolean' },
+				],
+				rows: [ { name: 'Acme', paid: 'yes', col3: 'no' } ],
+			},
+		} );
+
+		await editor.clickBlockToolbarButton( 'Import data' );
+		const dialog = page.getByRole( 'dialog', { name: 'Import data' } );
+		await dialog
+			.getByRole( 'textbox', { name: 'Paste the data' } )
+			.fill(
+				'Name,Paid,Signed,Notes\nInitech,no,yes,New\nAcme,yes,yes,'
+			);
+		await dialog
+			.getByRole( 'button', { name: 'Replace the table' } )
+			.click();
+		await expect( dialog ).toBeHidden();
+
+		const headers = await page.evaluate(
+			() =>
+				window.wp.data
+					.select( 'core/block-editor' )
+					.getBlocks()
+					.find( ( b ) => b.name === 'awt/data-table' ).attributes
+					.headers
+		);
+		expect( headers ).toEqual( [
+			{ key: 'name', text: 'Name' },
+			{ key: 'paid', text: 'Paid', cellType: 'boolean' },
+			{ key: 'signed', text: 'Signed', cellType: 'boolean' },
+			{ key: 'notes', text: 'Notes' },
+		] );
+		await expect(
+			editor.canvas.getByRole( 'button', {
+				name: 'Paid, row 1: included',
+			} )
+		).toHaveAttribute( 'aria-pressed', 'false' );
+		await expect(
+			editor.canvas.getByRole( 'button', {
+				name: 'Signed, row 1: included',
+			} )
+		).toHaveAttribute( 'aria-pressed', 'true' );
+
+		const html = await savedPage( editor, page );
+		expect( html ).toContain( 'awt-data-table__cell--boolean' );
+		expect( html ).not.toContain( '>yes</td>' );
+	} );
+
 	test( 'a paste that is not a table says so and changes nothing', async ( {
 		admin,
 		editor,

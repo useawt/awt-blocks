@@ -25,6 +25,7 @@
   accessible name.
 - The Pagination block's preview in the editor shows the same page links as the published page.
 - Current page 0 in the Pagination block's settings marks the page being viewed as current.
+- Importing data into a Data table keeps yes/no columns whose heading stays the same.
 
 ## 2026.12.5 (2026-12-22)
 
