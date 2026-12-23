@@ -42,8 +42,8 @@ class Test_Code_Snippet_Scroll extends WP_UnitTestCase {
 			$this->assertStringContainsString( 'data-wp-init="callbacks.watchScroll"', $html );
 			$this->assertStringContainsString( '&quot;regionLabel&quot;:&quot;Code snippet&quot;', $html );
 		}
-		$this->assertMatchesRegularExpression( '#<div class="cds--snippet-container" tabindex="0"><pre>#', $single );
-		$this->assertMatchesRegularExpression( '#<div class="cds--snippet-container"><pre tabindex="0">#', $multi );
+		$this->assertMatchesRegularExpression( '#<div class="cds--snippet-container" tabindex="0" dir="ltr"><pre>#', $single );
+		$this->assertMatchesRegularExpression( '#<div class="cds--snippet-container" dir="ltr"><pre tabindex="0">#', $multi );
 	}
 
 	/**
@@ -57,6 +57,33 @@ class Test_Code_Snippet_Scroll extends WP_UnitTestCase {
 		$html = $this->render( 'multi' );
 		remove_filter( 'gettext', $translate, 10 );
 		$this->assertStringContainsString( '&quot;regionLabel&quot;:&quot;Codebeispiel&quot;', $html );
+	}
+
+	/**
+	 * The page gets the translated name view.js numbers snippets with, when
+	 * more than one has the default name.
+	 */
+	public function test_numbered_name_is_translated() {
+		$translate = static function ( $text, $original, $domain ) {
+			return ( 'awt-blocks' === $domain && 'Code snippet %d' === $original ) ? 'Codebeispiel %d' : $text;
+		};
+		add_filter( 'gettext', $translate, 10, 3 );
+		$this->render( 'single' );
+		remove_filter( 'gettext', $translate, 10 );
+		$this->assertSame( 'Codebeispiel %d', wp_interactivity_state( 'awt/code-snippet' )['regionLabelNumbered'] );
+	}
+
+	/**
+	 * Code reads left to right whatever the page's direction: on the box that
+	 * holds it, or on the code itself when inline.
+	 */
+	public function test_code_reads_left_to_right() {
+		foreach ( array( 'single', 'multi' ) as $variant ) {
+			$html = $this->render( $variant );
+			$this->assertMatchesRegularExpression( '#<div class="cds--snippet-container"[^>]* dir="ltr">#', $html );
+			$this->assertSame( 1, substr_count( $html, 'dir="ltr"' ) );
+		}
+		$this->assertStringContainsString( '<code dir="ltr">npm install</code>', $this->render( 'inline' ) );
 	}
 
 	/**

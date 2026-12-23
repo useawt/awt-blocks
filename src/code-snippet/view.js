@@ -19,13 +19,56 @@
  * Accessibility panel; a role or name the author set is never touched. The
  * check runs again whenever the box changes size: a narrow screen, zoom, or a
  * font that loads late.
+ *
+ * Snippets that share the default name are numbered in page order, "Code
+ * snippet 1" and "Code snippet 2", so two that scroll are not two regions with
+ * one name (axe `landmark-unique`). Every snippet with the default name counts,
+ * scrolling or not, so a name stays the same when the width changes.
+ *
+ * Another design system can draw the block with its own markup: nothing here
+ * needs Carbon's classes. After a copy `context.copied` is true until the
+ * confirmation ends, for a directive such as `data-wp-class--…` to read, and
+ * `copiedFor` in the context sets how long that is, in milliseconds.
  */
 
 import { store, getElement, getContext } from '@wordpress/interactivity';
 
+// How long a copy stays confirmed: Carbon's feedback timeout.
+const COPIED_FOR = 2000;
+
 // The pending close of each button's confirmation, so a second copy
 // restarts it.
 const timers = new WeakMap();
+
+// The boxes that carry the default name, each `{ box, label, name }`.
+let regions = [];
+
+/**
+ * Give the boxes with the default name their names: the name itself for the
+ * only one on the page, numbered in page order when there are more.
+ */
+function nameRegions() {
+	regions = regions
+		.filter( ( { box } ) => box.isConnected )
+		.sort( ( a, b ) =>
+			// eslint-disable-next-line no-bitwise
+			a.box.compareDocumentPosition( b.box ) &
+			a.box.DOCUMENT_POSITION_FOLLOWING
+				? -1
+				: 1
+		);
+	const numbered = state.regionLabelNumbered;
+	regions.forEach( ( region, i ) => {
+		region.name =
+			regions.length > 1 && numbered
+				? // A translation may number the placeholder ("%1$d").
+				  numbered.replace( /%(1\$)?d/, () => String( i + 1 ) )
+				: region.label;
+		if ( region.box.hasAttribute( 'tabindex' ) ) {
+			region.box.setAttribute( 'aria-label', region.name );
+		}
+	} );
+}
 
 function scrolls( box ) {
 	return (
@@ -59,7 +102,7 @@ function copyText( text ) {
 	} );
 }
 
-store( 'awt/code-snippet', {
+const { state } = store( 'awt/code-snippet', {
 	callbacks: {
 		watchScroll() {
 			const root = getElement().ref;
@@ -72,6 +115,11 @@ store( 'awt/code-snippet', {
 			const ownName =
 				! box.hasAttribute( 'aria-label' ) &&
 				! box.hasAttribute( 'aria-labelledby' );
+			const region = { box, label: regionLabel, name: regionLabel };
+			if ( ownName ) {
+				regions.push( region );
+				nameRegions();
+			}
 			const update = () => {
 				if ( scrolls( box ) ) {
 					box.setAttribute( 'tabindex', '0' );
@@ -79,7 +127,7 @@ store( 'awt/code-snippet', {
 						box.setAttribute( 'role', 'region' );
 					}
 					if ( ownName ) {
-						box.setAttribute( 'aria-label', regionLabel );
+						box.setAttribute( 'aria-label', region.name );
 					}
 				} else {
 					box.removeAttribute( 'tabindex' );
@@ -102,17 +150,26 @@ store( 'awt/code-snippet', {
 	actions: {
 		copy() {
 			const btn = getElement().ref;
-			const root = btn.closest( '.cds--snippet' );
+			const root = btn.closest(
+				'[data-wp-interactive="awt/code-snippet"]'
+			);
 			if ( ! root ) {
 				return;
 			}
 			const codeEl = root.querySelector( 'code' );
 			const text = codeEl ? codeEl.textContent : '';
-			const { copiedLabel } = getContext();
+			// Read now: getContext() does not work once the copy has finished.
+			const context = getContext();
+			const { copiedLabel, copiedFor = COPIED_FOR } = context;
+			// Carbon's state class goes only on Carbon's button.
+			const isCarbon = btn.classList.contains( 'cds--snippet-button' );
 			const tip = btn.closest( '.awt-snippet-copy' );
 			const status = root.querySelector( '[role="status"]' );
 			copyText( text ).then( () => {
-				btn.classList.add( 'cds--snippet-button--copied' );
+				context.copied = true;
+				if ( isCarbon ) {
+					btn.classList.add( 'cds--snippet-button--copied' );
+				}
 				tip?.classList.add( 'cds--popover--open' );
 				if ( status ) {
 					// Emptied first, so a second copy is announced again.
@@ -125,12 +182,13 @@ store( 'awt/code-snippet', {
 				timers.set(
 					btn,
 					setTimeout( () => {
+						context.copied = false;
 						btn.classList.remove( 'cds--snippet-button--copied' );
 						tip?.classList.remove( 'cds--popover--open' );
 						if ( status ) {
 							status.textContent = '';
 						}
-					}, 2000 )
+					}, copiedFor )
 				);
 			} );
 		},

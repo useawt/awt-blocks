@@ -38,6 +38,7 @@ $container_class       = $ds ? $ds->classes_for( 'code-snippet', array( 'element
 // to be a tab stop always, with no role or name, even when nothing scrolled
 // (reported by the outside accessibility review, 2026-10-15). Carbon's own
 // is always a tab stop, a read-only text box named "Copy to clipboard".
+// Snippets that share the default name are numbered in page order by view.js.
 $context = array(
 	'copyLabel'   => $copy_label,
 	'copiedLabel' => $copied_label,
@@ -46,6 +47,13 @@ $extra   = array();
 if ( ! $is_inline ) {
 	$context['regionLabel'] = __( 'Code snippet', 'awt-blocks' );
 	$extra['data-wp-init']  = 'callbacks.watchScroll';
+	wp_interactivity_state(
+		'awt/code-snippet',
+		array(
+			/* translators: %d: the snippet's number on the page, for example "Code snippet 2". */
+			'regionLabelNumbered' => __( 'Code snippet %d', 'awt-blocks' ),
+		)
+	);
 }
 $wrapper_attrs = get_block_wrapper_attributes(
 	array_merge(
@@ -59,6 +67,12 @@ $wrapper_attrs = get_block_wrapper_attributes(
 );
 
 $code_attrs = $language !== '' ? sprintf( ' data-language="%s"', esc_attr( $language ) ) : '';
+
+// Code reads left to right in every language. On a right-to-left page it took
+// the page's direction: punctuation moved to the wrong end of each line and a
+// long snippet opened scrolled to its end. The direction goes on the box that
+// holds the code, so it scrolls from the start of the line too.
+$code_dir = ' dir="ltr"';
 
 // The copy button sits in Carbon's tooltip, which opens with the "Copied"
 // text for two seconds after a copy, and a status message says the same to
@@ -86,11 +100,12 @@ if ( ! $is_inline && ! $hide_copy_btn ) {
 
 if ( $is_inline ) {
 	printf(
-		'<span %1$s><code%2$s>%3$s</code>%4$s</span>',
+		'<span %1$s><code%2$s%5$s>%3$s</code>%4$s</span>',
 		$wrapper_attrs, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() output is pre-escaped by core.
 		$code_attrs, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_attr() above.
 		esc_html( $code ),
-		$hide_copy_btn ? '' : ' ' . $copy_with_tip( $copy_btn_inline_class, 'bottom' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with every dynamic part escaped; icon() returns vetted plugin-bundled SVG markup.
+		$hide_copy_btn ? '' : ' ' . $copy_with_tip( $copy_btn_inline_class, 'bottom' ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with every dynamic part escaped; icon() returns vetted plugin-bundled SVG markup.
+		$code_dir // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal attribute set above, no dynamic input.
 	);
 	return;
 }
@@ -128,12 +143,13 @@ $container_extra = $is_multi ? '' : ' tabindex="0"';
 $pre_extra       = $is_multi ? ' tabindex="0"' : '';
 
 printf(
-	'<div %1$s><div class="%5$s"%6$s><pre%7$s><code%2$s>%3$s</code></pre></div>%4$s</div>',
+	'<div %1$s><div class="%5$s"%6$s%8$s><pre%7$s><code%2$s>%3$s</code></pre></div>%4$s</div>',
 	$wrapper_attrs, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() output is pre-escaped by core.
 	$code_attrs, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_attr() above.
 	esc_html( $code ),
 	$copy_btn, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with all dynamic parts escaped.
 	esc_attr( $container_class ),
 	$container_extra, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal attribute chosen above, no dynamic input.
-	$pre_extra // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal attribute chosen above, no dynamic input.
+	$pre_extra, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal attribute chosen above, no dynamic input.
+	$code_dir // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal attribute set above, no dynamic input.
 );

@@ -7,7 +7,14 @@ import {
 	TextareaControl,
 	ToggleControl,
 } from '@wordpress/components';
+import { applyFilters } from '@wordpress/hooks';
 import { iconMaskImage } from '../shared/icon-picker';
+import classesFor from '../shared/classes-for';
+import {
+	componentOptions,
+	withSavedValue,
+	ComponentNotes,
+} from '../shared/component-settings';
 
 // Carbon's `copy` icon — mirrors render.php's `icon( 'copy', 16 )` call.
 const CopyIcon = () => (
@@ -39,31 +46,45 @@ const VARIANTS = [
 export default function Edit( { attributes, setAttributes } ) {
 	const { variant, code, language, copyLabel, copiedLabel, hideCopyBtn } =
 		attributes;
-	// Carbon's `.cds--snippet` + `--inline/--single/--multi` rules in
-	// carbon.min.css handle font, padding, background, layout. Drop the
-	// inline styles.
-	const blockProps = useBlockProps( {
-		className: `cds--snippet cds--snippet--${ variant }`,
-	} );
+	const isInline = variant === 'inline';
 
-	// Mirror render.php: inline variant uses <span> wrapper, single/multi
-	// use <div><pre><code> + a copy button (when not hideCopyBtn).
-	// The button sits in Carbon's tooltip container, as on the page, where it
-	// opens with the "Copied" text after a copy; here it stays closed.
-	const showCopy = ! hideCopyBtn;
-	const copyBtn = showCopy && (
+	// The variants this sidebar offers, after `awt.componentOptions`
+	// (src/shared/component-settings.js); `null` leaves the control out.
+	const variantChoices = componentOptions(
+		'code-snippet',
+		'variant',
+		VARIANTS,
+		attributes
+	);
+
+	// Every class comes from the active design system, with the variants
+	// render.php passes (src/shared/classes-for.js). An empty answer leaves
+	// the class attribute out.
+	const blockProps = useBlockProps( {
+		className: classesFor( 'code-snippet', { variant } ) || undefined,
+	} );
+	const copyClasses = isInline
+		? classesFor( 'code-snippet', { element: 'copy-button-inline' } )
+		: classesFor( 'code-snippet', { element: 'copy-button' } );
+
+	// The preview's parts, each null when not drawn, and free's own
+	// arrangement of them. Another design system can arrange the same parts
+	// differently through `awt.componentPreview`. `code` is the code alone,
+	// `box` the scrolling box around it, which an inline snippet does not
+	// have, and `copy` the Copy button in Carbon's tooltip container, as on
+	// the page, where it opens with the "Copied" text after a copy; here it
+	// stays closed. Code reads left to right in every language, on the box
+	// or, inline, on the code itself.
+	const codePart = <code dir={ isInline ? 'ltr' : undefined }>{ code }</code>;
+	const copyPart = hideCopyBtn ? null : (
 		<span
 			className={ `cds--popover-container cds--popover--caret cds--popover--high-contrast cds--popover--${
-				variant === 'inline' ? 'bottom' : 'left'
+				isInline ? 'bottom' : 'left'
 			} cds--tooltip cds--icon-tooltip awt-snippet-copy` }
 		>
 			<button
 				type="button"
-				className={
-					variant === 'inline'
-						? 'cds--snippet-button cds--copy-btn cds--snippet-button--inline'
-						: 'cds--snippet-button cds--copy-btn'
-				}
+				className={ copyClasses || undefined }
 				aria-label={ copyLabel }
 				onClick={ ( e ) => e.preventDefault() }
 			>
@@ -77,22 +98,39 @@ export default function Edit( { attributes, setAttributes } ) {
 			</span>
 		</span>
 	);
-	const preview =
-		variant === 'inline' ? (
-			<>
-				<code>{ code }</code>
-				{ copyBtn }
-			</>
-		) : (
-			<>
-				<div className="cds--snippet-container" tabIndex={ 0 }>
-					<pre>
-						<code>{ code }</code>
-					</pre>
-				</div>
-				{ copyBtn }
-			</>
-		);
+	const parts = {
+		code: codePart,
+		box: isInline ? null : (
+			<div
+				className={
+					classesFor( 'code-snippet', { element: 'container' } ) ||
+					undefined
+				}
+				tabIndex={ 0 }
+				dir="ltr"
+			>
+				<pre>{ codePart }</pre>
+			</div>
+		),
+		copy: copyPart,
+	};
+	// Mirrors render.php: the code, in its box unless inline, then the Copy
+	// button.
+	const ownLayout = ( p ) => (
+		<>
+			{ isInline ? p.code : p.box }
+			{ p.copy }
+		</>
+	);
+	const preview = applyFilters(
+		'awt.componentPreview',
+		{ layout: ownLayout },
+		{ component: 'code-snippet', attributes }
+	);
+	const layout =
+		preview && typeof preview.layout === 'function'
+			? preview.layout
+			: ownLayout;
 
 	return (
 		<>
@@ -101,18 +139,31 @@ export default function Edit( { attributes, setAttributes } ) {
 					title={ __( 'Code snippet', 'awt-blocks' ) }
 					initialOpen={ true }
 				>
-					<SelectControl
-						label={ __( 'Variant', 'awt-blocks' ) }
-						value={ variant }
-						options={ VARIANTS }
-						onChange={ ( v ) => setAttributes( { variant: v } ) }
+					<ComponentNotes
+						component="code-snippet"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
 					/>
+					{ variantChoices && (
+						<SelectControl
+							label={ __( 'Variant', 'awt-blocks' ) }
+							value={ variant }
+							options={ withSavedValue(
+								variantChoices,
+								variant,
+								VARIANTS
+							) }
+							onChange={ ( v ) =>
+								setAttributes( { variant: v } )
+							}
+						/>
+					) }
 					<TextControl
 						label={ __( 'Code language', 'awt-blocks' ) }
 						value={ language }
 						onChange={ ( v ) => setAttributes( { language: v } ) }
 						help={ __(
-							'A short code like “js” or “php”. Tells screen readers the language.',
+							'A short code like “js” or “php”. Not shown on the page; a syntax highlighting script can use it.',
 							'awt-blocks'
 						) }
 					/>
@@ -146,7 +197,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					/>
 				</PanelBody>
 			</InspectorControls>
-			<div { ...blockProps }>{ preview }</div>
+			<div { ...blockProps }>{ layout( parts ) }</div>
 		</>
 	);
 }

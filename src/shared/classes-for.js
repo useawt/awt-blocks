@@ -790,9 +790,29 @@ function carbonToggle( v ) {
 	}
 }
 
+/**
+ * Carbon's Code snippet classes, as `classes_code_snippet()` in carbon.php.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonCodeSnippet( v ) {
+	switch ( v.element ) {
+		case 'copy-button':
+			return 'cds--snippet-button cds--copy-btn';
+		case 'copy-button-inline':
+			return 'cds--snippet-button cds--copy-btn cds--snippet-button--inline';
+		case 'container':
+			return 'cds--snippet-container';
+		default:
+			return `cds--snippet cds--snippet--${ v.variant ?? 'single' }`;
+	}
+}
+
 const CARBON = {
 	accordion: carbonAccordion,
 	breadcrumb: carbonBreadcrumb,
+	'code-snippet': carbonCodeSnippet,
 	'data-table': carbonDataTable,
 	dropdown: carbonDropdown,
 	form: carbonForm,

@@ -17,6 +17,7 @@
 - Screen readers no longer list an extra, unnamed landmark around the Side nav block.
 - Two side navigations on one page no longer share an ID.
 - A disabled Link block can no longer be reached with the Tab key or followed.
+- Code snippets that scroll have their own numbered names when a page has more than one.
 
 ### [New]
 
@@ -31,6 +32,7 @@
 - Current page 0 in the Pagination block's settings marks the page being viewed as current.
 - Importing data into a Data table keeps its yes/no columns and its default sort column when their
   headings stay the same.
+- Code in the Code snippet block reads left to right on right-to-left pages.
 
 ## 2026.12.5 (2026-12-22)
 
