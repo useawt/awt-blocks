@@ -173,7 +173,7 @@ export default function Edit( { attributes, setAttributes } ) {
 						{ showTotalPages && (
 							<Notice status="info" isDismissible={ false }>
 								{ __(
-									'On blog and archive pages, leave Total pages at 0 to count pages automatically.',
+									'On blog, archive and search pages, leave Total pages at 0 to count pages automatically.',
 									'awt-blocks'
 								) }
 							</Notice>
