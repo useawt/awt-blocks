@@ -22,6 +22,7 @@
   their default names when the label setting is empty.
 - Password input and Radio button keep their default label when the label is empty.
 - The arrow keys, Home and End skip disabled segments in the Content switcher.
+- A Menu button leaves out items with no label, and is not shown when it has no items.
 - A Content switcher or Tabs inside a panel of another one keeps its first segment or tab selected
   and can be reached with the Tab key.
 

@@ -832,6 +832,40 @@ function carbonContentSwitcher( v ) {
 	}
 }
 
+/**
+ * Carbon's Menu button classes, as `classes_menu_button()` in carbon.php.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonMenuButton( v ) {
+	switch ( v.element ) {
+		case 'trigger': {
+			const size = v.size ?? 'lg';
+			return [
+				'cds--btn',
+				`cds--btn--${ v.kind ?? 'primary' }`,
+				`cds--btn--${ size }`,
+				// The class that actually sets the height, see render.php.
+				[ 'xs', 'sm', 'md', 'lg', 'xl', '2xl' ].includes( size )
+					? `cds--layout--size-${ size }`
+					: null,
+				'cds--menu-button__trigger',
+			]
+				.filter( Boolean )
+				.join( ' ' );
+		}
+		case 'menu':
+			return `cds--menu cds--menu--${ v.menuAlignment ?? 'bottom' }`;
+		case 'menu-item':
+			return 'cds--menu-item';
+		case 'menu-item-button':
+			return 'cds--menu-item__button';
+		default:
+			return 'cds--menu-button';
+	}
+}
+
 const CARBON = {
 	accordion: carbonAccordion,
 	breadcrumb: carbonBreadcrumb,
@@ -845,6 +879,7 @@ const CARBON = {
 	button: carbonButton,
 	link: carbonLink,
 	list: carbonList,
+	'menu-button': carbonMenuButton,
 	tabs: carbonTabs,
 	tag: carbonTag,
 	toggle: carbonToggle,

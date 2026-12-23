@@ -33,6 +33,8 @@ class Test_Starts_Empty extends WP_UnitTestCase {
 			'link'              => array( '<!-- wp:awt/link {"text":"","href":"/x"} /-->' ),
 			'modal opener'      => array( '<!-- wp:awt/modal-opener {"text":"&nbsp;"} /-->' ),
 			'menu button'       => array( '<!-- wp:awt/menu-button {"label":""} /-->' ),
+			'menu, no items'    => array( '<!-- wp:awt/menu-button {"label":"Actions","items":[]} /-->' ),
+			'menu, blank items' => array( '<!-- wp:awt/menu-button {"label":"Actions","items":[{"label":"","value":"a"},{"label":" ","link":"/b"}]} /-->' ),
 			'tooltip'           => array( '<!-- wp:awt/tooltip {"triggerText":""} /-->' ),
 			'notification'      => array( '<!-- wp:awt/notification {"title":""} /-->' ),
 			'statistic'         => array( '<!-- wp:awt/stat {"value":"","heading":""} /-->' ),
@@ -56,6 +58,16 @@ class Test_Starts_Empty extends WP_UnitTestCase {
 	 */
 	public function test_icon_button_with_no_text_still_prints() {
 		$this->assertStringContainsString( '<button', do_blocks( '<!-- wp:awt/button {"text":"","iconName":"add","ariaLabel":"Add"} /-->' ) );
+	}
+
+	/**
+	 * A menu leaves out an item with no label and keeps the others.
+	 */
+	public function test_menu_leaves_out_blank_items() {
+		$html = do_blocks( '<!-- wp:awt/menu-button {"label":"Actions","items":[{"label":"Edit","value":"edit"},{"label":"","value":"blank"},{"value":"none"},{"label":"0","value":"zero"}]} /-->' );
+		$this->assertSame( 2, substr_count( $html, 'role="menuitem"' ) );
+		$this->assertStringContainsString( 'data-value="edit"', $html );
+		$this->assertStringContainsString( 'data-value="zero"', $html );
 	}
 
 	/**

@@ -26,9 +26,15 @@ $menu_alignment = isset( $attributes['menuAlignment'] ) ? (string) $attributes['
 $disabled       = ! empty( $attributes['disabled'] );
 $items          = isset( $attributes['items'] ) && is_array( $attributes['items'] ) ? $attributes['items'] : array();
 
+// An item with no label has nothing to read or click, and no name.
+$items = array_filter(
+	$items,
+	static fn( $item ): bool => is_array( $item ) && ! \AWT\Blocks\Render\is_blank( (string) ( $item['label'] ?? '' ) )
+);
+
 // A menu button with no label has nothing on it and no name. A new one starts
-// empty.
-if ( \AWT\Blocks\Render\is_blank( $label ) ) {
+// empty. One with no items would open an empty menu.
+if ( \AWT\Blocks\Render\is_blank( $label ) || ! $items ) {
 	return;
 }
 
