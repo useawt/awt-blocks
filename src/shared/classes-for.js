@@ -710,10 +710,91 @@ function carbonForm( v ) {
 	}
 }
 
+/**
+ * Carbon's Dropdown classes, as `classes_dropdown()` in carbon.php. The menu
+ * parts are the published page's open list; the preview draws it closed.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonDropdown( v ) {
+	switch ( v.element ) {
+		case 'inner': {
+			const size = v.size ?? 'md';
+			return [
+				'cds--dropdown',
+				'cds--list-box',
+				`cds--list-box--${ size }`,
+				v.invalid ? 'cds--dropdown--invalid' : null,
+				v.disabled ? 'cds--dropdown--disabled' : null,
+				[ 'sm', 'md', 'lg' ].includes( size )
+					? `cds--layout--size-${ size }`
+					: null,
+			]
+				.filter( Boolean )
+				.join( ' ' );
+		}
+		case 'label':
+			return 'cds--label';
+		case 'trigger':
+			return 'cds--list-box__field';
+		case 'trigger-label':
+			return 'cds--list-box__label';
+		case 'menu-icon':
+			return 'cds--list-box__menu-icon';
+		case 'menu':
+			return 'cds--list-box__menu';
+		case 'menu-item':
+			return 'cds--list-box__menu-item';
+		case 'menu-item-option':
+			return 'cds--list-box__menu-item__option';
+		case 'error':
+			return 'cds--form-requirement';
+		case 'helper':
+			return 'cds--form__helper-text';
+		default:
+			return 'cds--dropdown__wrapper';
+	}
+}
+
+/**
+ * Carbon's Toggle classes, as `classes_toggle()` in carbon.php.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonToggle( v ) {
+	switch ( v.element ) {
+		case 'button':
+			return 'cds--toggle__button';
+		case 'label':
+			return 'cds--toggle__label';
+		case 'label-text':
+			return v.hide_label
+				? 'cds--toggle__label-text cds--visually-hidden'
+				: 'cds--toggle__label-text';
+		case 'appearance':
+			return ( v.size ?? 'md' ) === 'sm'
+				? 'cds--toggle__appearance cds--toggle__appearance--sm'
+				: 'cds--toggle__appearance';
+		case 'switch':
+			return v.toggled
+				? 'cds--toggle__switch cds--toggle__switch--checked'
+				: 'cds--toggle__switch';
+		case 'text':
+			return 'cds--toggle__text';
+		default:
+			return v.disabled
+				? 'cds--toggle cds--toggle--disabled'
+				: 'cds--toggle';
+	}
+}
+
 const CARBON = {
 	accordion: carbonAccordion,
 	breadcrumb: carbonBreadcrumb,
 	'data-table': carbonDataTable,
+	dropdown: carbonDropdown,
 	form: carbonForm,
 	notification: carbonNotification,
 	pagination: carbonPagination,
@@ -722,6 +803,7 @@ const CARBON = {
 	list: carbonList,
 	tabs: carbonTabs,
 	tag: carbonTag,
+	toggle: carbonToggle,
 	'text-input': carbonTextInput,
 	'text-area': carbonTextArea,
 	select: carbonSelect,
