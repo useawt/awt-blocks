@@ -105,6 +105,9 @@ if ( trim( $primary_action ) === '' ) {
 		$primary_attrs,
 		esc_html( $primary_action )
 	);
+	// "(opens in a new tab)" for screen readers. Added to this link only: the
+	// content's blocks add it to theirs, and an author's own links are theirs.
+	$primary_button_html = \AWT\Blocks\NewTabNote\add_note( $primary_button_html );
 } else {
 	$primary_button_html = sprintf(
 		'<button type="button" class="%1$s" data-wp-on--click="actions.close">%2$s</button>',

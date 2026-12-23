@@ -866,6 +866,49 @@ function carbonMenuButton( v ) {
 	}
 }
 
+/**
+ * Carbon's Modal classes, as `classes_modal()` in carbon.php. Modal opener
+ * asks for `opener`. The preview draws the dialog's parts in the page, not the
+ * dialog itself.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonModal( v ) {
+	switch ( v.element ) {
+		case 'header-label':
+			return 'cds--modal-header__label';
+		case 'header-heading':
+			return 'cds--modal-header__heading';
+		case 'content':
+			return 'cds--modal-content';
+		case 'footer':
+			return 'cds--modal-footer';
+		case 'cancel-button':
+			return 'cds--btn cds--btn--secondary cds--modal-cancel-button';
+		case 'primary-button':
+			return `cds--btn cds--btn--${
+				v.danger ? 'danger' : 'primary'
+			} cds--modal-primary-button`;
+		case 'opener': {
+			const size = v.size ?? 'md';
+			return [
+				'cds--btn',
+				`cds--btn--${ v.kind ?? 'primary' }`,
+				`cds--btn--${ size }`,
+				// The class that actually sets the height, see render.php.
+				[ 'xs', 'sm', 'md', 'lg', 'xl', '2xl' ].includes( size )
+					? `cds--layout--size-${ size }`
+					: null,
+			]
+				.filter( Boolean )
+				.join( ' ' );
+		}
+		default:
+			return '';
+	}
+}
+
 const CARBON = {
 	accordion: carbonAccordion,
 	breadcrumb: carbonBreadcrumb,
@@ -880,6 +923,7 @@ const CARBON = {
 	link: carbonLink,
 	list: carbonList,
 	'menu-button': carbonMenuButton,
+	modal: carbonModal,
 	tabs: carbonTabs,
 	tag: carbonTag,
 	toggle: carbonToggle,

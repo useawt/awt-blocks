@@ -68,7 +68,12 @@ function wrap( tag, label ) {
 		)
 	);
 	button.addEventListener( 'keydown', ( event ) => {
-		if ( event.key === 'Escape' ) {
+		if (
+			event.key === 'Escape' &&
+			container.classList.contains( 'cds--popover--open' )
+		) {
+			// Used here, so that a modal around the tag stays open.
+			event.preventDefault();
 			setOpen( container, button, false );
 		}
 	} );

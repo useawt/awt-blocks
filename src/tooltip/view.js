@@ -5,7 +5,8 @@
  * Focus: show immediately, hide on blur immediately.
  * Tap, Enter or Space: toggle. A mouse click only keeps it open, since hover
  * has already shown it.
- * Escape: hide when focused.
+ * Escape: hide, wherever focus is. One shown by the mouse can cover what is
+ * under it, so it has to go without moving the mouse (WCAG 1.4.13).
  *
  * Positioning runs through the shared floating-ui helper so the tooltip flips
  * + shifts at viewport edges — fixing the Stage 0 clipping limitation. The
@@ -13,12 +14,38 @@
  * don't carry the autoUpdate listener cost.
  */
 
-import { store, getContext, getElement } from '@wordpress/interactivity';
+import {
+	store,
+	getContext,
+	getElement,
+	withSyncEvent,
+} from '@wordpress/interactivity';
 import { attach } from '../shared/floating-ui';
 
 // Per-trigger floating handle. Lives outside Interactivity reactive state
 // because @floating-ui/dom's handle is non-serializable.
 const handles = new WeakMap();
+
+// Each open tooltip's Escape listener.
+const escapes = new WeakMap();
+
+/**
+ * Hide an open tooltip on Escape, and say the key was used, so that a modal
+ * around it stays open. One on a page behind an open modal is left alone.
+ *
+ * @param {KeyboardEvent} event     The key press.
+ * @param {HTMLElement}   triggerEl The tooltip's button.
+ */
+function hideOnEscape( event, triggerEl ) {
+	if (
+		event.key === 'Escape' &&
+		isOpen( triggerEl ) &&
+		! triggerEl.closest( '[inert]' )
+	) {
+		event.preventDefault();
+		close( triggerEl );
+	}
+}
 
 function resolveTooltipEl( triggerEl ) {
 	return triggerEl.nextElementSibling;
@@ -67,6 +94,9 @@ function open( triggerEl ) {
 		offsetPx: 8,
 	} );
 	handles.set( triggerEl, handle );
+	const onKey = ( event ) => hideOnEscape( event, triggerEl );
+	triggerEl.ownerDocument.addEventListener( 'keydown', onKey );
+	escapes.set( triggerEl, onKey );
 }
 
 function close( triggerEl ) {
@@ -79,6 +109,11 @@ function close( triggerEl ) {
 	if ( handle ) {
 		handle.dispose();
 		handles.delete( triggerEl );
+		triggerEl.ownerDocument.removeEventListener(
+			'keydown',
+			escapes.get( triggerEl )
+		);
+		escapes.delete( triggerEl );
 	}
 }
 
@@ -137,11 +172,9 @@ store( 'awt/tooltip', {
 			}
 			close( trigger );
 		},
-		keydown( event ) {
-			if ( event.key === 'Escape' ) {
-				close( getElement().ref );
-			}
-		},
+		keydown: withSyncEvent( ( event ) =>
+			hideOnEscape( event, getElement().ref )
+		),
 		// A tap or click can focus the button before its click arrives, and
 		// focus opens the tooltip, so the toggle reads the state from here.
 		press( event ) {

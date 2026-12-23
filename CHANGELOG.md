@@ -25,6 +25,9 @@
 - A Menu button leaves out items with no label, and is not shown when it has no items.
 - A Menu button's menu and a Dropdown's list stay on the screen and scroll when there is not enough
   room.
+- Escape closes only what is on top of a Modal: another modal, a menu, a list or a tooltip.
+- Escape hides a Tooltip that was opened with the mouse.
+- Screen readers say when a Modal's primary button opens a new tab.
 - A Content switcher or Tabs inside a panel of another one keeps its first segment or tab selected
   and can be reached with the Tab key.
 
@@ -44,6 +47,9 @@
 - Code in the Code snippet block reads left to right on right-to-left pages.
 - In the editor, clicking a Content switcher inside a panel no longer changes the outer one.
 - Menu button items with a link are real links and can be opened in a new tab.
+- A Modal no longer closes when text selected in it is dragged past its edge.
+- A link in a Modal to a part of the same page closes the modal and goes there.
+- The page behind a Modal stays still when a second modal opened from it is closed.
 
 ## 2026.12.5 (2026-12-22)
 

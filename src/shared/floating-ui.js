@@ -168,6 +168,8 @@ export function installOutsideDismiss( floating, trigger, onDismiss ) {
 
 	const handleKey = ( event ) => {
 		if ( event.key === 'Escape' ) {
+			// Used here, so that a modal around it stays open.
+			event.preventDefault();
 			event.stopPropagation();
 			onDismiss( 'escape' );
 		}

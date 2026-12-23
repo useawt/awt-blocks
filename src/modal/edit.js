@@ -12,8 +12,15 @@ import {
 	ToggleControl,
 	Notice,
 } from '@wordpress/components';
+import { applyFilters } from '@wordpress/hooks';
 import PremiumNotice from '../shared/premium-notice';
 import LinkField from '../shared/link-field';
+import classesFor from '../shared/classes-for';
+import {
+	componentOptions,
+	withSavedValue,
+	ComponentNotes,
+} from '../shared/component-settings';
 
 const TEMPLATE = [ [ 'core/paragraph', { content: 'Modal body content.' } ] ];
 
@@ -23,6 +30,21 @@ const TARGET_OPTIONS = [
 	{ label: 'Parent frame', value: '_parent' },
 	{ label: 'Top frame', value: '_top' },
 ];
+
+const SIZE_OPTIONS = [
+	{ label: 'sm', value: 'sm' },
+	{ label: 'md', value: 'md' },
+	{ label: 'lg', value: 'lg' },
+	{ label: 'xs', value: 'xs' },
+];
+
+// The front-end modal is display:none until opened, so the editor draws a
+// dashed "preview frame" where authors can see + edit its content.
+const OWN_STYLE = {
+	border: '1px dashed var(--cds-border-strong, #8d8d8d)',
+	padding: 'var(--cds-spacing-05, 1rem)',
+	background: 'var(--cds-layer-01, #f4f4f4)',
+};
 
 export default function Edit( { attributes, setAttributes } ) {
 	// onClickFunction stays in block.json for round-trip of Premium-authored
@@ -39,22 +61,116 @@ export default function Edit( { attributes, setAttributes } ) {
 		primaryTarget,
 		primaryRel,
 	} = attributes;
-	// Editor-only preview wrapper. The front-end modal is display:none until
-	// opened, so we render a dashed-border "preview frame" in the editor so
-	// authors can see + edit the modal's content. The buttons/footer/header
-	// inside use Carbon classes; loaded carbon.min.css styles them.
-	const blockProps = useBlockProps( {
-		className: 'awt-modal-preview',
-		style: {
-			border: '1px dashed var(--cds-border-strong, #8d8d8d)',
-			padding: 'var(--cds-spacing-05, 1rem)',
-			background: 'var(--cds-layer-01, #f4f4f4)',
-		},
-	} );
+
+	// The settings this sidebar shows, after `awt.componentOptions`
+	// (src/shared/component-settings.js); `null` leaves a control out.
+	const sizeChoices = componentOptions(
+		'modal',
+		'size',
+		SIZE_OPTIONS,
+		attributes
+	);
+	const shows = ( setting ) =>
+		componentOptions( 'modal', setting, true, attributes ) !== null;
+
+	// Every class comes from the active design system, with the variants
+	// render.php passes (src/shared/classes-for.js). An empty answer leaves
+	// the class attribute out.
+	const classOf = ( element, variants ) =>
+		classesFor( 'modal', { element, ...variants } ) || undefined;
+
 	const innerProps = useInnerBlocksProps(
-		{ className: 'cds--modal-content' },
+		{ className: classOf( 'content' ) },
 		{ template: TEMPLATE }
 	);
+
+	// The preview's parts, each null when not drawn, and free's own
+	// arrangement of them. Another design system can arrange the same parts
+	// differently through `awt.componentPreview`, and change the frame around
+	// them: its style (null for none) and a class added to it.
+	const primaryClass = classOf( 'primary-button', { danger: !! danger } );
+	let primary = null;
+	// Blank label means no primary button, the same as the secondary below and
+	// the same as render.php. Without this the editor drew an empty blue
+	// rectangle for a modal whose content carries its own submit button.
+	if ( primaryAction.trim() ) {
+		primary = primaryHref ? (
+			<a
+				href={ primaryHref }
+				className={ primaryClass }
+				onClick={ ( e ) => e.preventDefault() }
+			>
+				{ primaryAction }
+			</a>
+		) : (
+			<button type="button" className={ primaryClass }>
+				{ primaryAction }
+			</button>
+		);
+	}
+	const parts = {
+		notice: (
+			<Notice status="info" isDismissible={ false }>
+				{ __(
+					'Editing preview. On your site, the modal stays hidden until a visitor opens it.',
+					'awt-blocks'
+				) }
+			</Notice>
+		),
+		label: label ? (
+			<p className={ classOf( 'header-label' ) }>{ label }</p>
+		) : null,
+		heading: (
+			<RichText
+				identifier="heading"
+				tagName="h2"
+				className={ classOf( 'header-heading' ) }
+				value={ heading }
+				onChange={ ( v ) => setAttributes( { heading: v } ) }
+				placeholder={ __( 'Modal heading', 'awt-blocks' ) }
+				allowedFormats={ [] }
+				disableLineBreaks
+			/>
+		),
+		content: <div { ...innerProps } />,
+		secondary: secondaryAction.trim() ? (
+			<button type="button" className={ classOf( 'cancel-button' ) }>
+				{ secondaryAction }
+			</button>
+		) : null,
+		primary,
+	};
+	const ownLayout = ( p ) => (
+		<>
+			{ p.notice }
+			{ p.label }
+			{ p.heading }
+			{ p.content }
+			{ /* No labels, no footer: render.php leaves it out too. */ }
+			{ ( p.secondary || p.primary ) && (
+				<div className={ classOf( 'footer' ) }>
+					{ p.secondary }
+					{ p.primary }
+				</div>
+			) }
+		</>
+	);
+	const preview = applyFilters(
+		'awt.componentPreview',
+		{ layout: ownLayout, style: OWN_STYLE, className: '' },
+		{ component: 'modal', attributes }
+	);
+	const layout =
+		preview && typeof preview.layout === 'function'
+			? preview.layout
+			: ownLayout;
+	const style = preview && 'style' in preview ? preview.style : OWN_STYLE;
+	const blockProps = useBlockProps( {
+		className: [ 'awt-modal-preview', preview?.className ]
+			.filter( Boolean )
+			.join( ' ' ),
+		style: style || undefined,
+	} );
 
 	return (
 		<>
@@ -63,6 +179,11 @@ export default function Edit( { attributes, setAttributes } ) {
 					title={ __( 'Modal', 'awt-blocks' ) }
 					initialOpen={ true }
 				>
+					<ComponentNotes
+						component="modal"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
 					<TextControl
 						label={ __( 'Modal ID', 'awt-blocks' ) }
 						help={ __(
@@ -72,48 +193,60 @@ export default function Edit( { attributes, setAttributes } ) {
 						value={ id }
 						onChange={ ( v ) => setAttributes( { id: v } ) }
 					/>
-					<TextControl
-						label={ __(
-							'Optional label (above heading)',
-							'awt-blocks'
-						) }
-						value={ label }
-						onChange={ ( v ) => setAttributes( { label: v } ) }
-					/>
-					<SelectControl
-						label={ __( 'Size', 'awt-blocks' ) }
-						value={ size }
-						options={ [
-							{ label: 'sm', value: 'sm' },
-							{ label: 'md', value: 'md' },
-							{ label: 'lg', value: 'lg' },
-							{ label: 'xs', value: 'xs' },
-						] }
-						onChange={ ( v ) => setAttributes( { size: v } ) }
-					/>
-					<TextControl
-						label={ __( 'Primary action label', 'awt-blocks' ) }
-						value={ primaryAction }
-						onChange={ ( v ) =>
-							setAttributes( { primaryAction: v } )
-						}
-					/>
-					<TextControl
-						label={ __( 'Secondary action label', 'awt-blocks' ) }
-						help={ __(
-							'Leave empty for a modal with only one button.',
-							'awt-blocks'
-						) }
-						value={ secondaryAction }
-						onChange={ ( v ) =>
-							setAttributes( { secondaryAction: v } )
-						}
-					/>
-					<ToggleControl
-						label={ __( 'Danger styling', 'awt-blocks' ) }
-						checked={ danger }
-						onChange={ ( v ) => setAttributes( { danger: v } ) }
-					/>
+					{ shows( 'label' ) && (
+						<TextControl
+							label={ __(
+								'Optional label (above heading)',
+								'awt-blocks'
+							) }
+							value={ label }
+							onChange={ ( v ) => setAttributes( { label: v } ) }
+						/>
+					) }
+					{ sizeChoices && (
+						<SelectControl
+							label={ __( 'Size', 'awt-blocks' ) }
+							value={ size }
+							options={ withSavedValue(
+								sizeChoices,
+								size,
+								SIZE_OPTIONS
+							) }
+							onChange={ ( v ) => setAttributes( { size: v } ) }
+						/>
+					) }
+					{ shows( 'primaryAction' ) && (
+						<TextControl
+							label={ __( 'Primary action label', 'awt-blocks' ) }
+							value={ primaryAction }
+							onChange={ ( v ) =>
+								setAttributes( { primaryAction: v } )
+							}
+						/>
+					) }
+					{ shows( 'secondaryAction' ) && (
+						<TextControl
+							label={ __(
+								'Secondary action label',
+								'awt-blocks'
+							) }
+							help={ __(
+								'Leave empty for a modal with only one button.',
+								'awt-blocks'
+							) }
+							value={ secondaryAction }
+							onChange={ ( v ) =>
+								setAttributes( { secondaryAction: v } )
+							}
+						/>
+					) }
+					{ shows( 'danger' ) && (
+						<ToggleControl
+							label={ __( 'Danger styling', 'awt-blocks' ) }
+							checked={ danger }
+							onChange={ ( v ) => setAttributes( { danger: v } ) }
+						/>
+					) }
 				</PanelBody>
 				<PanelBody
 					title={ __( 'Primary action link', 'awt-blocks' ) }
@@ -171,66 +304,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					/>
 				</PanelBody>
 			</InspectorControls>
-			<div { ...blockProps }>
-				<Notice status="info" isDismissible={ false }>
-					{ __(
-						'Editing preview. On your site, the modal stays hidden until a visitor opens it.',
-						'awt-blocks'
-					) }
-				</Notice>
-				{ label && (
-					<p className="cds--modal-header__label">{ label }</p>
-				) }
-				<RichText
-					identifier="heading"
-					tagName="h2"
-					className="cds--modal-header__heading"
-					value={ heading }
-					onChange={ ( v ) => setAttributes( { heading: v } ) }
-					placeholder={ __( 'Modal heading', 'awt-blocks' ) }
-					allowedFormats={ [] }
-					disableLineBreaks
-				/>
-				<div { ...innerProps } />
-				{ /* No labels, no footer: render.php leaves it out too. */ }
-				{ ( secondaryAction.trim() || primaryAction.trim() ) && (
-					<div className="cds--modal-footer">
-						{ secondaryAction.trim() && (
-							<button
-								type="button"
-								className="cds--btn cds--btn--secondary cds--btn--lg"
-							>
-								{ secondaryAction }
-							</button>
-						) }
-						{ /* Blank label means no primary button, the same as the
-						     secondary above and the same as render.php. Without
-						     this the editor drew an empty blue rectangle for a
-						     modal whose content carries its own submit button. */ }
-						{ primaryAction.trim() &&
-							( primaryHref ? (
-								<a
-									href={ primaryHref }
-									className={ `cds--btn cds--btn--${
-										danger ? 'danger' : 'primary'
-									} cds--btn--lg cds--modal-primary-button` }
-									onClick={ ( e ) => e.preventDefault() }
-								>
-									{ primaryAction }
-								</a>
-							) : (
-								<button
-									type="button"
-									className={ `cds--btn cds--btn--${
-										danger ? 'danger' : 'primary'
-									} cds--btn--lg` }
-								>
-									{ primaryAction }
-								</button>
-							) ) }
-					</div>
-				) }
-			</div>
+			<div { ...blockProps }>{ layout( parts ) }</div>
 		</>
 	);
 }

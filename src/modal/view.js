@@ -7,11 +7,16 @@
  *     toggles if already open).
  *   - Escape closes; clicking the backdrop closes; focus returns to the
  *     element that opened the modal (provided via `event.detail.source`).
+ *     Escape closes only what is on top: a modal opened from this one, or an
+ *     open menu, list or tooltip in it, goes first (see `onKey`). A press
+ *     that starts or ends inside the dialog is not a click on the backdrop.
  *   - A page address ending in # and the modal's id opens it when the page
  *     loads, and a link to that # on the page opens it too (the owner's
  *     "Get a demo" and "Get a trial" links, 2026-12-21). Focus then returns
  *     to the page's first button for that modal, and closing drops the # from
  *     the address, so a reload or Back does not open it again.
+ *   - A link in the modal to a part of this page closes it, so the visitor
+ *     sees where the link went (see `followInPage`).
  *   - Focus trap: Tab from the last focusable wraps to the first, and
  *     Shift+Tab from the first wraps to the last.
  *
@@ -37,6 +42,30 @@ const FOCUSABLE = [
 ].join( ',' );
 
 const handlers = new WeakMap();
+
+// The open modals, the one on top last. A modal can hold a button that opens
+// another one.
+const openModals = [];
+
+// The page's own `overflow`, put back when the last modal closes.
+let pageOverflow = '';
+
+/**
+ * Whether a native dialog is open above the modals, such as one a script
+ * opened from inside this one. The browser handles its keys, and Escape
+ * closes it after the page has seen the key.
+ *
+ * @param {Document} doc The page.
+ * @return {boolean} True when one is open.
+ */
+function nativeDialogOnTop( doc ) {
+	try {
+		return !! doc.querySelector( 'dialog:modal' );
+	} catch {
+		// A browser without `:modal`.
+		return !! doc.activeElement?.closest( 'dialog[open]' );
+	}
+}
 
 // Where each open modal came from, so it can be put back exactly there.
 const origins = new WeakMap();
@@ -231,13 +260,87 @@ function focusableIn( modal ) {
 	} );
 }
 
+/**
+ * Where a link goes on this page, or null when it does not.
+ *
+ * @param {HTMLAnchorElement} link The link.
+ * @return {HTMLElement|null} The element its # names; the whole page for #top.
+ */
+function targetOnPage( link ) {
+	const { ownerDocument: doc, hash } = link;
+	const here = doc.location;
+	if (
+		! hash ||
+		link.origin !== here.origin ||
+		link.pathname !== here.pathname ||
+		link.search !== here.search
+	) {
+		return null;
+	}
+	let id = hash.slice( 1 );
+	const exact = doc.getElementById( id );
+	if ( exact ) {
+		return exact;
+	}
+	try {
+		id = decodeURIComponent( id );
+	} catch {
+		// Not encoded: the name is used as it is.
+	}
+	return (
+		doc.getElementById( id ) ||
+		doc.querySelector( `a[name="${ CSS.escape( id ) }"]` ) ||
+		( id.toLowerCase() === 'top' ? doc.documentElement : null )
+	);
+}
+
+/**
+ * Close the modals a link leads out of.
+ *
+ * The address changed and the page scrolled, but behind the open modal, so for
+ * the visitor nothing happened. The browser follows the link as usual, after
+ * this: it scrolls, and the next Tab goes on from the target, so focus is not
+ * sent back to the opener. A modal the target is in stays open, and a target
+ * that is another modal is opened by `openFromAddress`.
+ *
+ * @param {MouseEvent} event The click, once everything on the page heard it.
+ */
+function followInPage( event ) {
+	const link = event.target.closest?.( 'a[href]' );
+	if (
+		! link ||
+		! openModals.some( ( modal ) => modal.contains( link ) ) ||
+		event.defaultPrevented ||
+		event.button !== 0 ||
+		event.metaKey ||
+		event.ctrlKey ||
+		event.shiftKey ||
+		event.altKey ||
+		link.hasAttribute( 'download' ) ||
+		( link.target && link.target !== '_self' ) ||
+		nativeDialogOnTop( link.ownerDocument )
+	) {
+		return;
+	}
+	const target = targetOnPage( link );
+	const top = () => openModals[ openModals.length - 1 ];
+	while ( target && top() && ! top().contains( target ) ) {
+		close( top(), false );
+	}
+}
+
 function open( modal, returnTo ) {
 	if ( modal.classList.contains( 'is-visible' ) ) {
 		return;
 	}
 	modal.classList.add( 'is-visible' );
 	modal.removeAttribute( 'aria-hidden' );
-	document.body.style.overflow = 'hidden';
+	if ( openModals.length === 0 ) {
+		pageOverflow = document.body.style.overflow;
+		document.body.style.overflow = 'hidden';
+		window.addEventListener( 'click', followInPage );
+	}
+	openModals.push( modal );
 
 	liftToBody( modal );
 	borrowOutsideText( modal );
@@ -249,8 +352,22 @@ function open( modal, returnTo ) {
 	}
 
 	const onKey = ( e ) => {
+		// Only the modal on top answers, and not under a native dialog.
+		if (
+			openModals[ openModals.length - 1 ] !== modal ||
+			nativeDialogOnTop( modal.ownerDocument )
+		) {
+			return;
+		}
 		if ( e.key === 'Escape' ) {
-			e.stopPropagation();
+			// Something open in the modal used the key to close itself and
+			// said so with preventDefault(). A key held down closes one thing,
+			// not one after the other, and while text is being composed Escape
+			// belongs to the input method.
+			if ( e.defaultPrevented || e.repeat || e.isComposing ) {
+				return;
+			}
+			e.preventDefault();
 			close( modal );
 			return;
 		}
@@ -271,25 +388,49 @@ function open( modal, returnTo ) {
 			}
 		}
 	};
-	document.addEventListener( 'keydown', onKey );
+	// On the window, which hears a key last: whatever is open in the modal has
+	// had it by then, on its own element or on the document.
+	window.addEventListener( 'keydown', onKey );
 	handlers.set( modal, { onKey, returnTo } );
 }
 
-function close( modal ) {
+function close( modal, returnFocus = true ) {
 	if ( ! modal.classList.contains( 'is-visible' ) ) {
 		return;
 	}
 	modal.classList.remove( 'is-visible' );
 	modal.setAttribute( 'aria-hidden', 'true' );
-	document.body.style.overflow = '';
+	const h = handlers.get( modal );
+	const place = openModals.indexOf( modal );
+	// A script can close a modal while another one is open above it. The page
+	// stays as it is for that one, which gives it back when it closes.
+	const above = openModals[ place + 1 ];
+	openModals.splice( place, 1 );
+	if ( openModals.length === 0 ) {
+		document.body.style.overflow = pageOverflow;
+		window.removeEventListener( 'click', followInPage );
+	}
 	returnOutsideText( modal );
-	restoreRest( modal );
+	if ( above ) {
+		inerted.get( above ).push( ...( inerted.get( modal ) || [] ) );
+		inerted.delete( modal );
+		const next = handlers.get( above );
+		if ( h && next.returnTo && modal.contains( next.returnTo ) ) {
+			next.returnTo = h.returnTo;
+		}
+	} else {
+		restoreRest( modal );
+	}
 	returnToOrigin( modal );
 
-	const h = handlers.get( modal );
 	if ( h ) {
-		document.removeEventListener( 'keydown', h.onKey );
-		if ( h.returnTo && typeof h.returnTo.focus === 'function' ) {
+		window.removeEventListener( 'keydown', h.onKey );
+		if (
+			returnFocus &&
+			! above &&
+			h.returnTo &&
+			typeof h.returnTo.focus === 'function'
+		) {
 			h.returnTo.focus();
 		}
 		handlers.delete( modal );
@@ -345,11 +486,33 @@ function openFromAddress( modal ) {
 	show( modal, opener );
 }
 
+// Where the last press on each modal began and ended: true for the backdrop.
+const presses = new WeakMap();
+
+/**
+ * Note where a press begins and ends.
+ *
+ * The browser sends one click for a press, to the nearest element around both
+ * ends. Text selected in a field and dragged out of the dialog ended as a
+ * click on the backdrop, which closed the modal over what was typed.
+ *
+ * @param {HTMLElement} modal The modal root, which is the backdrop.
+ */
+function watchPresses( modal ) {
+	modal.addEventListener( 'pointerdown', ( e ) =>
+		presses.set( modal, [ e.target === modal ] )
+	);
+	modal.addEventListener( 'pointerup', ( e ) =>
+		presses.get( modal )?.push( e.target === modal )
+	);
+}
+
 store( 'awt/modal', {
 	callbacks: {
 		init() {
 			const modal = getElement().ref;
 			modal.setAttribute( 'aria-hidden', 'true' );
+			watchPresses( modal );
 			document.addEventListener( 'awt:toggle-panel', ( e ) => {
 				if ( ! e.detail || e.detail.id !== modal.id ) {
 					return;
@@ -368,11 +531,19 @@ store( 'awt/modal', {
 	},
 	actions: {
 		close() {
-			close( getElement().ref.closest( '.cds--modal' ) );
+			close(
+				getElement().ref.closest( '[data-wp-interactive="awt/modal"]' )
+			);
 		},
 		backdropClick( event ) {
-			if ( event.target === getElement().ref ) {
-				close( getElement().ref );
+			const modal = getElement().ref;
+			const press = presses.get( modal ) || [];
+			presses.delete( modal );
+			if (
+				event.target === modal &&
+				press.every( ( onBackdrop ) => onBackdrop )
+			) {
+				close( modal );
 			}
 		},
 	},

@@ -47,6 +47,25 @@ class Test_New_Tab_Note extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A Modal's primary link gets the note once. It is not a leaf block, so an
+	 * author's own link in its content is left alone, and a block in there
+	 * that adds the note itself does not get a second one.
+	 */
+	public function test_modal_primary_link() {
+		$html = do_blocks(
+			'<!-- wp:awt/modal {"id":"m","heading":"H","primaryAction":"Go","primaryHref":"/x","primaryTarget":"_blank"} -->'
+			. '<!-- wp:paragraph --><p><a href="/own" target="_blank">Own</a></p><!-- /wp:paragraph -->'
+			. '<!-- wp:awt/link {"text":"Block","href":"/y","target":"_blank"} /-->'
+			. '<!-- /wp:awt/modal -->'
+		);
+		$this->assertMatchesRegularExpression( '#<a class="[^"]*cds--modal-primary-button"[^>]*target="_blank"[^>]*>Go<span class="cds--visually-hidden awt-new-tab-note"> \(opens in a new tab\)</span></a>#', $html );
+		$this->assertStringContainsString( '<a href="/own" target="_blank">Own</a>', $html );
+		$this->assertSame( 2, substr_count( $html, self::NOTE ) );
+		$same_tab = do_blocks( '<!-- wp:awt/modal {"id":"m","heading":"H","primaryAction":"Go","primaryHref":"/x"} --><!-- /wp:awt/modal -->' );
+		$this->assertStringNotContainsString( self::NOTE, $same_tab );
+	}
+
+	/**
 	 * A Data table renders through the same filter: links in header and body
 	 * cells that open a new tab get the note once; a title stays; a same-tab
 	 * link gets none.
