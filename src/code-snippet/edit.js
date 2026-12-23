@@ -10,11 +10,13 @@ import {
 import { applyFilters } from '@wordpress/hooks';
 import { iconMaskImage } from '../shared/icon-picker';
 import classesFor from '../shared/classes-for';
+import defaultLabel from '../shared/default-label';
 import {
 	componentOptions,
 	withSavedValue,
 	ComponentNotes,
 } from '../shared/component-settings';
+import metadata from './block.json';
 
 // Carbon's `copy` icon — mirrors render.php's `icon( 'copy', 16 )` call.
 const CopyIcon = () => (
@@ -48,8 +50,16 @@ export default function Edit( { attributes, setAttributes } ) {
 		attributes;
 	const isInline = variant === 'inline';
 	// An emptied label keeps its default, as on the page.
-	const copyDefault = __( 'Copy', 'awt-blocks' );
-	const copiedDefault = __( 'Copied', 'awt-blocks' );
+	const copyDefault = defaultLabel(
+		metadata,
+		'copyLabel',
+		__( 'Copy', 'awt-blocks' )
+	);
+	const copiedDefault = defaultLabel(
+		metadata,
+		'copiedLabel',
+		__( 'Copied', 'awt-blocks' )
+	);
 
 	// The variants this sidebar offers, after `awt.componentOptions`
 	// (src/shared/component-settings.js); `null` leaves the control out.

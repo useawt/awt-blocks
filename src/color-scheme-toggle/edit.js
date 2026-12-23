@@ -7,11 +7,13 @@ import {
 	Notice,
 } from '@wordpress/components';
 import classesFor from '../shared/classes-for';
+import defaultLabel from '../shared/default-label';
 import {
 	componentOptions,
 	withSavedValue,
 	ComponentNotes,
 } from '../shared/component-settings';
+import metadata from './block.json';
 
 const KIND_OPTIONS = [
 	{ value: 'icon-only', label: __( 'Icon only', 'awt-blocks' ) },
@@ -75,9 +77,21 @@ export default function Edit( { attributes, setAttributes } ) {
 	const { kind, lightLabel, darkLabel, autoLabel } = attributes;
 	const isSegmented = kind === 'segmented';
 	// An emptied label keeps its default, as on the page.
-	const lightDefault = __( 'Light mode', 'awt-blocks' );
-	const darkDefault = __( 'Dark mode', 'awt-blocks' );
-	const autoDefault = __( 'System setting', 'awt-blocks' );
+	const lightDefault = defaultLabel(
+		metadata,
+		'lightLabel',
+		__( 'Light mode', 'awt-blocks' )
+	);
+	const darkDefault = defaultLabel(
+		metadata,
+		'darkLabel',
+		__( 'Dark mode', 'awt-blocks' )
+	);
+	const autoDefault = defaultLabel(
+		metadata,
+		'autoLabel',
+		__( 'System setting', 'awt-blocks' )
+	);
 	const lightName = lightLabel.trim() || lightDefault;
 	const darkName = darkLabel.trim() || darkDefault;
 	const autoName = autoLabel.trim() || autoDefault;

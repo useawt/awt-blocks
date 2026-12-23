@@ -16,12 +16,14 @@ import CarbonDefaultToggle, {
 import { keepClickInLabel } from '../shared/label-click';
 import InvalidMessageControl from '../shared/invalid-message-control';
 import classesFor from '../shared/classes-for';
+import defaultLabel from '../shared/default-label';
 import {
 	componentOptions,
 	withSavedValue,
 	ComponentNotes,
 } from '../shared/component-settings';
 import { applyFilters } from '@wordpress/hooks';
+import metadata from './block.json';
 
 const SIZE_OPTIONS = [
 	{ label: 'Small (sm)', value: 'sm' },
@@ -54,6 +56,17 @@ export default function Edit( {
 		carbonDefault,
 	} = attributes;
 	const id = `awt-pi-${ clientId.slice( 0, 8 ) }`;
+	// An emptied label keeps its default, as on the page.
+	const showDefault = defaultLabel(
+		metadata,
+		'showLabel',
+		__( 'Show password', 'awt-blocks' )
+	);
+	const hideDefault = defaultLabel(
+		metadata,
+		'hidePasswordLabel',
+		__( 'Hide password', 'awt-blocks' )
+	);
 
 	// Every class comes from the active design system, with the variants
 	// render.php passes (src/shared/classes-for.js).
@@ -125,9 +138,7 @@ export default function Edit( {
 				className={ classesFor( 'password-input', {
 					element: 'toggle',
 				} ) }
-				aria-label={
-					showLabel.trim() || __( 'Show password', 'awt-blocks' )
-				}
+				aria-label={ showLabel.trim() || showDefault }
 				disabled={ disabled }
 				onClick={ ( e ) => e.preventDefault() }
 			>
@@ -279,13 +290,13 @@ export default function Edit( {
 					<TextControl
 						label={ __( 'Show-password label', 'awt-blocks' ) }
 						value={ showLabel }
-						placeholder={ __( 'Show password', 'awt-blocks' ) }
+						placeholder={ showDefault }
 						onChange={ ( v ) => setAttributes( { showLabel: v } ) }
 					/>
 					<TextControl
 						label={ __( 'Hide-password label', 'awt-blocks' ) }
 						value={ hidePasswordLabel }
-						placeholder={ __( 'Hide password', 'awt-blocks' ) }
+						placeholder={ hideDefault }
 						onChange={ ( v ) =>
 							setAttributes( { hidePasswordLabel: v } )
 						}

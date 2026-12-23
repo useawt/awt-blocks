@@ -10,6 +10,9 @@
  * alone; `box`, the scrolling box around it, null when inline; `copy`, the
  * Copy button, null with "Hide copy button" on. Without a filter the preview
  * keeps Carbon's classes, markup and settings.
+ *
+ * Other code can also register the block with other default labels; an
+ * emptied label setting then shows those, in its hint and in the preview.
  */
 
 const { test, expect } = require( './fixtures' );
@@ -156,4 +159,56 @@ test( 'design system filters shape the Code snippet preview and settings', async
 		'npm install'
 	);
 	await expect( multi.locator( 'pre, button' ) ).toHaveCount( 0 );
+} );
+
+test( 'an emptied label shows the default the block is registered with', async ( {
+	admin,
+	editor,
+	page,
+	requestUtils,
+} ) => {
+	const created = await requestUtils.createPage( {
+		title: 'gate: code snippet default labels',
+		content:
+			'<!-- wp:awt/code-snippet {"copyLabel":"","copiedLabel":""} /-->',
+		status: 'publish',
+	} );
+	await admin.editPost( created.id );
+	const snippet = editor.canvas.locator( '.wp-block-awt-code-snippet' );
+	await snippet.waitFor();
+	await editor.openDocumentSettingsSidebar();
+	const sidebar = page.locator( '.block-editor-block-inspector' );
+	const shown = async () => ( {
+		copyHint: await sidebar
+			.getByLabel( 'Copy button label', { exact: true } )
+			.getAttribute( 'placeholder' ),
+		copiedHint: await sidebar
+			.getByLabel( 'Label shown after copying', { exact: true } )
+			.getAttribute( 'placeholder' ),
+		copy: await snippet.locator( 'button' ).getAttribute( 'aria-label' ),
+		copied: await snippet.locator( '.cds--popover-content' ).textContent(),
+	} );
+
+	await page.evaluate( SELECT, 0 );
+	expect( await shown() ).toEqual( {
+		copyHint: 'Copy',
+		copiedHint: 'Copied',
+		copy: 'Copy',
+		copied: 'Copied',
+	} );
+
+	await page.evaluate( () => {
+		const { attributes } =
+			window.wp.blocks.getBlockType( 'awt/code-snippet' );
+		attributes.copyLabel.default = 'Copy code';
+		attributes.copiedLabel.default = 'Code copied';
+		window.wp.data.dispatch( 'core/block-editor' ).clearSelectedBlock();
+	} );
+	await page.evaluate( SELECT, 0 );
+	await expect.poll( shown ).toEqual( {
+		copyHint: 'Copy code',
+		copiedHint: 'Code copied',
+		copy: 'Copy code',
+		copied: 'Code copied',
+	} );
 } );
