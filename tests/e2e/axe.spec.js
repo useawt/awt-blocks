@@ -280,6 +280,8 @@ test.describe( 'axe-core: WCAG 2.2 AA on rendered AWT blocks', () => {
 				// A fixture may sit behind a password, so core's own form is
 				// covered as well as block content.
 				...( fixture.password ? { password: fixture.password } : {} ),
+				// Or have comments open, so WordPress's comment form renders.
+				...( fixture.comments ? { comment_status: 'open' } : {} ),
 			} );
 			pageIds[ fixture.key ] = created.id;
 		}

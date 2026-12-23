@@ -2095,7 +2095,7 @@
 				"backgroundColor": "rgb(15, 98, 254)",
 				"fontSize": "14px",
 				"fontWeight": "400",
-				"lineHeight": "21px",
+				"lineHeight": "18.0001px",
 				"textDecoration": "none solid rgb(255, 255, 255) auto",
 				"outline": "3px none rgb(255, 255, 255)",
 				"outlineOffset": "0px",
@@ -2104,7 +2104,7 @@
 				"effectiveBackground": "rgb(15, 98, 254)",
 				"box": {
 					"blockSize": "48px",
-					"padding": "11.338px 64px 11.338px 16px"
+					"padding": "11px 64px 11px 16px"
 				}
 			},
 			"widgets/accordion-content (open)": {
@@ -5013,7 +5013,7 @@
 				"backgroundColor": "rgb(15, 98, 254)",
 				"fontSize": "14px",
 				"fontWeight": "400",
-				"lineHeight": "21px",
+				"lineHeight": "18.0001px",
 				"textDecoration": "none solid rgb(255, 255, 255) auto",
 				"outline": "3px none rgb(255, 255, 255)",
 				"outlineOffset": "0px",
@@ -5022,7 +5022,7 @@
 				"effectiveBackground": "rgb(15, 98, 254)",
 				"box": {
 					"blockSize": "48px",
-					"padding": "11.338px 64px 11.338px 16px"
+					"padding": "11px 64px 11px 16px"
 				}
 			},
 			"widgets/accordion-content (open)": {

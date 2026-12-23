@@ -377,6 +377,32 @@ const PASSWORD_PROTECTED = `
 <!-- wp:paragraph --><p>Behind the password.</p><!-- /wp:paragraph -->
 `;
 
+/* WordPress's own form blocks, which the theme dresses like hand-written
+   forms (theme.css) and whose buttons theme.json draws as Carbon's primary
+   button. Comments are open on this page, so the comment form renders; the
+   focus gate walks it logged out, with the Login/out form and the "Save my
+   name" checkbox. The h2 is there because the comment form's own title is an
+   h3, as on any page where WordPress's Comments block puts it under an h2. */
+const CORE_FORMS = `
+<!-- wp:search {"label":"Search","buttonText":"Search","buttonPosition":"button-inside"} /-->
+<!-- wp:search {"label":"Search the docs","buttonText":"Search"} /-->
+<!-- wp:loginout {"displayLoginAsForm":true} /-->
+<!-- wp:archives {"displayAsDropdown":true} /-->
+<!-- wp:categories {"displayAsDropdown":true} /-->
+<!-- wp:buttons -->
+<div class="wp-block-buttons"><!-- wp:button -->
+<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#core-button">A WordPress button</a></div>
+<!-- /wp:button -->
+<!-- wp:button {"className":"is-style-outline"} -->
+<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="#core-outline">An outline button</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons -->
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Comments</h2>
+<!-- /wp:heading -->
+<!-- wp:post-comments-form /-->
+`;
+
 const PAGES = [
 	{ key: 'widgets', title: 'gate — interactive widgets', content: WIDGETS },
 	{ key: 'forms', title: 'gate — forms', content: FORMS },
@@ -385,6 +411,12 @@ const PAGES = [
 		key: 'handwritten',
 		title: 'gate — hand-written markup',
 		content: HANDWRITTEN,
+	},
+	{
+		key: 'core-forms',
+		title: 'gate — WordPress form blocks',
+		content: CORE_FORMS,
+		comments: true,
 	},
 	{
 		key: 'password',
