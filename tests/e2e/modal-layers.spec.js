@@ -10,6 +10,8 @@
  *   over what was typed: the browser's click for that press is on the backdrop.
  * - The Close button looked for Carbon's class, so it did nothing in another
  *   design system's markup.
+ * - WordPress's enlarged image, opened from an Image in a modal, was made inert
+ *   with the page and could not be closed.
  * - A link in a modal to a part of the same page went there behind the modal,
  *   which stayed open over it.
  */
@@ -37,6 +39,7 @@ ${ text( 'Inner text.' ) }
 <!-- wp:awt/tag {"text":"${ 'A very long tag label that is cut off '.repeat(
 	3
 ) }"} /-->
+<!-- wp:image {"lightbox":{"enabled":true},"width":"60px"} --><figure class="wp-block-image is-resized"><img src="/wp-content/themes/awt/screenshot.png" alt="A picture" style="width:60px"/></figure><!-- /wp:image -->
 <!-- wp:html --><button type="button" id="gate-native">Native</button><dialog id="gate-dialog"><p>Native dialog</p><button type="button">In it</button></dialog><!-- /wp:html -->
 <!-- /wp:awt/modal -->
 `;
@@ -131,6 +134,11 @@ test.describe( 'Modal layers', () => {
 			shown: ( page ) =>
 				page.locator( '#outer .cds--tag .cds--popover--open' ),
 		},
+		'enlarged image': {
+			open: ( page ) =>
+				page.locator( '#outer .lightbox-trigger' ).press( 'Enter' ),
+			shown: ( page ) => page.locator( '.wp-lightbox-overlay.active' ),
+		},
 		'native dialog': {
 			open: async ( page ) => {
 				await page.evaluate( () =>
@@ -159,6 +167,30 @@ test.describe( 'Modal layers', () => {
 			expect( await isOpen( page, 'outer' ) ).toBe( false );
 		} );
 	}
+
+	test( 'Escape leaves a menu open on the page behind the modal', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 390, height: 800 } );
+		await page.goto( url );
+		const menu = page.locator( '.awt-header-nav__trigger' );
+		await menu.click();
+		await expect( menu ).toHaveAttribute( 'aria-expanded', 'true' );
+		// As a button in the header does.
+		await menu.evaluate( ( source ) =>
+			source.ownerDocument.dispatchEvent(
+				new CustomEvent( 'awt:toggle-panel', {
+					detail: { id: 'outer', source },
+				} )
+			)
+		);
+		await expect.poll( () => isOpen( page, 'outer' ) ).toBe( true );
+		await page.keyboard.press( 'Escape' );
+		expect( await isOpen( page, 'outer' ) ).toBe( false );
+		await expect( menu ).toHaveAttribute( 'aria-expanded', 'true' );
+		await page.keyboard.press( 'Escape' );
+		await expect( menu ).toHaveAttribute( 'aria-expanded', 'false' );
+	} );
 
 	test( 'only a press that begins and ends on the backdrop closes it', async ( {
 		page,

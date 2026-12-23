@@ -812,6 +812,36 @@ export function checkUnnamedIconLinks( blocks ) {
 	return out;
 }
 
+// #19 — Two modals with one ID (Error). A new Modal starts with the same ID as
+// any other new one. The page opens the first modal with an ID (modal/view.js),
+// so nothing opens the others.
+export function checkModalIds( blocks ) {
+	const out = [];
+	const seen = new Set();
+	for ( const b of blocks ) {
+		if ( b.name !== 'awt/modal' ) {
+			continue;
+		}
+		const id = String( attr( b, 'id', 'awt-modal' ) );
+		// Left empty, the page gives it one of its own.
+		if ( ! id ) {
+			continue;
+		}
+		if ( seen.has( id ) ) {
+			out.push( {
+				clientId: b.clientId,
+				checkId: 19,
+				severity: SEVERITY.ERROR,
+				title: `Another modal has the ID “${ id }”`,
+				description:
+					'A button for this ID opens the first modal that has it, so nothing opens this one. Give this modal an ID of its own, and enter the same ID in the Modal opener for it.',
+			} );
+		}
+		seen.add( id );
+	}
+	return out;
+}
+
 /* ------------------------------------------------------------------ *
  * Registry
  * ------------------------------------------------------------------ */
@@ -838,6 +868,7 @@ export const WAVE_C_CHECKS = [
 	checkTableHeaders,
 	checkSvgName,
 	checkUnnamedIconLinks,
+	checkModalIds,
 ];
 
 export const ALL_CHECKS = [

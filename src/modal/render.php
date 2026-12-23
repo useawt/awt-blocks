@@ -36,7 +36,9 @@ $primary_href     = isset( $attributes['primaryHref'] ) ? (string) $attributes['
 $primary_target   = isset( $attributes['primaryTarget'] ) ? (string) $attributes['primaryTarget'] : '';
 $primary_rel      = isset( $attributes['primaryRel'] ) ? (string) $attributes['primaryRel'] : '';
 
-$heading_id = $modal_id . '-heading';
+// The dialog is named by the heading through this ID. In a list of IDs a space
+// starts the next one, so a Modal ID typed as words left the dialog unnamed.
+$heading_id = preg_replace( '/\s+/', '-', $modal_id ) . '-heading';
 
 $ds = function_exists( '\AWT\Theme\DesignSystem\get_active' ) ? \AWT\Theme\DesignSystem\get_active() : null;
 

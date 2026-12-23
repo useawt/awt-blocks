@@ -185,7 +185,12 @@ const { state } = store( 'awt/header-nav', {
 			state.navOpen = false;
 		},
 		onWindowKey: withSyncEvent( ( event ) => {
-			if ( event.key !== 'Escape' || ! state.navOpen ) {
+			// Behind an open modal the key is the modal's.
+			if (
+				event.key !== 'Escape' ||
+				! state.navOpen ||
+				getElement().ref?.closest( '[inert]' )
+			) {
 				return;
 			}
 			// focusManage returns focus to the trigger once navOpen flips false.
@@ -304,7 +309,11 @@ const { state } = store( 'awt/header-nav', {
 			}
 		} ),
 		onSubmenuWindowKey: withSyncEvent( ( event ) => {
-			if ( event.key !== 'Escape' ) {
+			// Behind an open modal the key is the modal's.
+			if (
+				event.key !== 'Escape' ||
+				getElement().ref?.closest( '[inert]' )
+			) {
 				return;
 			}
 			const ctx = getContext();

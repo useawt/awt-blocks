@@ -50,15 +50,22 @@ const openModals = [];
 // The page's own `overflow`, put back when the last modal closes.
 let pageOverflow = '';
 
+// WordPress's enlarged image, for an Image block with "Enlarge on click". It
+// is printed once at the end of the page and opens above everything.
+const ENLARGED_IMAGE = '.wp-lightbox-overlay';
+
 /**
- * Whether a native dialog is open above the modals, such as one a script
- * opened from inside this one. The browser handles its keys, and Escape
- * closes it after the page has seen the key.
+ * Whether something else is open above the modals: an enlarged image, or a
+ * native dialog, such as one a script opened from inside a modal. Each
+ * handles its own keys.
  *
  * @param {Document} doc The page.
- * @return {boolean} True when one is open.
+ * @return {boolean} True when there is.
  */
-function nativeDialogOnTop( doc ) {
+function coveredByOther( doc ) {
+	if ( doc.querySelector( `${ ENLARGED_IMAGE }.active` ) ) {
+		return true;
+	}
 	try {
 		return !! doc.querySelector( 'dialog:modal' );
 	} catch {
@@ -69,6 +76,14 @@ function nativeDialogOnTop( doc ) {
 
 // Where each open modal came from, so it can be put back exactly there.
 const origins = new WeakMap();
+
+// Whether that was so when the last key went down. By the time the modal hears
+// the key, what was open may have closed on it.
+let coveredAtKey = false;
+
+function noteCover() {
+	coveredAtKey = coveredByOther( document );
+}
 
 /**
  * Lift the modal out to the end of <body> while it is open.
@@ -124,14 +139,21 @@ const NOT_CONTENT = [ 'SCRIPT', 'STYLE', 'TEMPLATE', 'LINK', 'NOSCRIPT' ];
  * by the outside accessibility review, 2026-10-13). The modal is lifted to
  * the end of <body> first, so its siblings there are the whole page.
  * Anything already inert is left alone, so a modal opened from another one
- * makes the first inert and gives it back on close.
+ * makes the first inert and gives it back on close. WordPress's enlarged
+ * image is left out: an Image in the modal opens it, and inert it could not
+ * be closed. It is hidden until then.
  *
  * @param {HTMLElement} modal The modal root.
  */
 function makeRestInert( modal ) {
 	const made = [];
 	for ( const el of modal.ownerDocument.body.children ) {
-		if ( el === modal || el.inert || NOT_CONTENT.includes( el.tagName ) ) {
+		if (
+			el === modal ||
+			el.inert ||
+			NOT_CONTENT.includes( el.tagName ) ||
+			el.matches( ENLARGED_IMAGE )
+		) {
 			continue;
 		}
 		el.inert = true;
@@ -318,7 +340,7 @@ function followInPage( event ) {
 		event.altKey ||
 		link.hasAttribute( 'download' ) ||
 		( link.target && link.target !== '_self' ) ||
-		nativeDialogOnTop( link.ownerDocument )
+		coveredByOther( link.ownerDocument )
 	) {
 		return;
 	}
@@ -327,6 +349,58 @@ function followInPage( event ) {
 	while ( target && top() && ! top().contains( target ) ) {
 		close( top(), false );
 	}
+}
+
+/**
+ * The radio buttons that share a Tab stop with this one, or just the element.
+ *
+ * @param {HTMLElement}   el   An element.
+ * @param {HTMLElement[]} list The focusable elements it is one of.
+ * @return {HTMLElement[]} Its group.
+ */
+function tabGroup( el, list ) {
+	return el.type === 'radio' && el.name
+		? list.filter(
+				( other ) =>
+					other.type === 'radio' &&
+					other.name === el.name &&
+					other.form === el.form
+		  )
+		: [ el ];
+}
+
+/**
+ * Keep Tab in the modal: past the last stop comes the first, and the other way
+ * round.
+ *
+ * A group of radio buttons is one stop: the chosen one, or the nearest end of
+ * the group when none is. Counted one by one, a group at the end of a modal
+ * let focus out, since its last button was not the one with focus.
+ *
+ * @param {KeyboardEvent} event The Tab key press.
+ * @param {HTMLElement}   modal The modal root.
+ */
+function keepTabIn( event, modal ) {
+	const list = focusableIn( modal );
+	const at = list.indexOf( modal.ownerDocument.activeElement );
+	if ( at === -1 ) {
+		return;
+	}
+	const back = event.shiftKey;
+	const stops = list.filter( ( el ) => {
+		const group = tabGroup( el, list );
+		const chosen = group.find( ( radio ) => radio.checked );
+		return el === ( chosen || group[ back ? group.length - 1 : 0 ] );
+	} );
+	const own = tabGroup( list[ at ], list );
+	const onward = back ? list.slice( 0, at ) : list.slice( at + 1 );
+	if (
+		onward.some( ( el ) => stops.includes( el ) && ! own.includes( el ) )
+	) {
+		return;
+	}
+	event.preventDefault();
+	stops[ back ? stops.length - 1 : 0 ].focus();
 }
 
 function open( modal, returnTo ) {
@@ -339,6 +413,7 @@ function open( modal, returnTo ) {
 		pageOverflow = document.body.style.overflow;
 		document.body.style.overflow = 'hidden';
 		window.addEventListener( 'click', followInPage );
+		window.addEventListener( 'keydown', noteCover, true );
 	}
 	openModals.push( modal );
 
@@ -352,11 +427,8 @@ function open( modal, returnTo ) {
 	}
 
 	const onKey = ( e ) => {
-		// Only the modal on top answers, and not under a native dialog.
-		if (
-			openModals[ openModals.length - 1 ] !== modal ||
-			nativeDialogOnTop( modal.ownerDocument )
-		) {
+		// Only the modal on top answers, with nothing else above it.
+		if ( openModals[ openModals.length - 1 ] !== modal || coveredAtKey ) {
 			return;
 		}
 		if ( e.key === 'Escape' ) {
@@ -372,20 +444,7 @@ function open( modal, returnTo ) {
 			return;
 		}
 		if ( e.key === 'Tab' ) {
-			const list = focusableIn( modal );
-			if ( list.length === 0 ) {
-				return;
-			}
-			const first = list[ 0 ];
-			const last = list[ list.length - 1 ];
-			const active = modal.ownerDocument.activeElement;
-			if ( e.shiftKey && active === first ) {
-				e.preventDefault();
-				last.focus();
-			} else if ( ! e.shiftKey && active === last ) {
-				e.preventDefault();
-				first.focus();
-			}
+			keepTabIn( e, modal );
 		}
 	};
 	// On the window, which hears a key last: whatever is open in the modal has
@@ -409,6 +468,7 @@ function close( modal, returnFocus = true ) {
 	if ( openModals.length === 0 ) {
 		document.body.style.overflow = pageOverflow;
 		window.removeEventListener( 'click', followInPage );
+		window.removeEventListener( 'keydown', noteCover, true );
 	}
 	returnOutsideText( modal );
 	if ( above ) {
@@ -476,12 +536,42 @@ function addressNames( modal ) {
 	}
 }
 
+// The modal that answers to each ID.
+const answering = new Map();
+
+/**
+ * Whether this modal answers to its ID: the first one on the page that has it.
+ *
+ * A new Modal starts with the same ID as any other new one, so a page can hold
+ * two, and a button for that ID opened both, one over the other. Settled when
+ * the page starts: an open modal is moved to the end of the page.
+ *
+ * @param {HTMLElement} modal The modal root.
+ * @return {boolean} True for the first one.
+ */
+function answersToId( modal ) {
+	if ( ! answering.get( modal.id )?.isConnected ) {
+		const first = Array.from(
+			modal.ownerDocument.querySelectorAll(
+				'[data-wp-interactive="awt/modal"]'
+			)
+		).find( ( other ) => other.id === modal.id );
+		answering.set( modal.id, first );
+	}
+	return answering.get( modal.id ) === modal;
+}
+
 function openFromAddress( modal ) {
-	if ( ! addressNames( modal ) || modal.classList.contains( 'is-visible' ) ) {
+	if (
+		! addressNames( modal ) ||
+		! answersToId( modal ) ||
+		modal.classList.contains( 'is-visible' )
+	) {
 		return;
 	}
+	const id = CSS.escape( modal.id );
 	const opener = document.querySelector(
-		`[aria-controls="${ CSS.escape( modal.id ) }"]`
+		`[aria-controls="${ id }"], [data-modal-id="${ id }"]`
 	);
 	show( modal, opener );
 }
@@ -513,8 +603,13 @@ store( 'awt/modal', {
 			const modal = getElement().ref;
 			modal.setAttribute( 'aria-hidden', 'true' );
 			watchPresses( modal );
+			answersToId( modal );
 			document.addEventListener( 'awt:toggle-panel', ( e ) => {
-				if ( ! e.detail || e.detail.id !== modal.id ) {
+				if (
+					! e.detail ||
+					e.detail.id !== modal.id ||
+					! answersToId( modal )
+				) {
 					return;
 				}
 				if ( modal.classList.contains( 'is-visible' ) ) {

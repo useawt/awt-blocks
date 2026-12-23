@@ -27,6 +27,8 @@
   room.
 - Escape closes only what is on top of a Modal: another modal, a menu, a list or a tooltip.
 - Escape hides a Tooltip that was opened with the mouse.
+- The Tab key stays inside a Modal that ends in radio buttons.
+- A Modal whose ID has spaces keeps its accessible name.
 - Screen readers say when a Modal's primary button opens a new tab.
 - A Content switcher or Tabs inside a panel of another one keeps its first segment or tab selected
   and can be reached with the Tab key.
@@ -49,6 +51,9 @@
 - Menu button items with a link are real links and can be opened in a new tab.
 - A Modal no longer closes when text selected in it is dragged past its edge.
 - A link in a Modal to a part of the same page closes the modal and goes there.
+- An image set to enlarge on click can be used and closed inside a Modal.
+- When two Modals have the same ID, a button opens only the first one, and the accessibility checks
+  in the editor flag the other.
 - The page behind a Modal stays still when a second modal opened from it is closed.
 
 ## 2026.12.5 (2026-12-22)

@@ -852,3 +852,33 @@ describe( '#18 icon-only Link with no accessible name (Error)', () => {
 		expect( has( f, 18 ) ).toBe( false );
 	} );
 } );
+
+describe( '#19 two modals with one ID (Error)', () => {
+	const found = ( ...modals ) =>
+		runChecks( modals, ctx() ).filter( ( f ) => f.checkId === 19 );
+	test( 'fires on the second of two new modals, not the first', () => {
+		const first = B( 'awt/modal', { heading: 'One' } );
+		const second = B( 'awt/modal', { heading: 'Two', id: 'awt-modal' } );
+		const f = found( first, second );
+		expect( f ).toHaveLength( 1 );
+		expect( f[ 0 ].clientId ).toBe( second.clientId );
+	} );
+	test( 'finds one inside another block', () => {
+		expect(
+			found(
+				B( 'awt/modal', { id: 'demo' } ),
+				B( 'core/group', {}, [ B( 'awt/modal', { id: 'demo' } ) ] )
+			)
+		).toHaveLength( 1 );
+	} );
+	test( 'silent when the IDs differ, or are left empty', () => {
+		expect(
+			found(
+				B( 'awt/modal', { id: 'demo' } ),
+				B( 'awt/modal', { id: 'trial' } ),
+				B( 'awt/modal', { id: '' } ),
+				B( 'awt/modal', { id: '' } )
+			)
+		).toHaveLength( 0 );
+	} );
+} );

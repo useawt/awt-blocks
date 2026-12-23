@@ -841,19 +841,12 @@ function carbonContentSwitcher( v ) {
 function carbonMenuButton( v ) {
 	switch ( v.element ) {
 		case 'trigger': {
-			const size = v.size ?? 'lg';
-			return [
-				'cds--btn',
-				`cds--btn--${ v.kind ?? 'primary' }`,
-				`cds--btn--${ size }`,
-				// The class that actually sets the height, see render.php.
-				[ 'xs', 'sm', 'md', 'lg', 'xl', '2xl' ].includes( size )
-					? `cds--layout--size-${ size }`
-					: null,
-				'cds--menu-button__trigger',
-			]
-				.filter( Boolean )
-				.join( ' ' );
+			// A kind or size Carbon does not have draws as the block's own
+			// default, as in `carbonButton()`.
+			const kind = BUTTON_KINDS.includes( v.kind ) ? v.kind : 'primary';
+			const size = BUTTON_SIZES.includes( v.size ) ? v.size : 'lg';
+			// The layout class is the one that sets the height, see render.php.
+			return `cds--btn cds--btn--${ kind } cds--btn--${ size } cds--layout--size-${ size } cds--menu-button__trigger`;
 		}
 		case 'menu':
 			return `cds--menu cds--menu--${ v.menuAlignment ?? 'bottom' }`;
@@ -891,18 +884,12 @@ function carbonModal( v ) {
 				v.danger ? 'danger' : 'primary'
 			} cds--modal-primary-button`;
 		case 'opener': {
-			const size = v.size ?? 'md';
-			return [
-				'cds--btn',
-				`cds--btn--${ v.kind ?? 'primary' }`,
-				`cds--btn--${ size }`,
-				// The class that actually sets the height, see render.php.
-				[ 'xs', 'sm', 'md', 'lg', 'xl', '2xl' ].includes( size )
-					? `cds--layout--size-${ size }`
-					: null,
-			]
-				.filter( Boolean )
-				.join( ' ' );
+			// A kind or size Carbon does not have draws as the block's own
+			// default, as in `carbonButton()`.
+			const kind = BUTTON_KINDS.includes( v.kind ) ? v.kind : 'primary';
+			const size = BUTTON_SIZES.includes( v.size ) ? v.size : 'md';
+			// The layout class is the one that sets the height, see render.php.
+			return `cds--btn cds--btn--${ kind } cds--btn--${ size } cds--layout--size-${ size }`;
 		}
 		default:
 			return '';
