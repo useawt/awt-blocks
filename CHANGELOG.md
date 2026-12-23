@@ -23,6 +23,8 @@
 - Password input and Radio button keep their default label when the label is empty.
 - The arrow keys, Home and End skip disabled segments in the Content switcher.
 - A Menu button leaves out items with no label, and is not shown when it has no items.
+- A Menu button's menu and a Dropdown's list stay on the screen and scroll when there is not enough
+  room.
 - A Content switcher or Tabs inside a panel of another one keeps its first segment or tab selected
   and can be reached with the Tab key.
 
@@ -41,6 +43,7 @@
   headings stay the same.
 - Code in the Code snippet block reads left to right on right-to-left pages.
 - In the editor, clicking a Content switcher inside a panel no longer changes the outer one.
+- Menu button items with a link are real links and can be opened in a new tab.
 
 ## 2026.12.5 (2026-12-22)
 

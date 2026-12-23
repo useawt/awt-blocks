@@ -7,12 +7,14 @@
  * by the store's region and their ARIA roles, and the side the menu opens on
  * can come from the context. An item drawn as `<a role="menuitem" href>` is
  * followed by the browser, so it can be opened in a new tab; Space opens it
- * too; and a listener can still cancel `awt:menu-select`.
+ * too; and a listener can still cancel `awt:menu-select`. Carbon's own menu
+ * prints an item with a link that way too, looking like the other items.
  *
  * The page is served as such a design system would draw it: the served HTML
  * is rewritten before the browser reads it.
  */
 
+const AxeBuilder = require( '@axe-core/playwright' ).default;
 const { test, expect } = require( './fixtures' );
 
 const ITEMS = [
@@ -36,8 +38,8 @@ const redraw = ( html ) =>
 			'$1{&quot;menuAlignment&quot;:&quot;top-end&quot;,'
 		)
 		.replace(
-			/<button type="button" class="cds--menu-item__button" data-value="([^"]*)" data-link="([^"]*)"([^>]*)>(.*?)<\/button>/g,
-			'<a class="gate-link" data-value="$1" href="$2"$3>$4</a>'
+			/(<a href="[^"]*") class="cds--menu-item__button"/g,
+			'$1 class="gate-link"'
 		)
 		.replace( /class="cds--menu-button"/, 'class="gate-menu-button"' )
 		.replace(
@@ -201,6 +203,7 @@ test( 'an item that is a link is followed by the browser', async ( {
 
 test( 'Carbon’s menu keeps its classes, side and links', async ( {
 	page,
+	context,
 	requestUtils,
 } ) => {
 	const { url, trigger, menu, item, open, events } = await openPage( {
@@ -231,6 +234,85 @@ test( 'Carbon’s menu keeps its classes, side and links', async ( {
 
 	await page.evaluate( () => ( window.gateCancel = false ) );
 	await open();
+	const opened = context.waitForEvent( 'page' );
+	await item( 'Guides' ).click( { modifiers: [ 'ControlOrMeta' ] } );
+	const tab = await opened;
+	await expect.poll( () => tab.url() ).toContain( 'gate=guides' );
+	await tab.close();
+	await expect( trigger ).toBeFocused();
+
+	await open();
 	await item( 'Prices' ).click();
 	await page.waitForURL( /gate=prices/ );
 } );
+
+// What a reader sees of an item: its box, its text and the row around it,
+// read once its background has finished changing.
+const LOOK = async ( el ) => {
+	await Promise.allSettled(
+		[ el, el.parentElement ]
+			.flatMap( ( n ) => n.getAnimations() )
+			.map( ( a ) => a.finished )
+	);
+	const view = el.ownerDocument.defaultView;
+	const c = view.getComputedStyle( el );
+	const row = view.getComputedStyle( el.parentElement );
+	const box = el.getBoundingClientRect();
+	return {
+		size: [ box.width, box.height ],
+		color: c.color,
+		background: c.backgroundColor,
+		decoration: c.textDecorationLine,
+		font: [ c.fontFamily, c.fontSize, c.fontWeight, c.lineHeight ],
+		letterSpacing: c.letterSpacing,
+		padding: c.padding,
+		align: c.textAlign,
+		cursor: c.cursor,
+		outline: [ c.outlineStyle, c.outlineWidth ],
+		rowBackground: row.backgroundColor,
+		rowOutline: [ row.outlineStyle, row.outlineWidth, row.outlineColor ],
+	};
+};
+
+for ( const colorScheme of [ 'light', 'dark' ] ) {
+	test( `an item that is a link looks like the others, ${ colorScheme }`, async ( {
+		page,
+		requestUtils,
+	} ) => {
+		await page.emulateMedia( { colorScheme, reducedMotion: 'reduce' } );
+		const { item, open } = await openPage( { page, requestUtils } );
+		const link = item( 'Prices' );
+		const button = item( 'Print' );
+		await open();
+		await expect( item( 'Guides' ) ).toBeFocused();
+		expect( await link.evaluate( ( el ) => el.tagName ) ).toBe( 'A' );
+		expect( await button.evaluate( ( el ) => el.tagName ) ).toBe(
+			'BUTTON'
+		);
+
+		expect( await link.evaluate( LOOK ) ).toEqual(
+			await button.evaluate( LOOK )
+		);
+		// Under the mouse, and with keyboard focus.
+		await link.hover();
+		const hovered = await link.evaluate( LOOK );
+		await button.hover();
+		expect( hovered ).toEqual( await button.evaluate( LOOK ) );
+		await page.mouse.move( 0, 0 );
+		await page.keyboard.press( 'ArrowDown' );
+		await expect( link ).toBeFocused();
+		const focused = await link.evaluate( LOOK );
+		expect( focused.rowOutline.slice( 0, 2 ) ).toEqual( [
+			'solid',
+			'2px',
+		] );
+		await page.keyboard.press( 'ArrowDown' );
+		await expect( button ).toBeFocused();
+		expect( focused ).toEqual( await button.evaluate( LOOK ) );
+
+		const { violations } = await new AxeBuilder( { page } )
+			.include( 'main .wp-block-awt-menu-button' )
+			.analyze();
+		expect( violations ).toEqual( [] );
+	} );
+}

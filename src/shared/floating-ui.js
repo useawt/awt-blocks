@@ -31,9 +31,42 @@ import {
 	computePosition,
 	flip,
 	shift,
+	size,
 	offset,
 	autoUpdate,
 } from '@floating-ui/dom';
+
+/**
+ * Keep a floating list inside the screen: when it is taller than the room
+ * there is, it gets that height and scrolls. The list is `position: fixed`, so
+ * the page cannot scroll to the part that runs off, and an item focused there
+ * could not be seen. A list that fits is left as it is: `overflow` would cut
+ * off a focus ring drawn around its last row.
+ *
+ * @param {HTMLElement} floating
+ * @param {number}      padding  Space to keep from the edge of the screen.
+ * @return {Object} The floating-ui middleware.
+ */
+function fitToScreen( floating, padding ) {
+	// A height the stylesheet already limits it to, read before ours is set.
+	const ownLimit =
+		parseFloat( window.getComputedStyle( floating ).maxHeight ) || Infinity;
+	return size( {
+		padding,
+		apply( { availableHeight } ) {
+			const room = Math.max( 0, Math.floor( availableHeight ) );
+			// Its full height, also while it is limited. Not measured by
+			// taking the limit off, which would lose the scroll position.
+			const full =
+				floating.scrollHeight +
+				floating.offsetHeight -
+				floating.clientHeight;
+			const tooTall = Math.min( full, ownLimit ) > room;
+			floating.style.maxHeight = tooTall ? `${ room }px` : '';
+			floating.style.overflowY = tooTall ? 'auto' : '';
+		},
+	} );
+}
 
 /**
  * Anchor a floating element to a trigger.
@@ -45,6 +78,7 @@ import {
  * @param {number}      [options.offsetPx=8]      Gap between trigger and floating element.
  * @param {boolean}     [options.autoUpdate=true] Reposition on scroll/resize.
  * @param {number}      [options.shiftPadding=8]  Viewport padding for the shift middleware.
+ * @param {boolean}     [options.fitHeight=false] Limit a list to the height there is room for, and let it scroll.
  *
  * @return {{ update: () => Promise<void>, dispose: () => void }} Handle to reposition or tear down the attachment.
  */
@@ -54,12 +88,14 @@ export function attach( trigger, floating, options = {} ) {
 		offsetPx = 8,
 		autoUpdate: live = true,
 		shiftPadding = 8,
+		fitHeight = false,
 	} = options;
 
 	const middleware = [
 		offset( offsetPx ),
 		flip(),
 		shift( { padding: shiftPadding } ),
+		...( fitHeight ? [ fitToScreen( floating, shiftPadding ) ] : [] ),
 	];
 
 	const update = async () => {
@@ -94,6 +130,10 @@ export function attach( trigger, floating, options = {} ) {
 			floating.style.position = '';
 			floating.style.left = '';
 			floating.style.top = '';
+			if ( fitHeight ) {
+				floating.style.maxHeight = '';
+				floating.style.overflowY = '';
+			}
 			delete floating.dataset.placement;
 		},
 	};

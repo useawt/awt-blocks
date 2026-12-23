@@ -215,6 +215,7 @@ function open( parts ) {
 			attach( trigger, listbox, {
 				placement: 'bottom-start',
 				offsetPx: 0,
+				fitHeight: true,
 			} )
 		);
 	}

@@ -93,7 +93,7 @@ const WIDGETS = `
 <!-- /wp:awt/modal -->
 
 <!-- wp:awt/dropdown {"label":"Region"} /-->
-<!-- wp:awt/menu-button {"label":"Actions"} /-->
+<!-- wp:awt/menu-button {"label":"Actions","items":[{"label":"First action","value":"first"},{"label":"Second action","value":"second","disabled":true},{"label":"Read the guide","value":"guide","link":"/guide"}]} /-->
 <!-- wp:awt/toggletip {"label":"Storage limits","ariaLabel":"About storage limits"} /-->
 <!-- wp:awt/inline-set -->
 <!-- wp:awt/tag {"text":"Nightly"} /-->

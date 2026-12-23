@@ -137,8 +137,8 @@ foreach ( $items as $idx => $item ) {
 	$item_link     = isset( $item['link'] ) ? (string) $item['link'] : '';
 	$item_disabled = ! empty( $item['disabled'] );
 
-	// The button is the menu item, since it is what takes focus; the <li> is
-	// only a wrapper. With the role on the <li>, arrowing landed on a plain
+	// The button or link is the menu item, since it is what takes focus; the
+	// <li> is only a wrapper. With the role on the <li>, arrowing landed on a plain
 	// button: "Edit, button" instead of "Edit, menu item, 1 of 3" (reported by
 	// the outside accessibility review, 2026-10-14). A disabled item keeps
 	// focus, as a menu's disabled items should, so it is `aria-disabled`, not
@@ -151,16 +151,19 @@ foreach ( $items as $idx => $item ) {
 		)
 	);
 
-	// `data-link` (when set) tells the view store to navigate the visitor to
-	// that URL on selection — turns the action menu into a navigation menu for
-	// regular sites. `data-value` is still emitted for form/app consumers that
-	// listen for the `awt:menu-select` event.
-	$button_attrs = html_attrs(
+	// An item with a link is a link, so it can be opened in a new tab and its
+	// address read or copied; the browser follows it. It was a button that
+	// view.js sent to the address. `data-value` is for form/app consumers that
+	// listen for the `awt:menu-select` event, which view.js sends for both. A
+	// disabled item goes nowhere, so it stays a button.
+	$item_href    = $item_disabled ? '' : esc_url( $item_link );
+	$item_tag     = $item_href !== '' ? 'a' : 'button';
+	$action_attrs = html_attrs(
 		array(
-			'type'              => 'button',
+			'type'              => $item_tag === 'button' ? 'button' : null,
+			'href'              => $item_href !== '' ? $item_href : null,
 			'class'             => $item_btn_class,
 			'data-value'        => $item_value,
-			'data-link'         => $item_link !== '' ? esc_url( $item_link ) : null,
 			'role'              => 'menuitem',
 			'data-wp-on--click' => $item_disabled ? null : 'actions.selectItem',
 			'tabindex'          => '-1',
@@ -169,7 +172,7 @@ foreach ( $items as $idx => $item ) {
 	);
 
 	$html .= '<li' . $item_attrs . '>';
-	$html .= '<button' . $button_attrs . '>' . wp_kses_post( $item_label ) . '</button>';
+	$html .= '<' . $item_tag . $action_attrs . '>' . wp_kses_post( $item_label ) . '</' . $item_tag . '>';
 	$html .= '</li>';
 }
 $html .= '</ul>';

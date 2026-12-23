@@ -79,9 +79,15 @@ function resolvePlacement( menuEl, alignment ) {
 	return 'bottom-start';
 }
 
+// The focused item is the menu's one Tab stop: a menu too long for the screen
+// scrolls, and a scrolling box needs something in it the keyboard can reach
+// (axe `scrollable-region-focusable`).
 function focusItem( menuEl, index ) {
 	const items = getItems( menuEl );
 	if ( index >= 0 && index < items.length ) {
+		items.forEach( ( item, i ) =>
+			item.setAttribute( 'tabindex', i === index ? '0' : '-1' )
+		);
 		items[ index ].focus();
 	}
 }
@@ -98,6 +104,7 @@ function openMenu( parts, ctx ) {
 			attach( trigger, menu, {
 				placement: resolvePlacement( menu, ctx.menuAlignment ),
 				offsetPx: 4,
+				fitHeight: true,
 			} )
 		);
 	}
@@ -265,8 +272,9 @@ store( 'awt/menu-button', {
 					/* returnFocus */ ! link || opensNewTab || leftHere
 				);
 			}
-			// Navigation menu: send the visitor to the item's link unless a
-			// consumer cancelled the event. The browser follows a real link.
+			// The browser follows a real link. An item drawn as a button with
+			// its address in `data-link`, as this block did before, is sent
+			// there unless a consumer cancelled the event.
 			if ( link && ! href && ! ev.defaultPrevented ) {
 				window.location.assign( link );
 			}
