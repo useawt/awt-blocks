@@ -57,10 +57,12 @@ function applySort( table, key, direction ) {
 		return;
 	}
 	const rows = Array.from( tbody.children );
+	// Any cell of the row with that key: a design system can draw a row's
+	// first cell as a row heading, <th scope="row">.
 	const texts = rows.map(
 		( row ) =>
-			row
-				.querySelector( `td[data-key="${ key }"]` )
+			Array.from( row.cells )
+				.find( ( cell ) => cell.dataset.key === key )
 				?.textContent.trim() || ''
 	);
 	const lang = table.closest( '[lang]' )?.lang || undefined;
@@ -70,12 +72,29 @@ function applySort( table, key, direction ) {
 }
 
 /**
+ * A column's sort button, found by structure rather than by class, since
+ * the classes are the active design system's: the button in the <th> that
+ * carries the column's label.
+ *
+ * @param {HTMLElement} th The column's header cell.
+ * @return {HTMLElement|null} The button.
+ */
+function sortButton( th ) {
+	return (
+		th.querySelector( 'button[data-column-label]' ) ||
+		th.querySelector( 'button' )
+	);
+}
+
+/**
  * Update both DOM ARIA and CSS active-state classes after a sort change.
  *
  * - `aria-sort` on the <th> reflects current state (announced on focus).
  * - `cds--table-sort--active` + `cds--table-sort--descending` on the <button>
  *   drive Carbon's CSS that swaps the unsorted icon for the active icon and
- *   rotates the active icon 180° for descending.
+ *   rotates the active icon 180° for descending. Only on a button with
+ *   Carbon's `cds--table-sort`: another design system styles from
+ *   `aria-sort`.
  * @param {HTMLElement} table     The table element.
  * @param {string}      activeKey Column key of the active sort.
  * @param {string}      direction 'ascending' or 'descending'.
@@ -83,7 +102,10 @@ function applySort( table, key, direction ) {
 function setIndicators( table, activeKey, direction ) {
 	table.querySelectorAll( 'thead th[data-key]' ).forEach( ( th ) => {
 		const isActive = th.dataset.key === activeKey;
-		const btn = th.querySelector( '.cds--table-sort' );
+		const button = sortButton( th );
+		const btn = button?.classList.contains( 'cds--table-sort' )
+			? button
+			: null;
 
 		if ( isActive && direction !== 'none' ) {
 			const ariaSort = direction === 'asc' ? 'ascending' : 'descending';
@@ -121,10 +143,10 @@ function announcementFor( table, key, direction ) {
 	if ( ! key || direction === 'none' ) {
 		return state.sortCleared;
 	}
-	const btn = table.querySelector(
-		`thead th[data-key="${ key }"] .cds--table-sort`
-	);
-	const columnLabel = btn?.dataset.columnLabel || key;
+	const th = Array.from(
+		table.querySelectorAll( 'thead th[data-key]' )
+	).find( ( cell ) => cell.dataset.key === key );
+	const columnLabel = ( th && sortButton( th )?.dataset.columnLabel ) || key;
 	const message =
 		direction === 'asc' ? state.sortedAscending : state.sortedDescending;
 	// A translation may number the placeholder ("%1$s").
@@ -151,7 +173,7 @@ store( 'awt/data-table', {
 	actions: {
 		sortColumn() {
 			// getElement().ref returns the element carrying `data-wp-on--click`
-			// — that's the <button class="cds--table-sort">, NOT the <th>.
+			// — that's the sort <button>, NOT the <th>.
 			// data-key + aria-sort live on the parent <th>; walk up.
 			const btn = getElement().ref;
 			const th = btn.closest( 'th' );

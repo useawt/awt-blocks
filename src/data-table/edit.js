@@ -34,6 +34,12 @@ import { iconMaskImage } from '../shared/icon-picker';
 import PremiumNotice from '../shared/premium-notice';
 import { SOURCE_NOTE_STYLE, useLinkGuard } from '../shared/source-locked';
 import { sanitizeInlineHtml } from '../shared/import-format';
+import classesFor from '../shared/classes-for';
+import {
+	componentOptions,
+	withSavedValue,
+	ComponentNotes,
+} from '../shared/component-settings';
 import { plainText } from './columns';
 import { IMPORT_FORMATS } from './import';
 
@@ -100,6 +106,11 @@ const IMPORT_ERROR = {
 		'awt-blocks'
 	),
 };
+
+const SIZE_OPTIONS = [ 'xs', 'sm', 'md', 'lg', 'xl' ].map( ( v ) => ( {
+	value: v,
+	label: v,
+} ) );
 
 // Boolean cell renderer — mirrors render.php, which emits a Carbon checkmark
 // for truthy values and a dash for everything else. Truthy set matches
@@ -185,11 +196,20 @@ const maskStyle = ( name, colour ) => ( {
  * @param {string}   props.label    "<column>, row <n>", for the button's name.
  * @param {Function} props.onChange Receives 'yes' or 'no'.
  * @param {Function} props.onFocus  Marks the cell as the current one.
+ * @param {string}   props.tagName  The cell's element, td or th.
+ * @param {Object}   props.cell     The cell's attributes.
  */
-const BooleanCell = ( { value, label, onChange, onFocus } ) => {
+const BooleanCell = ( {
+	value,
+	label,
+	onChange,
+	onFocus,
+	tagName: Cell = 'td',
+	cell,
+} ) => {
 	const yes = isTruthy( value );
 	return (
-		<td className="awt-data-table__cell--boolean">
+		<Cell { ...cell }>
 			<Button
 				size="small"
 				aria-pressed={ yes }
@@ -216,7 +236,7 @@ const BooleanCell = ( { value, label, onChange, onFocus } ) => {
 					}
 				/>
 			</Button>
-		</td>
+		</Cell>
 	);
 };
 
@@ -225,12 +245,14 @@ const BooleanCell = ( { value, label, onChange, onFocus } ) => {
  * for screen readers.
  *
  * @param {Object} props
- * @param {*}      props.value The cell's value.
+ * @param {*}      props.value   The cell's value.
+ * @param {string} props.tagName The cell's element, td or th.
+ * @param {Object} props.cell    The cell's attributes.
  */
-const StaticBooleanCell = ( { value } ) => {
+const StaticBooleanCell = ( { value, tagName: Cell = 'td', cell } ) => {
 	const yes = isTruthy( value );
 	return (
-		<td className="awt-data-table__cell--boolean">
+		<Cell { ...cell }>
 			<span
 				aria-hidden="true"
 				style={
@@ -248,7 +270,7 @@ const StaticBooleanCell = ( { value } ) => {
 			<VisuallyHidden>
 				{ yes ? __( 'Yes', 'awt-blocks' ) : __( 'No', 'awt-blocks' ) }
 			</VisuallyHidden>
-		</td>
+		</Cell>
 	);
 };
 
@@ -518,20 +540,105 @@ export default function Edit( {
 	// wrapper competes with the editor's own block-selection focus handling, and
 	// the requirement is about the published page. Do not "restore parity" here
 	// without checking block selection still works.
+	//
+	// The classes are the active design system's, with the variants
+	// render.php passes plus `attributes` (src/shared/classes-for.js). Carbon
+	// gives the caption, head, rows, body and cells none; an empty answer
+	// leaves the class attribute out.
 	const blockProps = useBlockProps( {
-		className: `cds--data-table-container${
-			stickyHeader ? ' cds--data-table-container--sticky-header' : ''
-		}`,
+		className:
+			classesFor( 'data-table', { stickyHeader, attributes } ) ||
+			undefined,
 	} );
-	const tableClasses = [
-		'cds--data-table',
-		`cds--data-table--${ size }`,
-		zebra ? 'cds--data-table--zebra' : '',
-		useStaticWidth ? 'cds--data-table--static' : '',
-		sortable ? 'cds--data-table--sort' : '',
-	]
-		.filter( Boolean )
-		.join( ' ' );
+	const tableClass =
+		classesFor( 'data-table', {
+			element: 'table',
+			size,
+			zebra,
+			useStaticWidth,
+			stickyHeader,
+			sortable,
+			attributes,
+		} ) || undefined;
+	const headerLabelClass =
+		classesFor( 'data-table', {
+			element: 'header-label',
+			sortable,
+			attributes,
+		} ) || undefined;
+	const captionClass =
+		classesFor( 'data-table', { element: 'caption', attributes } ) ||
+		undefined;
+	const headClass =
+		classesFor( 'data-table', { element: 'head', attributes } ) ||
+		undefined;
+	const rowClass =
+		classesFor( 'data-table', { element: 'row', attributes } ) || undefined;
+	const bodyClass =
+		classesFor( 'data-table', { element: 'body', attributes } ) ||
+		undefined;
+	const headerClass = ( h, c ) =>
+		classesFor( 'data-table', {
+			element: 'header',
+			column: h,
+			index: c,
+			attributes,
+		} ) || undefined;
+
+	// Another design system can draw each body row's first cell as a row
+	// heading, <th scope="row">, through `awt.componentPreview`.
+	const preview = applyFilters(
+		'awt.componentPreview',
+		{ rowHeadings: false },
+		{ component: 'data-table', attributes }
+	);
+	const rowHeadings = !! ( preview && preview.rowHeadings );
+	// A body cell's element and attributes: a <td>, or a row heading for the
+	// first cell of a row. `own` is free's own class for the cell.
+	const bodyCell = ( h, c, own ) => {
+		const heading = rowHeadings && c === 0;
+		const classes = heading
+			? classesFor( 'data-table', {
+					element: 'header',
+					column: h,
+					index: c,
+					rowHeading: true,
+					attributes,
+			  } )
+			: classesFor( 'data-table', {
+					element: 'cell',
+					column: h,
+					index: c,
+					attributes,
+			  } );
+		return {
+			tagName: heading ? 'th' : 'td',
+			cell: {
+				className:
+					[ classes, own ].filter( Boolean ).join( ' ' ) || undefined,
+				scope: heading ? 'row' : undefined,
+			},
+		};
+	};
+
+	// The settings this sidebar shows, after the `awt.componentOptions`
+	// filter (src/shared/component-settings.js). `null` leaves a control out.
+	const sizeChoices = componentOptions(
+		'data-table',
+		'size',
+		SIZE_OPTIONS,
+		attributes
+	);
+	const showZebra =
+		componentOptions( 'data-table', 'zebra', true, attributes ) !== null;
+	const showStaticWidth =
+		componentOptions( 'data-table', 'useStaticWidth', true, attributes ) !==
+		null;
+	const showStickyHeader =
+		componentOptions( 'data-table', 'stickyHeader', true, attributes ) !==
+		null;
+	const showSortable =
+		componentOptions( 'data-table', 'sortable', true, attributes ) !== null;
 
 	return (
 		<>
@@ -556,6 +663,11 @@ export default function Edit( {
 					title={ __( 'Data table', 'awt-blocks' ) }
 					initialOpen={ true }
 				>
+					<ComponentNotes
+						component="data-table"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
 					<TextControl
 						label={ __( 'Table caption', 'awt-blocks' ) }
 						help={ __(
@@ -565,42 +677,53 @@ export default function Edit( {
 						value={ caption }
 						onChange={ ( v ) => setAttributes( { caption: v } ) }
 					/>
-					<SelectControl
-						label={ __( 'Size', 'awt-blocks' ) }
-						value={ size }
-						options={ [ 'xs', 'sm', 'md', 'lg', 'xl' ].map(
-							( v ) => ( {
-								value: v,
-								label: v,
-							} )
-						) }
-						onChange={ ( v ) => setAttributes( { size: v } ) }
-					/>
-					<ToggleControl
-						label={ __( 'Striped rows', 'awt-blocks' ) }
-						checked={ zebra }
-						onChange={ ( v ) => setAttributes( { zebra: v } ) }
-					/>
-					<ToggleControl
-						label={ __( 'Fit width to content', 'awt-blocks' ) }
-						checked={ useStaticWidth }
-						onChange={ ( v ) =>
-							setAttributes( { useStaticWidth: v } )
-						}
-					/>
-					<ToggleControl
-						label={ __( 'Sticky header', 'awt-blocks' ) }
-						checked={ stickyHeader }
-						onChange={ ( v ) =>
-							setAttributes( { stickyHeader: v } )
-						}
-					/>
-					<ToggleControl
-						label={ __( 'Sortable columns', 'awt-blocks' ) }
-						checked={ sortable }
-						onChange={ ( v ) => setAttributes( { sortable: v } ) }
-					/>
-					{ sortable && (
+					{ sizeChoices && (
+						<SelectControl
+							label={ __( 'Size', 'awt-blocks' ) }
+							value={ size }
+							options={ withSavedValue(
+								sizeChoices,
+								size,
+								SIZE_OPTIONS
+							) }
+							onChange={ ( v ) => setAttributes( { size: v } ) }
+						/>
+					) }
+					{ showZebra && (
+						<ToggleControl
+							label={ __( 'Striped rows', 'awt-blocks' ) }
+							checked={ zebra }
+							onChange={ ( v ) => setAttributes( { zebra: v } ) }
+						/>
+					) }
+					{ showStaticWidth && (
+						<ToggleControl
+							label={ __( 'Fit width to content', 'awt-blocks' ) }
+							checked={ useStaticWidth }
+							onChange={ ( v ) =>
+								setAttributes( { useStaticWidth: v } )
+							}
+						/>
+					) }
+					{ showStickyHeader && (
+						<ToggleControl
+							label={ __( 'Sticky header', 'awt-blocks' ) }
+							checked={ stickyHeader }
+							onChange={ ( v ) =>
+								setAttributes( { stickyHeader: v } )
+							}
+						/>
+					) }
+					{ showSortable && (
+						<ToggleControl
+							label={ __( 'Sortable columns', 'awt-blocks' ) }
+							checked={ sortable }
+							onChange={ ( v ) =>
+								setAttributes( { sortable: v } )
+							}
+						/>
+					) }
+					{ showSortable && sortable && (
 						<>
 							<SelectControl
 								label={ __(
@@ -732,7 +855,7 @@ export default function Edit( {
 				{ /* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- catches link clicks, which Enter on a link also fires. */ }
 				<table
 					ref={ tableRef }
-					className={ tableClasses }
+					className={ tableClass }
 					onClick={ sourceNote ? guardLinks : undefined }
 					onFocus={ holdWidths }
 					onBlur={ releaseWidths }
@@ -742,9 +865,13 @@ export default function Edit( {
 							: undefined
 					}
 				>
-					{ caption && <caption>{ caption }</caption> }
-					<thead>
-						<tr>
+					{ caption && (
+						<caption className={ captionClass }>
+							{ caption }
+						</caption>
+					) }
+					<thead className={ headClass }>
+						<tr className={ rowClass }>
 							{ headers.map( ( h, c ) => (
 								// Carbon's label span, as render.php writes it, so the
 								// XL-size `.cds--table-header-label{display:block}` rule
@@ -752,6 +879,7 @@ export default function Edit( {
 								<th
 									key={ h.key }
 									scope="col"
+									className={ headerClass( h, c ) }
 									style={
 										heldWidths?.columns[ c ]
 											? {
@@ -766,7 +894,7 @@ export default function Edit( {
 									{ sourceNote ? (
 										<RichText.Content
 											tagName="span"
-											className="cds--table-header-label"
+											className={ headerLabelClass }
 											value={ sanitizeInlineHtml(
 												h.text || ''
 											) }
@@ -775,7 +903,7 @@ export default function Edit( {
 										<RichText
 											identifier={ `headers.${ c }.text` }
 											tagName="span"
-											className="cds--table-header-label"
+											className={ headerLabelClass }
 											value={ h.text || '' }
 											onChange={ ( v ) =>
 												setHeading( c, v )
@@ -809,29 +937,42 @@ export default function Edit( {
 							) ) }
 						</tr>
 					</thead>
-					<tbody>
+					<tbody className={ bodyClass }>
 						{ shownRows.map( ( r, i ) => (
-							<tr key={ i }>
+							<tr key={ i } className={ rowClass }>
 								{ headers.map( ( h, c ) => {
+									const boolean = h.cellType === 'boolean';
+									const { tagName: Cell, cell } = bodyCell(
+										h,
+										c,
+										boolean
+											? 'awt-data-table__cell--boolean'
+											: ''
+									);
 									if ( sourceNote ) {
-										return h.cellType === 'boolean' ? (
+										return boolean ? (
 											<StaticBooleanCell
 												key={ h.key }
 												value={ r[ h.key ] }
+												tagName={ Cell }
+												cell={ cell }
 											/>
 										) : (
 											<RichText.Content
 												key={ h.key }
-												tagName="td"
+												tagName={ Cell }
+												{ ...cell }
 												value={ String(
 													r[ h.key ] ?? ''
 												) }
 											/>
 										);
 									}
-									return h.cellType === 'boolean' ? (
+									return boolean ? (
 										<BooleanCell
 											key={ h.key }
+											tagName={ Cell }
+											cell={ cell }
 											value={ r[ h.key ] }
 											label={ cellLabel( h, c, i ) }
 											onChange={ ( v ) =>
@@ -843,8 +984,9 @@ export default function Edit( {
 										/>
 									) : (
 										// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- a mouse shortcut to the text box inside, which Tab reaches.
-										<td
+										<Cell
 											key={ h.key }
+											{ ...cell }
 											onClick={ focusCellText }
 										>
 											<RichText
@@ -870,7 +1012,7 @@ export default function Edit( {
 													} )
 												}
 											/>
-										</td>
+										</Cell>
 									);
 								} ) }
 							</tr>

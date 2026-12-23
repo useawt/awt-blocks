@@ -169,6 +169,11 @@ $sort_flex_class       = $ds ? $ds->classes_for( 'data-table', array( 'element' 
 $header_label_class    = $ds ? $ds->classes_for( 'data-table', array( 'element' => 'header-label' ) ) : 'cds--table-header-label';
 $visually_hidden_class = $ds ? $ds->classes_for( 'data-table', array( 'element' => 'visually-hidden' ) ) : 'cds--visually-hidden';
 
+// An empty class answer leaves the class attribute out.
+$class_attr = static function ( string $classes ): string {
+	return $classes !== '' ? ' class="' . esc_attr( $classes ) . '"' : '';
+};
+
 $headers_html = '';
 foreach ( $headers as $h ) {
 	if ( ! is_array( $h ) ) {
@@ -185,18 +190,18 @@ foreach ( $headers as $h ) {
 		// in its column (reported by the outside accessibility review,
 		// 2026-10-15).
 		$headers_html .= sprintf(
-			'<th scope="col" data-key="%1$s" aria-sort="none"><button type="button" class="%6$s" data-wp-on--click="actions.sortColumn" data-column-label="%4$s"><span class="%7$s"><span class="%8$s">%2$s</span>%3$s%5$s</span></button></th>',
+			'<th scope="col" data-key="%1$s" aria-sort="none"><button type="button"%6$s data-wp-on--click="actions.sortColumn" data-column-label="%4$s"><span%7$s><span%8$s>%2$s</span>%3$s%5$s</span></button></th>',
 			esc_attr( $key ),
 			kses_inline( $text ),
 			$sort_icon_unsorted,
 			esc_attr( wp_strip_all_tags( $text ) ),
 			$sort_icon_active,
-			esc_attr( $sort_btn_class ),
-			esc_attr( $sort_flex_class ),
-			esc_attr( $header_label_class )
+			$class_attr( $sort_btn_class ),
+			$class_attr( $sort_flex_class ),
+			$class_attr( $header_label_class )
 		);
 	} else {
-		$headers_html .= sprintf( '<th scope="col" data-key="%1$s"><span class="%3$s">%2$s</span></th>', esc_attr( $key ), kses_inline( $text ), esc_attr( $header_label_class ) );
+		$headers_html .= sprintf( '<th scope="col" data-key="%1$s"><span%3$s>%2$s</span></th>', esc_attr( $key ), kses_inline( $text ), $class_attr( $header_label_class ) );
 	}
 }
 
@@ -235,11 +240,11 @@ foreach ( $rows as $row ) {
 				? $check_svg
 				: '<svg class="awt-data-table__not-included" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 15H24V17H8z"/></svg>';
 			$rows_html     .= sprintf(
-				'<td data-key="%1$s" class="awt-data-table__cell--boolean"><span class="%4$s">%2$s</span>%3$s</td>',
+				'<td data-key="%1$s" class="awt-data-table__cell--boolean"><span%4$s>%2$s</span>%3$s</td>',
 				esc_attr( $key ),
 				esc_html( $label ),
 				$content,
-				esc_attr( $visually_hidden_class )
+				$class_attr( $visually_hidden_class )
 			);
 			continue;
 		}
@@ -256,7 +261,7 @@ foreach ( $rows as $row ) {
 ob_start();
 ?>
 <div <?php echo $wrapper_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() output is pre-escaped by core. ?>>
-	<table class="<?php echo esc_attr( $table_class ); ?>">
+	<table<?php echo $class_attr( $table_class ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by $class_attr() with esc_attr(). ?>>
 		<?php
 		if ( $caption !== '' ) :
 			?>
@@ -272,7 +277,7 @@ ob_start();
 				// on the <th> tells SRs the current state, but doesn't announce
 				// CHANGES — the live region fills that gap.
 		?>
-		<div class="awt-data-table__sort-announce <?php echo esc_attr( $visually_hidden_class ); ?>" aria-live="polite" aria-atomic="true" data-wp-text="context.sortAnnouncement"></div>
+		<div class="<?php echo esc_attr( trim( 'awt-data-table__sort-announce ' . $visually_hidden_class ) ); ?>" aria-live="polite" aria-atomic="true" data-wp-text="context.sortAnnouncement"></div>
 	<?php endif; ?>
 </div>
 <?php

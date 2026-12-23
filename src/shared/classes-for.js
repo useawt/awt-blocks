@@ -647,9 +647,54 @@ function carbonPagination( v ) {
 	}
 }
 
+/**
+ * Carbon's Data table classes, as `classes_data_table()` in carbon.php. The
+ * caption, head, row, header, body and cell get none from Carbon; another
+ * design system can answer for them. Editor calls add `attributes`, and the
+ * header and cell calls the column (`column`, the object from `headers`)
+ * and its `index`; a header drawn as a row heading adds `rowHeading`.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonDataTable( v ) {
+	switch ( v.element ) {
+		case 'table':
+			return [
+				'cds--data-table',
+				`cds--data-table--${ v.size ?? 'md' }`,
+				v.zebra ? 'cds--data-table--zebra' : null,
+				v.useStaticWidth ? 'cds--data-table--static' : null,
+				v.sortable ? 'cds--data-table--sort' : null,
+			]
+				.filter( Boolean )
+				.join( ' ' );
+		case 'sort-btn':
+			return 'cds--table-sort';
+		case 'sort-flex':
+			return 'cds--table-sort__flex';
+		case 'header-label':
+			return 'cds--table-header-label';
+		case 'visually-hidden':
+			return 'cds--visually-hidden';
+		case 'caption':
+		case 'head':
+		case 'row':
+		case 'header':
+		case 'body':
+		case 'cell':
+			return '';
+		default:
+			return v.stickyHeader
+				? 'cds--data-table-container cds--data-table-container--sticky-header'
+				: 'cds--data-table-container';
+	}
+}
+
 const CARBON = {
 	accordion: carbonAccordion,
 	breadcrumb: carbonBreadcrumb,
+	'data-table': carbonDataTable,
 	notification: carbonNotification,
 	pagination: carbonPagination,
 	button: carbonButton,
