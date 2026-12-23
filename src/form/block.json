@@ -51,6 +51,10 @@
 			"type": "string",
 			"default": ""
 		},
+		"level": {
+			"type": "string",
+			"default": "2"
+		},
 		"checkFields": {
 			"type": "boolean",
 			"default": true

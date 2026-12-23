@@ -13,7 +13,21 @@ import {
 import { applyFilters } from '@wordpress/hooks';
 import PremiumNotice from '../shared/premium-notice';
 import classesFor from '../shared/classes-for';
-import { ComponentNotes } from '../shared/component-settings';
+import {
+	componentOptions,
+	withSavedValue,
+	ComponentNotes,
+} from '../shared/component-settings';
+
+// The Legend's heading level. h2 by default; under a section with its own
+// h2, the form's title belongs a level below it.
+const LEVEL_OPTIONS = [
+	{ value: '2', label: __( 'Heading 2 (default)', 'awt-blocks' ) },
+	{ value: '3', label: __( 'Heading 3', 'awt-blocks' ) },
+	{ value: '4', label: __( 'Heading 4', 'awt-blocks' ) },
+	{ value: '5', label: __( 'Heading 5', 'awt-blocks' ) },
+	{ value: '6', label: __( 'Heading 6', 'awt-blocks' ) },
+];
 
 const METHOD_OPTIONS = [
 	{ label: 'POST', value: 'post' },
@@ -54,7 +68,16 @@ export default function Edit( { attributes, setAttributes } ) {
 		ariaLabel,
 		legend,
 		description,
+		level,
 	} = attributes;
+	// render.php prints h2 for any level it does not know.
+	const TitleTag = /^[2-6]$/.test( String( level ) ) ? `h${ level }` : 'h2';
+	const levelChoices = componentOptions(
+		'form',
+		'level',
+		LEVEL_OPTIONS,
+		attributes
+	);
 	// The classes are the active design system's, as render.php asks
 	// `classes_for()` (src/shared/classes-for.js), with the block's
 	// attributes. An empty answer leaves the class attribute out.
@@ -78,7 +101,9 @@ export default function Edit( { attributes, setAttributes } ) {
 	// there is one, then the fields. Another design system can arrange the
 	// same parts differently through `awt.componentPreview`.
 	const parts = {
-		title: legend ? <h2 className={ titleClass }>{ legend }</h2> : null,
+		title: legend ? (
+			<TitleTag className={ titleClass }>{ legend }</TitleTag>
+		) : null,
 		description: description ? (
 			<p className={ descriptionClass }>{ description }</p>
 		) : null,
@@ -177,6 +202,18 @@ export default function Edit( { attributes, setAttributes } ) {
 							'awt-blocks'
 						) }
 					/>
+					{ levelChoices && (
+						<SelectControl
+							label={ __( 'Legend heading level', 'awt-blocks' ) }
+							value={ level }
+							options={ withSavedValue(
+								levelChoices,
+								level,
+								LEVEL_OPTIONS
+							) }
+							onChange={ ( v ) => setAttributes( { level: v } ) }
+						/>
+					) }
 					<TextControl
 						label={ __( 'Description', 'awt-blocks' ) }
 						value={ description }

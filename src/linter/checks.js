@@ -328,8 +328,9 @@ function collectHeadings( blocks ) {
 				level: /^[2-6]$/.test( level ) ? Number( level ) : 3,
 			} );
 		}
-		// Fixed levels, printed only when the text is there: the pricing tile's
-		// tier name is an <h3>, the form's title an <h2>.
+		// Printed only when the text is there: the pricing tile's tier name is
+		// an <h3>; the form's title is its Legend heading level (`level`,
+		// default "2"; render.php prints h2 for anything else).
 		if (
 			b.name === 'awt/pricing-tile' &&
 			attr( b, 'tierName', 'Essentials' ) !== ''
@@ -337,7 +338,11 @@ function collectHeadings( blocks ) {
 			hs.push( { clientId: b.clientId, level: 3 } );
 		}
 		if ( b.name === 'awt/form' && attr( b, 'legend', '' ) !== '' ) {
-			hs.push( { clientId: b.clientId, level: 2 } );
+			const level = String( attr( b, 'level', '2' ) );
+			hs.push( {
+				clientId: b.clientId,
+				level: /^[2-6]$/.test( level ) ? Number( level ) : 2,
+			} );
 		}
 	}
 	return hs;

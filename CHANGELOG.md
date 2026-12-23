@@ -18,6 +18,10 @@
 - Two side navigations on one page no longer share an ID.
 - A disabled Link block can no longer be reached with the Tab key or followed.
 
+### [New]
+
+- The Form block's Legend has a heading level setting.
+
 ### [Improvement]
 
 - The Footer section block no longer shows an Icon setting, which had no effect.

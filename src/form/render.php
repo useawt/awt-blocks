@@ -20,6 +20,9 @@ $novalidate  = ! empty( $attributes['novalidate'] );
 $aria_label  = isset( $attributes['ariaLabel'] ) ? (string) $attributes['ariaLabel'] : '';
 $legend      = isset( $attributes['legend'] ) ? (string) $attributes['legend'] : '';
 $description = isset( $attributes['description'] ) ? (string) $attributes['description'] : '';
+$level       = isset( $attributes['level'] ) ? (string) $attributes['level'] : '2';
+// The Legend's heading level, 2 to 6; anything else is the default h2.
+$title_tag = in_array( $level, array( '2', '3', '4', '5', '6' ), true ) ? 'h' . $level : 'h2';
 
 $ds = function_exists( '\AWT\Theme\DesignSystem\get_active' ) ? \AWT\Theme\DesignSystem\get_active() : null;
 
@@ -49,7 +52,7 @@ $html = '<form ' . $wrapper_attrs . $form_attrs . '>';
 if ( $legend !== '' || $description !== '' ) {
 	$html .= '<div' . $class_attr( $form_header_class ) . '>';
 	if ( $legend !== '' ) {
-		$html .= '<h2' . $class_attr( $form_title_class ) . '>' . wp_kses_post( $legend ) . '</h2>';
+		$html .= '<' . $title_tag . $class_attr( $form_title_class ) . '>' . wp_kses_post( $legend ) . '</' . $title_tag . '>';
 	}
 	if ( $description !== '' ) {
 		$html .= '<p' . $class_attr( $form_desc_class ) . '>' . wp_kses_post( $description ) . '</p>';

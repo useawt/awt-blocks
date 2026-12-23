@@ -251,6 +251,25 @@ describe( '#2 heading-level skips (Warning)', () => {
 		);
 		expect( has( untitled, 2 ) ).toBe( false );
 	} );
+	test( 'a form title takes its Legend heading level', () => {
+		const underSection = runChecks(
+			[
+				B( 'core/heading', { level: 2 } ),
+				B( 'awt/form', { legend: 'Contact us', level: '3' } ),
+				B( 'core/heading', { level: 4 } ),
+			],
+			ctx()
+		);
+		expect( has( underSection, 2 ) ).toBe( false );
+		const skipped = runChecks(
+			[
+				B( 'core/heading', { level: 2 } ),
+				B( 'awt/form', { legend: 'Contact us', level: '5' } ),
+			],
+			ctx()
+		);
+		expect( has( skipped, 2 ) ).toBe( true );
+	} );
 } );
 
 describe( '#5 non-descriptive link text (Warning)', () => {
