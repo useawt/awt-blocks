@@ -28,6 +28,11 @@ $form_header_class = $ds ? $ds->classes_for( 'form', array( 'element' => 'header
 $form_title_class  = $ds ? $ds->classes_for( 'form', array( 'element' => 'title' ) ) : 'cds--form__title';
 $form_desc_class   = $ds ? $ds->classes_for( 'form', array( 'element' => 'description' ) ) : 'cds--form__description';
 
+// An empty class answer leaves the class attribute out.
+$class_attr = static function ( string $classes ): string {
+	return $classes !== '' ? ' class="' . esc_attr( $classes ) . '"' : '';
+};
+
 $wrapper_attrs = get_block_wrapper_attributes( array( 'class' => $form_root_class ) );
 
 $form_attrs = html_attrs(
@@ -42,12 +47,12 @@ $form_attrs = html_attrs(
 
 $html = '<form ' . $wrapper_attrs . $form_attrs . '>';
 if ( $legend !== '' || $description !== '' ) {
-	$html .= '<div class="' . esc_attr( $form_header_class ) . '">';
+	$html .= '<div' . $class_attr( $form_header_class ) . '>';
 	if ( $legend !== '' ) {
-		$html .= '<h2 class="' . esc_attr( $form_title_class ) . '">' . wp_kses_post( $legend ) . '</h2>';
+		$html .= '<h2' . $class_attr( $form_title_class ) . '>' . wp_kses_post( $legend ) . '</h2>';
 	}
 	if ( $description !== '' ) {
-		$html .= '<p class="' . esc_attr( $form_desc_class ) . '">' . wp_kses_post( $description ) . '</p>';
+		$html .= '<p' . $class_attr( $form_desc_class ) . '>' . wp_kses_post( $description ) . '</p>';
 	}
 	$html .= '</div>';
 }

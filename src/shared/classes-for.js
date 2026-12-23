@@ -691,10 +691,30 @@ function carbonDataTable( v ) {
 	}
 }
 
+/**
+ * Carbon's Form classes, as `classes_form()` in carbon.php.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonForm( v ) {
+	switch ( v.element ) {
+		case 'header':
+			return 'cds--form__header';
+		case 'title':
+			return 'cds--form__title';
+		case 'description':
+			return 'cds--form__description';
+		default:
+			return 'cds--form';
+	}
+}
+
 const CARBON = {
 	accordion: carbonAccordion,
 	breadcrumb: carbonBreadcrumb,
 	'data-table': carbonDataTable,
+	form: carbonForm,
 	notification: carbonNotification,
 	pagination: carbonPagination,
 	button: carbonButton,

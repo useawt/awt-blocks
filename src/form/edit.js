@@ -10,7 +10,10 @@ import {
 	SelectControl,
 	ToggleControl,
 } from '@wordpress/components';
+import { applyFilters } from '@wordpress/hooks';
 import PremiumNotice from '../shared/premium-notice';
+import classesFor from '../shared/classes-for';
+import { ComponentNotes } from '../shared/component-settings';
 
 const METHOD_OPTIONS = [
 	{ label: 'POST', value: 'post' },
@@ -52,16 +55,65 @@ export default function Edit( { attributes, setAttributes } ) {
 		legend,
 		description,
 	} = attributes;
-	const blockProps = useBlockProps( { className: 'cds--form' } );
+	// The classes are the active design system's, as render.php asks
+	// `classes_for()` (src/shared/classes-for.js), with the block's
+	// attributes. An empty answer leaves the class attribute out.
+	const blockProps = useBlockProps( {
+		className: classesFor( 'form', { attributes } ) || undefined,
+	} );
+	const headerClass =
+		classesFor( 'form', { element: 'header', attributes } ) || undefined;
+	const titleClass =
+		classesFor( 'form', { element: 'title', attributes } ) || undefined;
+	const descriptionClass =
+		classesFor( 'form', { element: 'description', attributes } ) ||
+		undefined;
 	const innerProps = useInnerBlocksProps(
 		{},
 		{ allowedBlocks: ALLOWED, template: TEMPLATE, orientation: 'vertical' }
 	);
 
+	// The preview's parts, each null when not drawn, and free's own
+	// arrangement of them: the header around the title and description when
+	// there is one, then the fields. Another design system can arrange the
+	// same parts differently through `awt.componentPreview`.
+	const parts = {
+		title: legend ? <h2 className={ titleClass }>{ legend }</h2> : null,
+		description: description ? (
+			<p className={ descriptionClass }>{ description }</p>
+		) : null,
+		fields: <div { ...innerProps } />,
+	};
+	const ownLayout = ( p ) => (
+		<>
+			{ ( p.title || p.description ) && (
+				<div className={ headerClass }>
+					{ p.title }
+					{ p.description }
+				</div>
+			) }
+			{ p.fields }
+		</>
+	);
+	const preview = applyFilters(
+		'awt.componentPreview',
+		{ layout: ownLayout },
+		{ component: 'form', attributes }
+	);
+	const layout =
+		preview && typeof preview.layout === 'function'
+			? preview.layout
+			: ownLayout;
+
 	return (
 		<>
 			<InspectorControls>
 				<PanelBody title={ __( 'Form', 'awt-blocks' ) }>
+					<ComponentNotes
+						component="form"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
 					<TextControl
 						label={ __( 'Action URL', 'awt-blocks' ) }
 						value={ action }
@@ -135,19 +187,7 @@ export default function Edit( { attributes, setAttributes } ) {
 				</PanelBody>
 			</InspectorControls>
 			<form { ...blockProps } onSubmit={ ( e ) => e.preventDefault() }>
-				{ ( legend || description ) && (
-					<div className="cds--form__header">
-						{ legend && (
-							<h2 className="cds--form__title">{ legend }</h2>
-						) }
-						{ description && (
-							<p className="cds--form__description">
-								{ description }
-							</p>
-						) }
-					</div>
-				) }
-				<div { ...innerProps } />
+				{ layout( parts ) }
 			</form>
 		</>
 	);
