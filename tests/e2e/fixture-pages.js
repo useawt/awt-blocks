@@ -274,10 +274,19 @@ const CONTENT = `
 <!-- wp:paragraph --><p>A paragraph directly after the list, which must not touch it.</p><!-- /wp:paragraph -->
 <!-- wp:preformatted --><pre class="wp-block-preformatted">Preformatted text in the flow.</pre><!-- /wp:preformatted -->
 <!-- wp:paragraph --><p>A paragraph directly after the preformatted block.</p><!-- /wp:paragraph -->
+<!-- wp:code --><pre class="wp-block-code"><code>first line
+second line</code></pre><!-- /wp:code -->
+<!-- wp:verse --><pre class="wp-block-verse">A line of verse
+and the next one</pre><!-- /wp:verse -->
+<!-- wp:awt/code-snippet {"code":"npm run build","variant":"inline"} /-->
 
 <!-- wp:awt/pricing-tile {"tierName":"Essentials","price":"0","pricePeriod":"forever","description":"The full component set.","ctaText":"Get started"} /-->
 <!-- wp:awt/pagination {"totalPages":5,"currentPage":2,"baseUrl":"/docs"} /-->
 <!-- /wp:awt/section -->
+
+<!-- An inline snippet straight in the page, where the theme draws its chip
+     with a pseudo-element. -->
+<!-- wp:awt/code-snippet {"code":"npm run test","variant":"inline"} /-->
 
 <!-- A hero in the current format, with a tag above its heading. The hero took
      no tag at first, so typing /tag inside one offered nothing. -->

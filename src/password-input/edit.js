@@ -125,7 +125,9 @@ export default function Edit( {
 				className={ classesFor( 'password-input', {
 					element: 'toggle',
 				} ) }
-				aria-label={ showLabel }
+				aria-label={
+					showLabel.trim() || __( 'Show password', 'awt-blocks' )
+				}
 				disabled={ disabled }
 				onClick={ ( e ) => e.preventDefault() }
 			>
@@ -277,11 +279,13 @@ export default function Edit( {
 					<TextControl
 						label={ __( 'Show-password label', 'awt-blocks' ) }
 						value={ showLabel }
+						placeholder={ __( 'Show password', 'awt-blocks' ) }
 						onChange={ ( v ) => setAttributes( { showLabel: v } ) }
 					/>
 					<TextControl
 						label={ __( 'Hide-password label', 'awt-blocks' ) }
 						value={ hidePasswordLabel }
+						placeholder={ __( 'Hide password', 'awt-blocks' ) }
 						onChange={ ( v ) =>
 							setAttributes( { hidePasswordLabel: v } )
 						}

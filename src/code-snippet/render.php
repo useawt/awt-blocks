@@ -10,16 +10,18 @@
 declare( strict_types = 1 );
 
 use function AWT\Blocks\Render\icon;
+use function AWT\Blocks\Render\text_or;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$variant       = isset( $attributes['variant'] ) ? (string) $attributes['variant'] : 'multi';
-$code          = isset( $attributes['code'] ) ? (string) $attributes['code'] : '';
-$language      = isset( $attributes['language'] ) ? (string) $attributes['language'] : '';
-$copy_label    = isset( $attributes['copyLabel'] ) ? (string) $attributes['copyLabel'] : __( 'Copy', 'awt-blocks' );
-$copied_label  = isset( $attributes['copiedLabel'] ) ? (string) $attributes['copiedLabel'] : __( 'Copied', 'awt-blocks' );
+$variant  = isset( $attributes['variant'] ) ? (string) $attributes['variant'] : 'multi';
+$code     = isset( $attributes['code'] ) ? (string) $attributes['code'] : '';
+$language = isset( $attributes['language'] ) ? (string) $attributes['language'] : '';
+// An emptied label keeps its default, so the button always has a name.
+$copy_label    = text_or( (string) ( $attributes['copyLabel'] ?? '' ), __( 'Copy', 'awt-blocks' ) );
+$copied_label  = text_or( (string) ( $attributes['copiedLabel'] ?? '' ), __( 'Copied', 'awt-blocks' ) );
 $hide_copy_btn = ! empty( $attributes['hideCopyBtn'] );
 
 $ds = function_exists( '\AWT\Theme\DesignSystem\get_active' ) ? \AWT\Theme\DesignSystem\get_active() : null;

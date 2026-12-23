@@ -80,6 +80,8 @@ class Test_Starts_Empty extends WP_UnitTestCase {
 			'select'     => array( '<!-- wp:awt/select {"label":""} /-->', 'Select' ),
 			'dropdown'   => array( '<!-- wp:awt/dropdown {"label":""} /-->', 'Dropdown' ),
 			'modal'      => array( '<!-- wp:awt/modal {"heading":""} /-->', 'Modal heading' ),
+			'password'   => array( '<!-- wp:awt/password-input {"label":""} /-->', 'Password' ),
+			'radio'      => array( '<!-- wp:awt/radio-button {"label":""} /-->', 'Option' ),
 		);
 	}
 
@@ -93,6 +95,40 @@ class Test_Starts_Empty extends WP_UnitTestCase {
 	 */
 	public function test_blank_label_keeps_a_name( string $markup, string $name ) {
 		$this->assertMatchesRegularExpression( '/>\s*' . preg_quote( $name, '/' ) . '\s*</', do_blocks( $markup ) );
+	}
+
+	/**
+	 * Buttons named by a label in the settings: the name is easy to empty and
+	 * nothing in the editor shows that it is gone.
+	 *
+	 * @return array[] Data-provider shape: [ block markup, what it prints ].
+	 */
+	public function button_keeps_a_name(): array {
+		return array(
+			'snippet copy'         => array( '<!-- wp:awt/code-snippet {"copyLabel":""} /-->', 'aria-label="Copy"' ),
+			'snippet copy, spaces' => array( '<!-- wp:awt/code-snippet {"copyLabel":"  ","variant":"inline"} /-->', 'aria-label="Copy"' ),
+			'snippet copied'       => array( '<!-- wp:awt/code-snippet {"copiedLabel":""} /-->', '>Copied</span>' ),
+			'snippet copied, said' => array( '<!-- wp:awt/code-snippet {"copiedLabel":""} /-->', '&quot;copiedLabel&quot;:&quot;Copied&quot;' ),
+			'password show'        => array( '<!-- wp:awt/password-input {"showLabel":""} /-->', 'aria-label="Show password"' ),
+			'password hide'        => array( '<!-- wp:awt/password-input {"hidePasswordLabel":""} /-->', 'Hide password' ),
+			'scheme, icon'         => array( '<!-- wp:awt/color-scheme-toggle {"darkLabel":""} /-->', 'aria-label="Dark mode"' ),
+			'scheme, label'        => array( '<!-- wp:awt/color-scheme-toggle {"kind":"with-label","darkLabel":""} /-->', '>Dark mode</span>' ),
+			'scheme, light'        => array( '<!-- wp:awt/color-scheme-toggle {"kind":"segmented","lightLabel":""} /-->', '>Light mode</button>' ),
+			'scheme, auto'         => array( '<!-- wp:awt/color-scheme-toggle {"kind":"segmented","autoLabel":""} /-->', '>System setting</button>' ),
+			'scheme, dark'         => array( '<!-- wp:awt/color-scheme-toggle {"kind":"segmented","darkLabel":""} /-->', '>Dark mode</button>' ),
+		);
+	}
+
+	/**
+	 * An emptied label falls back to the button's default name.
+	 *
+	 * @dataProvider button_keeps_a_name
+	 *
+	 * @param string $markup   Block markup.
+	 * @param string $expected What the page prints.
+	 */
+	public function test_blank_button_label_keeps_the_default( string $markup, string $expected ) {
+		$this->assertStringContainsString( $expected, do_blocks( $markup ) );
 	}
 
 	/**

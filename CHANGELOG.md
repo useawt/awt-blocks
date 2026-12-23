@@ -18,6 +18,9 @@
 - Two side navigations on one page no longer share an ID.
 - A disabled Link block can no longer be reached with the Tab key or followed.
 - Code snippets that scroll have their own numbered names when a page has more than one.
+- The Code snippet's copy button, the Password input's show button and the Color scheme toggle keep
+  their default names when the label setting is empty.
+- Password input and Radio button keep their default label when the label is empty.
 
 ### [New]
 

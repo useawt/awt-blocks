@@ -47,6 +47,9 @@ export default function Edit( { attributes, setAttributes } ) {
 	const { variant, code, language, copyLabel, copiedLabel, hideCopyBtn } =
 		attributes;
 	const isInline = variant === 'inline';
+	// An emptied label keeps its default, as on the page.
+	const copyDefault = __( 'Copy', 'awt-blocks' );
+	const copiedDefault = __( 'Copied', 'awt-blocks' );
 
 	// The variants this sidebar offers, after `awt.componentOptions`
 	// (src/shared/component-settings.js); `null` leaves the control out.
@@ -85,14 +88,14 @@ export default function Edit( { attributes, setAttributes } ) {
 			<button
 				type="button"
 				className={ copyClasses || undefined }
-				aria-label={ copyLabel }
+				aria-label={ copyLabel.trim() || copyDefault }
 				onClick={ ( e ) => e.preventDefault() }
 			>
 				<CopyIcon />
 			</button>
 			<span className="cds--popover" aria-hidden="true">
 				<span className="cds--popover-content cds--tooltip-content">
-					{ copiedLabel }
+					{ copiedLabel.trim() || copiedDefault }
 				</span>
 				<span className="cds--popover-caret" />
 			</span>
@@ -183,6 +186,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					<TextControl
 						label={ __( 'Copy button label', 'awt-blocks' ) }
 						value={ copyLabel }
+						placeholder={ copyDefault }
 						onChange={ ( v ) => setAttributes( { copyLabel: v } ) }
 					/>
 					<TextControl
@@ -191,6 +195,7 @@ export default function Edit( { attributes, setAttributes } ) {
 							'awt-blocks'
 						) }
 						value={ copiedLabel }
+						placeholder={ copiedDefault }
 						onChange={ ( v ) =>
 							setAttributes( { copiedLabel: v } )
 						}

@@ -74,6 +74,13 @@ const classByKind = ( kind ) =>
 export default function Edit( { attributes, setAttributes } ) {
 	const { kind, lightLabel, darkLabel, autoLabel } = attributes;
 	const isSegmented = kind === 'segmented';
+	// An emptied label keeps its default, as on the page.
+	const lightDefault = __( 'Light mode', 'awt-blocks' );
+	const darkDefault = __( 'Dark mode', 'awt-blocks' );
+	const autoDefault = __( 'System setting', 'awt-blocks' );
+	const lightName = lightLabel.trim() || lightDefault;
+	const darkName = darkLabel.trim() || darkDefault;
+	const autoName = autoLabel.trim() || autoDefault;
 
 	const blockProps = useBlockProps( {
 		className: classByKind( kind ),
@@ -114,12 +121,14 @@ export default function Edit( { attributes, setAttributes } ) {
 					<TextControl
 						label={ __( 'Light mode label', 'awt-blocks' ) }
 						value={ lightLabel }
+						placeholder={ lightDefault }
 						onChange={ ( v ) => setAttributes( { lightLabel: v } ) }
 					/>
 					{ isSegmented && (
 						<TextControl
 							label={ __( 'Auto mode label', 'awt-blocks' ) }
 							value={ autoLabel }
+							placeholder={ autoDefault }
 							onChange={ ( v ) =>
 								setAttributes( { autoLabel: v } )
 							}
@@ -128,6 +137,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					<TextControl
 						label={ __( 'Dark mode label', 'awt-blocks' ) }
 						value={ darkLabel }
+						placeholder={ darkDefault }
 						onChange={ ( v ) => setAttributes( { darkLabel: v } ) }
 					/>
 					<Notice status="info" isDismissible={ false }>
@@ -150,7 +160,7 @@ export default function Edit( { attributes, setAttributes } ) {
 						aria-pressed="false"
 						onClick={ ( e ) => e.preventDefault() }
 					>
-						{ lightLabel }
+						{ lightName }
 					</button>
 					<button
 						type="button"
@@ -158,7 +168,7 @@ export default function Edit( { attributes, setAttributes } ) {
 						aria-pressed="true"
 						onClick={ ( e ) => e.preventDefault() }
 					>
-						{ autoLabel }
+						{ autoName }
 					</button>
 					<button
 						type="button"
@@ -166,7 +176,7 @@ export default function Edit( { attributes, setAttributes } ) {
 						aria-pressed="false"
 						onClick={ ( e ) => e.preventDefault() }
 					>
-						{ darkLabel }
+						{ darkName }
 					</button>
 				</div>
 			) : (
@@ -176,7 +186,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					// A toggle button named after what it turns on, with the
 					// state in aria-pressed. Mirrors render.php, where
 					// with-label takes its name from the visible label instead.
-					aria-label={ kind === 'with-label' ? undefined : darkLabel }
+					aria-label={ kind === 'with-label' ? undefined : darkName }
 					aria-pressed="false"
 					onClick={ ( e ) => e.preventDefault() }
 				>
@@ -185,7 +195,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					</span>
 					{ kind === 'with-label' && (
 						<span className="awt-color-scheme-toggle__label">
-							{ darkLabel }
+							{ darkName }
 						</span>
 					) }
 				</button>
