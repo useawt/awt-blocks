@@ -127,6 +127,8 @@ test.describe( 'Links in a modal to the same page', () => {
 		await page.keyboard.press( 'Escape' );
 		await expect.poll( () => openIds( page ) ).toEqual( [] );
 		await expect( page.locator( '[inert]' ) ).toHaveCount( 0 );
+		// The link is in the first modal, closed by now: its button has focus.
+		await expect( page.locator( '[aria-controls="outer"]' ) ).toBeFocused();
 	} );
 
 	test( 'of two modals, only those the target is not in close', async ( {

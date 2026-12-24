@@ -32,6 +32,9 @@
 - Screen readers say when a Modal's primary button opens a new tab.
 - A Content switcher or Tabs inside a panel of another one keeps its first segment or tab selected
   and can be reached with the Tab key.
+- A link to a part of the same page closes the header menu or dropdown it is in.
+- Closing a Modal that a link opened returns focus to the link.
+- Tabs scroll without motion for visitors who prefer reduced motion.
 
 ### [New]
 

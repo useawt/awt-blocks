@@ -96,6 +96,21 @@ function updateOverflowButtons( root ) {
 }
 
 /**
+ * How the tab list scrolls: at once for a visitor who asked for less motion. A
+ * scroll started from a script does not follow that setting by itself.
+ *
+ * @param {HTMLElement} el Any element of the page.
+ * @return {string} The scroll behavior.
+ */
+function scrollBehavior( el ) {
+	return el.ownerDocument.defaultView.matchMedia(
+		'(prefers-reduced-motion: reduce)'
+	).matches
+		? 'instant'
+		: 'smooth';
+}
+
+/**
  * Scroll the tablist by ~80% of its visible width in the given direction.
  * 80% (not 100%) keeps a sliver of the previous viewport visible so the
  * user retains spatial context across paging — same heuristic Carbon uses.
@@ -108,7 +123,7 @@ function scrollBy( root, direction ) {
 		return;
 	}
 	const delta = list.clientWidth * 0.8 * direction;
-	list.scrollBy( { left: delta, behavior: 'smooth' } );
+	list.scrollBy( { left: delta, behavior: scrollBehavior( list ) } );
 }
 
 /**
@@ -213,7 +228,7 @@ store( 'awt/tabs', {
 				btn.scrollIntoView( {
 					block: 'nearest',
 					inline: 'nearest',
-					behavior: 'smooth',
+					behavior: scrollBehavior( btn ),
 				} );
 			}
 		},

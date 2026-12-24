@@ -31,6 +31,7 @@
  */
 
 import { store, getElement } from '@wordpress/interactivity';
+import { followedTarget } from '../shared/page-link';
 
 const FOCUSABLE = [
 	'a[href]',
@@ -282,38 +283,44 @@ function focusableIn( modal ) {
 	} );
 }
 
+// The link to a part of the page that was followed last, and where it goes. A
+// modal it opens by its address gives focus back to it.
+let followed = null;
+if ( typeof window !== 'undefined' ) {
+	window.addEventListener( 'click', ( event ) => {
+		const target = followedTarget( event );
+		followed = target && {
+			target,
+			link: event.target.closest( 'a[href]' ),
+		};
+	} );
+}
+
 /**
- * Where a link goes on this page, or null when it does not.
+ * Give focus back to what opened a modal.
  *
- * @param {HTMLAnchorElement} link The link.
- * @return {HTMLElement|null} The element its # names; the whole page for #top.
+ * It can be hidden by now: a link in the header's slide-out menu, which closes
+ * when the link is followed, or in a dropdown or another modal. Focus then goes
+ * to the button that shows it.
+ *
+ * @param {HTMLElement} el What opened the modal.
  */
-function targetOnPage( link ) {
-	const { ownerDocument: doc, hash } = link;
-	const here = doc.location;
-	if (
-		! hash ||
-		link.origin !== here.origin ||
-		link.pathname !== here.pathname ||
-		link.search !== here.search
-	) {
-		return null;
+function giveFocusBack( el ) {
+	const doc = el.ownerDocument;
+	let control = el;
+	let region = el;
+	while ( region ) {
+		control?.focus();
+		if ( control && doc.activeElement === control ) {
+			return;
+		}
+		region = region.parentElement?.closest( '[id]' );
+		control =
+			region &&
+			doc.querySelector(
+				`[aria-controls~="${ CSS.escape( region.id ) }"]`
+			);
 	}
-	let id = hash.slice( 1 );
-	const exact = doc.getElementById( id );
-	if ( exact ) {
-		return exact;
-	}
-	try {
-		id = decodeURIComponent( id );
-	} catch {
-		// Not encoded: the name is used as it is.
-	}
-	return (
-		doc.getElementById( id ) ||
-		doc.querySelector( `a[name="${ CSS.escape( id ) }"]` ) ||
-		( id.toLowerCase() === 'top' ? doc.documentElement : null )
-	);
 }
 
 /**
@@ -328,25 +335,16 @@ function targetOnPage( link ) {
  * @param {MouseEvent} event The click, once everything on the page heard it.
  */
 function followInPage( event ) {
-	const link = event.target.closest?.( 'a[href]' );
+	const target = followedTarget( event );
 	if (
-		! link ||
-		! openModals.some( ( modal ) => modal.contains( link ) ) ||
-		event.defaultPrevented ||
-		event.button !== 0 ||
-		event.metaKey ||
-		event.ctrlKey ||
-		event.shiftKey ||
-		event.altKey ||
-		link.hasAttribute( 'download' ) ||
-		( link.target && link.target !== '_self' ) ||
-		coveredByOther( link.ownerDocument )
+		! target ||
+		! openModals.some( ( modal ) => modal.contains( event.target ) ) ||
+		coveredByOther( target.ownerDocument )
 	) {
 		return;
 	}
-	const target = targetOnPage( link );
 	const top = () => openModals[ openModals.length - 1 ];
-	while ( target && top() && ! top().contains( target ) ) {
+	while ( top() && ! top().contains( target ) ) {
 		close( top(), false );
 	}
 }
@@ -491,7 +489,7 @@ function close( modal, returnFocus = true ) {
 			h.returnTo &&
 			typeof h.returnTo.focus === 'function'
 		) {
-			h.returnTo.focus();
+			giveFocusBack( h.returnTo );
 		}
 		handlers.delete( modal );
 	}
@@ -570,9 +568,13 @@ function openFromAddress( modal ) {
 		return;
 	}
 	const id = CSS.escape( modal.id );
-	const opener = document.querySelector(
-		`[aria-controls="${ id }"], [data-modal-id="${ id }"]`
-	);
+	const opener =
+		followed?.target.id === modal.id
+			? followed.link
+			: document.querySelector(
+					`[aria-controls="${ id }"], [data-modal-id="${ id }"]`
+			  );
+	followed = null;
 	show( modal, opener );
 }
 

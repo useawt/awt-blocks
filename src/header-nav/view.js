@@ -8,7 +8,8 @@
  *      (`.cds--header__menu-trigger`). `toggleNav` flips the shared
  *      `state.navOpen`, which adds `.awt-nav-open` to the <nav> + backdrop →
  *      theme.css turns the nav into a left slide-in panel. Escape closes it
- *      and restores focus to the trigger.
+ *      and restores focus to the trigger. A link to a part of the same page
+ *      closes it too, and focus goes on from there (see `onWindowClick`).
  *
  *      `navOpen` is shared store STATE (not element context) so the hamburger
  *      trigger can be relocated before the brand (see `relocateTrigger`) and
@@ -18,7 +19,8 @@
  *      `submenuOpen` CONTEXT. Toggling it flips `aria-expanded` on the title;
  *      Carbon's adjacency rule reveals the submenu (desktop dropdown) and the
  *      drawer CSS makes it an inline accordion on mobile. Closes on outside
- *      click, on Escape, and via keyboard (Enter / Space) on the title.
+ *      click, on Escape, via keyboard (Enter / Space) on the title, and when
+ *      one of its links goes to a part of the same page.
  *
  * `relocateTrigger` moves the hamburger to sit right after the skip-link
  * (before the brand) so keyboard focus reaches it before the logo on mobile
@@ -35,6 +37,7 @@ import {
 	getElement,
 	withSyncEvent,
 } from '@wordpress/interactivity';
+import { followedTarget } from '../shared/page-link';
 
 const SPACE_KEYS = [ ' ', 'Spacebar', 'Space' ];
 
@@ -196,6 +199,27 @@ const { state } = store( 'awt/header-nav', {
 			// focusManage returns focus to the trigger once navOpen flips false.
 			state.navOpen = false;
 		} ),
+		// A link in the open menu to a part of the same page: its own items, or
+		// those of a side nav folded into it. No new page loads, so the menu
+		// stayed open over the place the visitor asked for (reported
+		// 2026-12-24). The browser follows the link after this, and the next
+		// Tab goes on from the target, so focus leaves the menu here: left in
+		// it, `focusManage` would send it back to the menu button.
+		onWindowClick: withSyncEvent( ( event ) => {
+			const nav = getElement().ref?.querySelector( ':scope > nav' );
+			if ( ! state.navOpen || ! nav?.contains( event.target ) ) {
+				return;
+			}
+			const target = followedTarget( event );
+			if ( ! target || nav.contains( target ) ) {
+				return;
+			}
+			const active = nav.ownerDocument.activeElement;
+			if ( nav.contains( active ) ) {
+				active.blur();
+			}
+			state.navOpen = false;
+		} ),
 		// Focus is NOT moved on open — it stays on the trigger. Pressing Tab
 		// then routes INTO the open menu (instead of the brand that follows the
 		// trigger in the DOM). Shift+Tab from the trigger is left to default
@@ -269,7 +293,18 @@ const { state } = store( 'awt/header-nav', {
 				return;
 			}
 			const li = getElement().ref;
-			if ( li && ! li.contains( event.target ) ) {
+			if ( ! li ) {
+				return;
+			}
+			// A press outside it, or a link in it to a part of the same page,
+			// which Safari follows without the focus change that closes it.
+			const target = li.contains( event.target )
+				? followedTarget( event )
+				: null;
+			if (
+				! li.contains( event.target ) ||
+				( target && ! li.contains( target ) )
+			) {
 				ctx.submenuOpen = false;
 			}
 		} ),

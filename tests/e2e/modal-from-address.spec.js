@@ -70,8 +70,16 @@ test.describe( 'modal opened from the page address', () => {
 	test( 'a link to the # on the page opens it', async ( { page } ) => {
 		await page.goto( url );
 		await expect( dialog( page, 'Get a trial' ) ).toBeHidden();
-		await page.getByRole( 'link', { name: 'Start a trial' } ).click();
-		await expect( dialog( page, 'Get a trial' ) ).toBeVisible();
+		const link = page.getByRole( 'link', { name: 'Start a trial' } );
+		// Twice: closing takes the # away, so the link works again.
+		for ( let i = 0; i < 2; i++ ) {
+			await link.click();
+			await expect( dialog( page, 'Get a trial' ) ).toBeVisible();
+			// Focus goes back to the link, not to the modal's own button.
+			await page.keyboard.press( 'Escape' );
+			await expect( dialog( page, 'Get a trial' ) ).toBeHidden();
+			await expect( link ).toBeFocused();
+		}
 	} );
 
 	test( 'a # that names no modal opens nothing', async ( { page } ) => {

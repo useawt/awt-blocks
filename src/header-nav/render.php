@@ -115,6 +115,8 @@ $wrapper_attrs = get_block_wrapper_attributes(
 		// Whether the row fits is measured, not assumed from a width.
 		'data-wp-init'               => 'callbacks.fitHeader',
 		'data-wp-on-window--keydown' => 'actions.onWindowKey',
+		// A link to a part of the same page closes the menu.
+		'data-wp-on-window--click'   => 'actions.onWindowClick',
 	)
 );
 
