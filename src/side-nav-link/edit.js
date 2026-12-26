@@ -7,10 +7,60 @@ import {
 import { PanelBody, SelectControl, ToggleControl } from '@wordpress/components';
 import IconPicker, { iconMaskImage } from '../shared/icon-picker';
 import LinkField from '../shared/link-field';
+import { applyFilters } from '@wordpress/hooks';
+import classesFor from '../shared/classes-for';
+import { componentOptions, ComponentNotes } from '../shared/component-settings';
 
 export default function Edit( { attributes, setAttributes } ) {
 	const { text, href, iconName, isCurrent, matchMode } = attributes;
-	const blockProps = useBlockProps( { className: 'cds--side-nav__item' } );
+	// Every class comes from the active design system, with the variants
+	// render.php passes (src/shared/classes-for.js); an empty answer leaves the
+	// class attribute out. The editor cannot tell which page a visitor is on, so
+	// only the "Always mark as the current page" setting counts here.
+	const blockProps = useBlockProps( {
+		className: classesFor( 'side-nav', { element: 'item' } ) || undefined,
+	} );
+	// `null` from `awt.componentOptions` leaves the icon setting out
+	// (src/shared/component-settings.js).
+	const showIcon =
+		componentOptions( 'side-nav-link', 'iconName', true, attributes ) !==
+		null;
+
+	// Mirror render.php, which prints the icon's SVG: the editor has only its
+	// address, so it is a mask painted in the text color, as in awt/icon. The
+	// spacing comes from the icon's class. Another design system can draw its
+	// own, or none, through `awt.componentPreview`.
+	const ownIcon = iconName ? (
+		<span
+			className={
+				classesFor( 'side-nav', { element: 'icon' } ) || undefined
+			}
+			aria-hidden="true"
+		>
+			<span
+				style={ {
+					display: 'inline-block',
+					width: '1rem',
+					height: '1rem',
+					background: 'currentColor',
+					WebkitMaskImage: iconMaskImage( iconName, [ 32 ] ),
+					maskImage: iconMaskImage( iconName, [ 32 ] ),
+					WebkitMaskRepeat: 'no-repeat',
+					maskRepeat: 'no-repeat',
+					WebkitMaskPosition: 'center',
+					maskPosition: 'center',
+					WebkitMaskSize: 'contain',
+					maskSize: 'contain',
+				} }
+			/>
+		</span>
+	) : null;
+	const preview = applyFilters(
+		'awt.componentPreview',
+		{ icon: ownIcon },
+		{ component: 'side-nav-link', attributes }
+	);
+	const icon = preview && 'icon' in preview ? preview.icon : ownIcon;
 
 	return (
 		<>
@@ -19,6 +69,11 @@ export default function Edit( { attributes, setAttributes } ) {
 					title={ __( 'Side nav link', 'awt-blocks' ) }
 					initialOpen={ true }
 				>
+					<ComponentNotes
+						component="side-nav-link"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
 					<LinkField
 						label={ __( 'Link URL', 'awt-blocks' ) }
 						value={ href }
@@ -26,13 +81,15 @@ export default function Edit( { attributes, setAttributes } ) {
 							setAttributes( { href: value } )
 						}
 					/>
-					<IconPicker
-						label={ __( 'Icon', 'awt-blocks' ) }
-						value={ iconName }
-						onChange={ ( value ) =>
-							setAttributes( { iconName: value } )
-						}
-					/>
+					{ showIcon && (
+						<IconPicker
+							label={ __( 'Icon', 'awt-blocks' ) }
+							value={ iconName }
+							onChange={ ( value ) =>
+								setAttributes( { iconName: value } )
+							}
+						/>
+					) }
 					<SelectControl
 						label={ __( 'Highlight this link when', 'awt-blocks' ) }
 						value={ matchMode }
@@ -67,46 +124,24 @@ export default function Edit( { attributes, setAttributes } ) {
 			</InspectorControls>
 			<li { ...blockProps }>
 				<a
-					className="cds--side-nav__link"
+					className={
+						classesFor( 'side-nav', {
+							element: 'link',
+							isCurrent: !! isCurrent,
+						} ) || undefined
+					}
 					href={ href || '#' }
 					onClick={ ( e ) => e.preventDefault() }
 				>
-					{ /* Mirror render.php which inlines the actual Carbon SVG via the
-					     icon() helper. We can't inline-SVG from JS without the manifest
-					     so we mask the size-32 raster using currentColor — same trick
-					     awt/icon's edit.js uses. Spacing comes from Carbon's
-					     .cds--side-nav__icon CSS (not inline). */ }
-					{ iconName && (
-						<span
-							className="cds--side-nav__icon"
-							aria-hidden="true"
-						>
-							<span
-								style={ {
-									display: 'inline-block',
-									width: '1rem',
-									height: '1rem',
-									background: 'currentColor',
-									WebkitMaskImage: iconMaskImage( iconName, [
-										32,
-									] ),
-									maskImage: iconMaskImage( iconName, [
-										32,
-									] ),
-									WebkitMaskRepeat: 'no-repeat',
-									maskRepeat: 'no-repeat',
-									WebkitMaskPosition: 'center',
-									maskPosition: 'center',
-									WebkitMaskSize: 'contain',
-									maskSize: 'contain',
-								} }
-							/>
-						</span>
-					) }
+					{ icon }
 					<RichText
 						identifier="text"
 						tagName="span"
-						className="cds--side-nav__link-text"
+						className={
+							classesFor( 'side-nav', {
+								element: 'link-text',
+							} ) || undefined
+						}
 						value={ text }
 						onChange={ ( value ) =>
 							setAttributes( { text: value } )

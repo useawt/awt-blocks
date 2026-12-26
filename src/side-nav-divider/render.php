@@ -15,10 +15,14 @@ $ds = function_exists( '\AWT\Theme\DesignSystem\get_active' ) ? \AWT\Theme\Desig
 
 $divider_class = $ds ? $ds->classes_for( 'side-nav', array( 'element' => 'divider' ) ) : 'cds--side-nav__divider';
 
+// Hidden from screen readers: the line is for the eye, and the sections it
+// divides have names of their own. It was a `role="separator"`, as in Carbon,
+// but a list may hold list items only (axe `aria-required-children`, reported
+// 2026-12-26). It stays an `<li>` because that is all a `<ul>` can hold.
 $wrapper_attrs = get_block_wrapper_attributes(
 	array(
-		'class' => $divider_class,
-		'role'  => 'separator',
+		'class'       => $divider_class,
+		'aria-hidden' => 'true',
 	)
 );
 

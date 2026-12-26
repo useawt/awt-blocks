@@ -80,4 +80,14 @@ class Test_Side_Nav_Wrapper extends WP_UnitTestCase {
 			$this->assertMatchesRegularExpression( '/^side-nav(-\d+)?$/', $id );
 		}
 	}
+
+	/**
+	 * An emptied name keeps the default, so the navigation has a name.
+	 */
+	public function test_emptied_name_keeps_default(): void {
+		foreach ( array( '', '  ' ) as $name ) {
+			$html = do_blocks( $this->side_nav( array( 'ariaLabel' => $name ) ) );
+			$this->assertMatchesRegularExpression( '/<nav\b[^>]*\saria-label="Side navigation"/', $html );
+		}
+	}
 }

@@ -5,22 +5,28 @@ import {
 	InspectorControls,
 	RichText,
 } from '@wordpress/block-editor';
-import { PanelBody } from '@wordpress/components';
 import { useInstanceId } from '@wordpress/compose';
-import IconPicker from '../shared/icon-picker';
+import classesFor from '../shared/classes-for';
+import { ComponentNotes } from '../shared/component-settings';
 
 const ALLOWED = [ 'awt/side-nav-link', 'awt/side-nav-divider' ];
 
 export default function Edit( { attributes, setAttributes } ) {
-	const { title, iconName } = attributes;
-	const blockProps = useBlockProps( { className: 'cds--side-nav__section' } );
+	const { title } = attributes;
+	// Every class comes from the active design system, as in render.php
+	// (src/shared/classes-for.js); an empty answer leaves the attribute out.
+	const blockProps = useBlockProps( {
+		className:
+			classesFor( 'side-nav', { element: 'section' } ) || undefined,
+	} );
 	// Mirrors render.php: the section title names the list it heads, so the
 	// grouping a sighted user sees is conveyed programmatically too, not by
 	// looks alone (WCAG 1.3.1). Untitled sections get no id and no reference.
 	const headingId = useInstanceId( Edit, 'awt-side-nav-section' );
 	const innerBlocksProps = useInnerBlocksProps(
 		{
-			className: 'cds--side-nav__menu',
+			className:
+				classesFor( 'side-nav', { element: 'menu' } ) || undefined,
 			'aria-labelledby': title ? headingId : undefined,
 		},
 		{ allowedBlocks: ALLOWED, orientation: 'vertical' }
@@ -28,32 +34,25 @@ export default function Edit( { attributes, setAttributes } ) {
 
 	return (
 		<>
+			{ /*
+			 * No settings of its own. Two were offered and neither did
+			 * anything: "Default expanded" set a class no stylesheet defines,
+			 * neither Carbon's nor ours, and a section is a static group with
+			 * nothing to expand; "Icon" saved a name that nothing drew, on the
+			 * page or here. Both attributes stay registered in block.json, so
+			 * blocks that saved one still load.
+			 */ }
 			<InspectorControls>
-				<PanelBody
-					title={ __( 'Side nav section', 'awt-blocks' ) }
-					initialOpen={ true }
-				>
-					{ /*
-					 * No "Default expanded" toggle. It set an attribute that
-					 * produced `cds--side-nav__section--expanded`, a class no
-					 * stylesheet defines — neither Carbon's nor ours — so both
-					 * positions rendered identically. Same phantom-control family
-					 * as the four dropped from awt/side-nav; a section is a static
-					 * group and there is nothing to expand. The attribute stays
-					 * registered in block.json so saved content round-trips.
-					 */ }
-					<IconPicker
-						label={ __( 'Icon', 'awt-blocks' ) }
-						value={ iconName }
-						onChange={ ( value ) =>
-							setAttributes( { iconName: value } )
-						}
-					/>
-				</PanelBody>
+				<ComponentNotes
+					component="side-nav-section"
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					inset
+				/>
 			</InspectorControls>
 			<li { ...blockProps }>
 				{ /*
-				 * `cds--side-nav__heading`, the same class render.php emits — not
+				 * `cds--side-nav__heading`, the same class render.php emits, not
 				 * Carbon's `__submenu`, which this used to carry. That mismatch was
 				 * not cosmetic: theme.css un-collapses a section's link list with
 				 * `.cds--side-nav__heading + .cds--side-nav__menu`, because Carbon
@@ -70,7 +69,10 @@ export default function Edit( { attributes, setAttributes } ) {
 					identifier="title"
 					tagName="div"
 					id={ headingId }
-					className="cds--side-nav__heading"
+					className={
+						classesFor( 'side-nav', { element: 'heading' } ) ||
+						undefined
+					}
 					value={ title }
 					onChange={ ( value ) => setAttributes( { title: value } ) }
 					placeholder={ __(

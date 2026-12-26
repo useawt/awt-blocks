@@ -896,6 +896,48 @@ function carbonModal( v ) {
 	}
 }
 
+/**
+ * Carbon's Side nav classes, for the nav and its sections, links and dividers,
+ * as `classes_side_nav()` in carbon.php. The preview leaves out the root's
+ * `cds--side-nav--ux`, which docks the nav below the header on the page: the
+ * canvas has no fixed panels, and theme.css places the preview itself.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonSideNav( v ) {
+	switch ( v.element ) {
+		case 'navigation':
+			return 'cds--side-nav__navigation';
+		case 'items':
+			return 'cds--side-nav__items';
+		case 'divider':
+			return 'cds--side-nav__divider';
+		case 'item':
+			return 'cds--side-nav__item';
+		case 'link':
+			return (
+				'cds--side-nav__link' +
+				( v.isCurrent ? ' cds--side-nav__link--current' : '' )
+			);
+		case 'icon':
+			return 'cds--side-nav__icon';
+		case 'link-text':
+			return 'cds--side-nav__link-text';
+		case 'section':
+			return 'cds--side-nav__section';
+		case 'heading':
+			return 'cds--side-nav__heading';
+		case 'menu':
+			return 'cds--side-nav__menu';
+		default:
+			return (
+				'cds--side-nav' +
+				( v.mode ? ` cds--side-nav--${ v.mode }` : '' )
+			);
+	}
+}
+
 const CARBON = {
 	accordion: carbonAccordion,
 	breadcrumb: carbonBreadcrumb,
@@ -926,6 +968,7 @@ const CARBON = {
 	'header-global': carbonHeaderGlobal,
 	'header-action': carbonHeaderAction,
 	footer: carbonFooter,
+	'side-nav': carbonSideNav,
 };
 
 /**

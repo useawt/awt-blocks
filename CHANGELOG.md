@@ -16,10 +16,11 @@
 
 - Screen readers no longer list an extra, unnamed landmark around the Side nav block.
 - Two side navigations on one page no longer share an ID.
+- Screen readers no longer announce the Side nav divider inside the list of links.
 - A disabled Link block can no longer be reached with the Tab key or followed.
 - Code snippets that scroll have their own numbered names when a page has more than one.
-- The Code snippet's copy button, the Password input's show button and the Color scheme toggle keep
-  their default names when the label setting is empty.
+- The Code snippet's copy button, the Password input's show button, the Color scheme toggle and the
+  Side nav keep their default names when the label setting is empty.
 - Password input and Radio button keep their default label when the label is empty.
 - The arrow keys, Home and End skip disabled segments in the Content switcher.
 - A Menu button leaves out items with no label, and is not shown when it has no items.
@@ -42,7 +43,8 @@
 
 ### [Improvement]
 
-- The Footer section block no longer shows an Icon setting, which had no effect.
+- The Footer section and Side nav section blocks no longer show an Icon setting, which had no effect.
+- A Side nav link set to always be marked as the current page is marked in the editor too.
 - The accessibility checks in the editor now flag a Link block that shows only an icon and has no
   accessible name.
 - The Pagination block's preview in the editor shows the same page links as the published page.

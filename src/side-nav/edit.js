@@ -10,6 +10,11 @@ import {
 	TextControl,
 	Notice,
 } from '@wordpress/components';
+import { applyFilters } from '@wordpress/hooks';
+import classesFor from '../shared/classes-for';
+import defaultLabel from '../shared/default-label';
+import { ComponentNotes } from '../shared/component-settings';
+import metadata from './block.json';
 
 const ALLOWED = [
 	'awt/side-nav-section',
@@ -30,35 +35,61 @@ const TEMPLATE = [
 	],
 ];
 
+// The frame around the preview. No background of its own: Carbon's side nav
+// background, as on the page. A grey one here made a side nav placed in a post
+// read as a box dropped into the text (owner, 2026-12-19); theme.css lets that
+// one take the editor's.
+const OWN_FRAME = {
+	className: 'awt-side-nav-preview',
+	style: { padding: '0.5rem', minWidth: '12rem' },
+};
+
 export default function Edit( { attributes, setAttributes } ) {
 	const { ariaLabel, mode, id } = attributes;
 	const isNone = mode === 'none';
+
+	// Another design system can change the frame through
+	// `awt.componentPreview`: its style (null for none) and its class.
+	const frame = {
+		...OWN_FRAME,
+		...applyFilters( 'awt.componentPreview', OWN_FRAME, {
+			component: 'side-nav',
+			attributes,
+		} ),
+	};
+	// Every class comes from the active design system, with the variants
+	// render.php passes (src/shared/classes-for.js); an empty answer leaves the
+	// class attribute out. The root's mode matters here too: the theme's layout
+	// rules key on `body:has(.cds--side-nav--persistent)` to clear 16rem for
+	// the content and footer, and without it a template preview drew the nav
+	// straight over its own content.
 	const blockProps = useBlockProps(
 		isNone
 			? {}
 			: {
-					// `--persistent` as well, matching render.php. Without it the
-					// theme's layout rules — which key on
-					// `body:has(.cds--side-nav--persistent)` to clear 16rem for the
-					// content and footer — matched nothing in the editor canvas, so
-					// a template preview drew the nav straight over its own content.
-					// Editor and render class lists diverging is the second bug of
-					// this shape in this block; treat any divergence as a defect.
 					className:
-						'cds--side-nav cds--side-nav--persistent awt-side-nav-preview',
-					// No background of its own: Carbon's side nav background,
-					// as on the page. A grey one here made a side nav placed in
-					// a post read as a box dropped into the text (owner,
-					// 2026-12-19); theme.css lets that one take the editor's.
-					style: {
-						padding: '0.5rem',
-						minWidth: '12rem',
-					},
+						[
+							classesFor( 'side-nav', { mode: 'persistent' } ),
+							frame.className,
+						]
+							.filter( Boolean )
+							.join( ' ' ) || undefined,
+					style: frame.style || undefined,
 			  }
 	);
 	const innerBlocksProps = useInnerBlocksProps(
-		{ className: 'cds--side-nav__items' },
+		{
+			className:
+				classesFor( 'side-nav', { element: 'items' } ) || undefined,
+		},
 		{ allowedBlocks: ALLOWED, template: TEMPLATE, orientation: 'vertical' }
+	);
+
+	// An emptied name keeps its default, as on the page.
+	const ownLabel = defaultLabel(
+		metadata,
+		'ariaLabel',
+		__( 'Side navigation', 'awt-blocks' )
 	);
 
 	// One inspector for both states, so an author who switched the nav off can
@@ -69,6 +100,11 @@ export default function Edit( { attributes, setAttributes } ) {
 				title={ __( 'Side nav', 'awt-blocks' ) }
 				initialOpen={ true }
 			>
+				<ComponentNotes
+					component="side-nav"
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
 				<ToggleControl
 					label={ __( 'Show the side nav', 'awt-blocks' ) }
 					help={ __(
@@ -103,6 +139,7 @@ export default function Edit( { attributes, setAttributes } ) {
 								'awt-blocks'
 							) }
 							value={ ariaLabel }
+							placeholder={ ownLabel }
 							onChange={ ( value ) =>
 								setAttributes( { ariaLabel: value } )
 							}
@@ -132,8 +169,11 @@ export default function Edit( { attributes, setAttributes } ) {
 			{ inspector }
 			<div { ...blockProps }>
 				<nav
-					className="cds--side-nav__navigation"
-					aria-label={ ariaLabel || 'Side navigation' }
+					className={
+						classesFor( 'side-nav', { element: 'navigation' } ) ||
+						undefined
+					}
+					aria-label={ ariaLabel.trim() || ownLabel }
 				>
 					<ul { ...innerBlocksProps } />
 				</nav>

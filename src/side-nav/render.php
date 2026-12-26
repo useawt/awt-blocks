@@ -31,8 +31,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// An emptied accessible name keeps its default, so the navigation has one.
 $nav_mode   = isset( $attributes['mode'] ) ? (string) $attributes['mode'] : 'persistent';
-$aria_label = isset( $attributes['ariaLabel'] ) ? (string) $attributes['ariaLabel'] : __( 'Side navigation', 'awt-blocks' );
+$aria_label = \AWT\Blocks\Render\text_or( (string) ( $attributes['ariaLabel'] ?? '' ), __( 'Side navigation', 'awt-blocks' ) );
 $dom_id     = isset( $attributes['id'] ) && trim( (string) $attributes['id'] ) !== '' ? trim( (string) $attributes['id'] ) : 'side-nav';
 
 if ( $nav_mode === 'none' ) {

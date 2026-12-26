@@ -7,9 +7,11 @@
  * the header menus in 2026.10.8 and reported for the List block by the outside
  * accessibility review on 2026-10-15. Each such list now carries a role, `list`
  * or its own (menu, tablist, listbox). This renders every block that draws one
- * and fails on any that has neither markers nor a role.
+ * and fails on any that has neither markers nor a role, or holds something that
+ * is not a list item.
  */
 
+const AxeBuilder = require( '@axe-core/playwright' ).default;
 const { test, expect } = require( './fixtures' );
 
 const CONTENT = `
@@ -27,6 +29,9 @@ const CONTENT = `
 <!-- wp:awt/accordion-item {"title":"Section"} -->
 <!-- wp:paragraph --><p>Body.</p><!-- /wp:paragraph -->
 <!-- /wp:awt/accordion-item -->
+<!-- wp:awt/faq-item {"question":"Why?"} -->
+<!-- wp:paragraph --><p>Because.</p><!-- /wp:paragraph -->
+<!-- /wp:awt/faq-item -->
 <!-- /wp:awt/accordion -->
 <!-- wp:awt/breadcrumb -->
 <!-- wp:awt/breadcrumb-item {"text":"Home","href":"/"} /-->
@@ -36,7 +41,10 @@ const CONTENT = `
 <!-- wp:awt/side-nav -->
 <!-- wp:awt/side-nav-section {"title":"Guides"} -->
 <!-- wp:awt/side-nav-link {"text":"Install","href":"/install"} /-->
+<!-- wp:awt/side-nav-divider /-->
+<!-- wp:awt/side-nav-link {"text":"Update","href":"/update"} /-->
 <!-- /wp:awt/side-nav-section -->
+<!-- wp:awt/side-nav-divider /-->
 <!-- wp:awt/side-nav-link {"text":"About","href":"/about"} /-->
 <!-- /wp:awt/side-nav -->
 <!-- wp:awt/footer-section {"title":"Product"} -->
@@ -85,5 +93,22 @@ test( 'no list loses its markers without a role', async ( {
 	}
 	expect(
 		lists.filter( ( l ) => ! l.markers && ! l.role ).map( ( l ) => l.list )
+	).toEqual( [] );
+
+	// And each holds list items only. The Side nav's divider was a
+	// `role="separator"` in its list (reported 2026-12-26).
+	await expect( page.locator( '.cds--side-nav__divider' ) ).toHaveCount( 2 );
+	const { violations } = await new AxeBuilder( { page } )
+		.withRules( [
+			'aria-required-children',
+			'aria-required-parent',
+			'list',
+			'listitem',
+		] )
+		.analyze();
+	expect(
+		violations.flatMap( ( v ) =>
+			v.nodes.map( ( n ) => `${ v.id }: ${ n.html }` )
+		)
 	).toEqual( [] );
 } );
