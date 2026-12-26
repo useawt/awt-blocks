@@ -25,7 +25,7 @@ import {
 	withSavedValue,
 	ComponentNotes,
 } from '../shared/component-settings';
-import containsLink from './contains-link';
+import containsLink, { containsControl } from './contains-link';
 
 const VARIANT_OPTIONS = [
 	{ value: 'default', label: __( 'Plain', 'awt-blocks' ) },
@@ -89,6 +89,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			variant === 'clickable' &&
 			containsLink( select( blockEditorStore ).getBlocks( clientId ) ),
 		[ clientId, variant ]
+	);
+	// A selectable tile with no group name is a checkbox as a whole.
+	const hasInnerControl = useSelect(
+		( select ) =>
+			variant === 'selectable' &&
+			! groupName &&
+			containsControl( select( blockEditorStore ).getBlocks( clientId ) ),
+		[ clientId, variant, groupName ]
 	);
 	// What the page draws. A clickable tile with no address, or with a link in
 	// it, is a plain tile there (render.php).
@@ -303,6 +311,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							</Notice>
 						) }
 					</>
+				) }
+				{ hasInnerControl && layout === ownLayout && (
+					<Notice status="warning" isDismissible={ false }>
+						{ __(
+							"This tile contains a link or a button. The whole tile is a checkbox, so screen readers can't reach anything inside it. Move the link or button out of the tile.",
+							'awt-blocks'
+						) }
+					</Notice>
 				) }
 				{ variant === 'selectable' && (
 					<>

@@ -35,6 +35,8 @@
   and can be reached with the Tab key.
 - A link to a part of the same page closes the header menu or dropdown it is in.
 - Closing a Modal that a link opened returns focus to the link.
+- A link or button inside a selectable Tile can be used with the keyboard, and the editor warns that
+  screen readers cannot reach it there.
 - A clickable or selectable Tile with only a picture in it is named by the picture's alt text and
   caption.
 - Tabs scroll without motion for visitors who prefer reduced motion.

@@ -1,4 +1,4 @@
-import containsLink from './contains-link';
+import containsLink, { containsControl } from './contains-link';
 
 // Rich text as WordPress keeps it since 6.5.
 const rich = ( html ) => ( { toHTMLString: () => html } );
@@ -73,5 +73,31 @@ describe( 'containsLink', () => {
 		).toBe( false );
 		expect( containsLink( [] ) ).toBe( false );
 		expect( containsLink( undefined ) ).toBe( false );
+	} );
+} );
+
+describe( 'containsControl', () => {
+	test( 'finds a link or a button, however deep', () => {
+		expect(
+			containsControl( [ paragraph( rich( '<a href="/y">x</a>' ) ) ] )
+		).toBe( true );
+		expect(
+			containsControl( [ block( 'awt/button', { href: '' } ) ] )
+		).toBe( true );
+		expect(
+			containsControl( [
+				block( 'core/group', {}, [ block( 'awt/toggletip' ) ] ),
+			] )
+		).toBe( true );
+	} );
+
+	test( 'leaves out text, pictures and headings', () => {
+		expect(
+			containsControl( [
+				paragraph( rich( 'Text' ) ),
+				block( 'core/image', { url: '/a.png' } ),
+				block( 'awt/tag', { text: 'New' } ),
+			] )
+		).toBe( false );
 	} );
 } );

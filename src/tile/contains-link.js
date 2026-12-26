@@ -61,3 +61,30 @@ export default function containsLink( blocks ) {
 			containsLink( innerBlocks )
 	);
 }
+
+// Blocks that print a button, whatever their settings.
+const BUTTONS = [
+	'awt/button',
+	'awt/modal-opener',
+	'awt/menu-button',
+	'awt/toggletip',
+	'core/button',
+];
+
+/**
+ * Whether any of these blocks, or a block inside them, prints a link or a
+ * button. A tile that is a checkbox hides both from screen readers: whatever
+ * is in a checkbox is read as its name.
+ *
+ * @param {Array} blocks Inner blocks to look through.
+ * @return {boolean} True when one does.
+ */
+export function containsControl( blocks ) {
+	return (
+		containsLink( blocks ) ||
+		( blocks || [] ).some(
+			( { name, innerBlocks } ) =>
+				BUTTONS.includes( name ) || containsControl( innerBlocks )
+		)
+	);
+}

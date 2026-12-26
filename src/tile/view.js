@@ -26,10 +26,23 @@ const SVG_OPEN =
 const CHECKBOX = `${ SVG_OPEN }<path d="M26,4H6A2,2,0,0,0,4,6V26a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2V6A2,2,0,0,0,26,4ZM6,26V6H26V26Z"/></svg>`;
 const CHECKBOX_CHECKED = `${ SVG_OPEN }<path d="M26,4H6A2,2,0,0,0,4,6V26a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2V6A2,2,0,0,0,26,4ZM14,21.5,9,16.5427,10.5908,15,14,18.3456,21.4087,11l1.5918,1.5772Z"/><path fill="none" d="M14,21.5,9,16.5427,10.5908,15,14,18.3456,21.4087,11l1.5918,1.5772Z" data-icon-path="inner-path"/></svg>`;
 
+// A link or a button in the tile is used, not the tile around it. Enter on a
+// link used to pick the tile instead of following the link, and a click did
+// both (found 2026-12-26).
+const CONTROLS =
+	'a[href], button, input, select, textarea, summary, label, [contenteditable="true"], [tabindex]';
+const fromInnerControl = ( event, tile ) => {
+	const control = event.target.closest?.( CONTROLS );
+	return !! control && control !== tile && tile.contains( control );
+};
+
 store( 'awt/tile', {
 	actions: {
-		toggle() {
+		toggle( event ) {
 			const ref = getElement().ref;
+			if ( fromInnerControl( event, ref ) ) {
+				return;
+			}
 			const current = ref.getAttribute( 'aria-checked' ) === 'true';
 			ref.setAttribute( 'aria-checked', current ? 'false' : 'true' );
 			ref.classList.toggle( 'cds--tile--is-selected', ! current );
@@ -39,11 +52,15 @@ store( 'awt/tile', {
 			}
 		},
 		keydown: withSyncEvent( ( event ) => {
-			if ( event.key !== ' ' && event.key !== 'Enter' ) {
+			const { ref } = getElement();
+			if (
+				( event.key !== ' ' && event.key !== 'Enter' ) ||
+				fromInnerControl( event, ref )
+			) {
 				return;
 			}
 			event.preventDefault();
-			getElement().ref.click();
+			ref.click();
 		} ),
 	},
 } );
