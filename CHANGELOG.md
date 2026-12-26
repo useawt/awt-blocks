@@ -35,6 +35,8 @@
   and can be reached with the Tab key.
 - A link to a part of the same page closes the header menu or dropdown it is in.
 - Closing a Modal that a link opened returns focus to the link.
+- A clickable or selectable Tile with only a picture in it is named by the picture's alt text and
+  caption.
 - Tabs scroll without motion for visitors who prefer reduced motion.
 
 ### [New]
@@ -63,6 +65,9 @@
 - The editor warns about every kind of link inside a clickable Tile, and draws the tile as plain, as on
   the page.
 - A clickable Tile stays in one piece when a link inside it has no address.
+- A clickable Tile with no address is a plain tile.
+- Two Tile groups are two separate choices, also when their tiles have the same group name.
+- The Spacing setting works on tiles in a Tile group.
 
 ## 2026.12.5 (2026-12-22)
 

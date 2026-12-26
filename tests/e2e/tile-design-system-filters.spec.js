@@ -138,7 +138,8 @@ test( 'tile previews and settings follow the filters', async ( {
 	expect( roots ).toEqual( [
 		'DIV cds--tile ',
 		'DIV cds--tile cds--tile--clickable awt-tile--framed ',
-		'DIV cds--tile cds--tile--clickable awt-tile--framed ',
+		// No address, so a plain tile, as on the page.
+		'DIV cds--tile ',
 		'DIV cds--tile cds--tile--selectable awt-tile--framed false',
 		'DETAILS cds--tile cds--tile--expandable ',
 		'DIV cds--tile cds--tile--selectable cds--tile--radio awt-tile--framed ',
@@ -166,7 +167,7 @@ test( 'tile previews and settings follow the filters', async ( {
 	// that.
 	for ( const [ index, inner, name ] of [
 		[ 1, undefined, 'gate-clickable-link' ],
-		[ 2, undefined, 'gate-clickable' ],
+		[ 2, undefined, 'gate-default' ],
 		[ 3, undefined, 'gate-selectable' ],
 		[ 4, undefined, 'gate-expandable' ],
 		[ 5, 0, 'gate-selectable-radio' ],

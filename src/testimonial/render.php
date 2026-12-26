@@ -133,6 +133,12 @@ if ( $href !== '' ) {
 		$label = __( 'Read the full story', 'awt-blocks' );
 	}
 
+	// The link and its icon look like the Link block's, whichever design system
+	// is active.
+	$ds         = function_exists( '\AWT\Theme\DesignSystem\get_active' ) ? \AWT\Theme\DesignSystem\get_active() : null;
+	$link_class = $ds ? $ds->classes_for( 'link' ) : 'cds--link';
+	$icon_class = $ds ? $ds->classes_for( 'link', array( 'element' => 'icon' ) ) : 'cds--link__icon';
+
 	// Carbon's `.cds--link__icon` span is what supplies the 0.5rem gap, the
 	// 1.25rem sizing and the baseline alignment; the bare SVG sits flush
 	// against the text without it.
@@ -140,13 +146,13 @@ if ( $href !== '' ) {
 	if ( $icon_name !== '' ) {
 		$svg = icon( $icon_name, 20 );
 		if ( $svg !== '' ) {
-			$icon_html = '<span class="cds--link__icon">' . $svg . '</span>';
+			$icon_html = '<span class="' . esc_attr( $icon_class ) . '">' . $svg . '</span>';
 		}
 	}
 
 	$link_attrs = html_attrs(
 		array(
-			'class'  => 'awt-testimonial__source-link cds--link',
+			'class'  => trim( 'awt-testimonial__source-link ' . $link_class ),
 			'href'   => $href,
 			'target' => $target,
 			'rel'    => compute_rel( $target, $rel ),

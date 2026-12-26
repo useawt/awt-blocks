@@ -817,6 +817,13 @@ add_filter(
 		if ( ! preg_match( '/<[a-zA-Z][^>]*>/', $content, $m, PREG_OFFSET_CAPTURE ) ) {
 			return $content;
 		}
+		// A tile in a group starts with its radio button, which is hidden; the
+		// tile is the label after it. On the button the class did nothing, and
+		// the tiles touched (reported 2026-12-26).
+		if ( stripos( $m[0][0], '<input' ) === 0 ) {
+			preg_match( '/<label\b[^>]*>/i', $content, $label, PREG_OFFSET_CAPTURE );
+			$m = $label ? $label : $m;
+		}
 		$tag    = $m[0][0];
 		$offset = (int) $m[0][1];
 

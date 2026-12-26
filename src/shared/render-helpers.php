@@ -271,6 +271,42 @@ function text_or( string $text, string $fallback ): string {
 }
 
 /**
+ * A name for a link, checkbox or radio button that holds nothing but pictures.
+ *
+ * Its name would come from what is in it, but Chrome leaves a `<figure>` out,
+ * and WordPress's Image is one: a tile with only a picture had no name, however
+ * good the alt text (reported 2026-12-26; axe does not see it).
+ *
+ * @param string $content The finished HTML inside it.
+ * @return string The figures' alt texts and captions, in order; '' when there
+ *                are words outside a figure, which name it already, or none at
+ *                all.
+ */
+function picture_name( string $content ): string {
+	$words  = array();
+	$depth  = 0;
+	$tokens = new \WP_HTML_Tag_Processor( $content );
+	while ( $tokens->next_token() ) {
+		$text = '';
+		if ( '#text' === $tokens->get_token_type() ) {
+			$text = $tokens->get_modifiable_text();
+		} elseif ( 'FIGURE' === $tokens->get_token_name() ) {
+			$depth += $tokens->is_tag_closer() ? -1 : 1;
+		} elseif ( '#tag' === $tokens->get_token_type() && ! $tokens->is_tag_closer() ) {
+			$text = $tokens->get_attribute( 'IMG' === $tokens->get_tag() ? 'alt' : 'aria-label' );
+		}
+		if ( ! is_string( $text ) || is_blank( $text ) ) {
+			continue;
+		}
+		if ( $depth < 1 ) {
+			return '';
+		}
+		$words[] = trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
+	}
+	return implode( ' ', $words );
+}
+
+/**
  * Is this a web address, or is it prose someone typed into a URL field?
  *
  * `esc_url()` gives anything without a scheme an `http://`, so the sentence

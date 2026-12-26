@@ -90,10 +90,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			containsLink( select( blockEditorStore ).getBlocks( clientId ) ),
 		[ clientId, variant ]
 	);
-	// What the page draws. A clickable tile with a link in it is a plain tile
-	// there (render.php), and one with no address is not a link.
-	const drawn = hasInnerLink ? 'default' : variant;
-	const link = drawn === 'clickable' && looksLikeUrl( href );
+	// What the page draws. A clickable tile with no address, or with a link in
+	// it, is a plain tile there (render.php).
+	const link =
+		variant === 'clickable' && ! hasInnerLink && looksLikeUrl( href );
+	const drawn = variant === 'clickable' && ! link ? 'default' : variant;
 	const radio = drawn === 'selectable' && !! groupName;
 
 	// The settings this sidebar shows, after `awt.componentOptions`
@@ -287,7 +288,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						<LinkField
 							label={ __( 'Link URL', 'awt-blocks' ) }
 							help={ __(
-								'The address this tile links to.',
+								'The address this tile links to. Without one, the tile is plain.',
 								'awt-blocks'
 							) }
 							value={ href }

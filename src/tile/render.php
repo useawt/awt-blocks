@@ -52,7 +52,10 @@ $default_open = ! empty( $attributes['defaultOpen'] );
 //
 // Any `<a>`, with an address or not: a disabled Link, or a Button nobody gave
 // an address, split the tile just the same (found 2026-12-26).
-if ( $variant === 'clickable' && preg_match( '/<a[\s>]/i', (string) $content ) ) {
+//
+// Nor is a tile with no address a link. It used to keep the border, the hover
+// color and the pointer of one that goes somewhere.
+if ( $variant === 'clickable' && ( $href === '' || preg_match( '/<a[\s>]/i', (string) $content ) ) ) {
 	$variant = 'default';
 }
 
@@ -86,8 +89,13 @@ $content_class      = $ds ? $ds->classes_for( 'tile', array( 'element' => 'conte
 
 $wrapper_attrs = get_block_wrapper_attributes( array( 'class' => $root_class ) );
 
-if ( $variant === 'clickable' && $href !== '' ) {
-	printf( '<a %1$s href="%2$s">%3$s</a>', $wrapper_attrs, esc_url( $href ), $content ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() output is pre-escaped by core; inner-block markup, escaped by each inner block on render.
+// A tile people follow or pick is named by its content. One that holds only a
+// picture needs the picture's words written out, see picture_name().
+$picture_name = in_array( $variant, array( 'clickable', 'selectable' ), true ) ? \AWT\Blocks\Render\picture_name( (string) $content ) : '';
+$name_attr    = $picture_name !== '' ? sprintf( ' aria-label="%s"', esc_attr( $picture_name ) ) : '';
+
+if ( $variant === 'clickable' ) {
+	printf( '<a %1$s href="%2$s"%4$s>%3$s</a>', $wrapper_attrs, esc_url( $href ), $content, $name_attr ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() output is pre-escaped by core; inner-block markup, escaped by each inner block on render.
 	return;
 }
 
@@ -154,7 +162,7 @@ if ( $variant === 'selectable' ) {
 		// plain HTML does, and the block's Value field is there when the tiles
 		// really are in a form.
 		printf(
-			'<input class="%1$s" type="radio" id="%2$s" name="%3$s"%4$s /><label %5$s for="%2$s"><span class="%6$s" aria-hidden="true">%7$s</span><span class="%8$s">%9$s</span></label>',
+			'<input class="%1$s" type="radio" id="%2$s" name="%3$s"%4$s%10$s /><label %5$s for="%2$s"><span class="%6$s" aria-hidden="true">%7$s</span><span class="%8$s">%9$s</span></label>',
 			esc_attr( $ds ? $ds->classes_for( 'tile', array( 'element' => 'input' ) ) : 'cds--tile-input' ),
 			esc_attr( $input_id ),
 			esc_attr( $group_name ),
@@ -163,7 +171,8 @@ if ( $variant === 'selectable' ) {
 			esc_attr( $ds ? $ds->classes_for( 'tile', array( 'element' => 'checkmark' ) ) : 'cds--tile__checkmark' ),
 			$checkmark_svg, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static plugin-authored SVG.
 			esc_attr( $ds ? $ds->classes_for( 'tile', array( 'element' => 'selectable-content' ) ) : 'cds--tile-content' ),
-			$content // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- inner-block markup, escaped by each inner block on render.
+			$content, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- inner-block markup, escaped by each inner block on render.
+			$name_attr // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_attr() above.
 		);
 		return;
 	}
@@ -179,13 +188,14 @@ if ( $variant === 'selectable' ) {
 
 	$context_json = wp_json_encode( array( 'role' => 'checkbox' ) );
 	printf(
-		'<div %1$s role="checkbox" aria-checked="false" tabindex="0" data-wp-interactive="awt/tile" data-wp-context=\'%2$s\' data-wp-on--click="actions.toggle" data-wp-on--keydown="actions.keydown"><span class="%3$s" aria-hidden="true">%4$s</span><span class="%5$s">%6$s</span></div>',
+		'<div %1$s role="checkbox"%7$s aria-checked="false" tabindex="0" data-wp-interactive="awt/tile" data-wp-context=\'%2$s\' data-wp-on--click="actions.toggle" data-wp-on--keydown="actions.keydown"><span class="%3$s" aria-hidden="true">%4$s</span><span class="%5$s">%6$s</span></div>',
 		$wrapper_attrs, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() output is pre-escaped by core.
 		esc_attr( $context_json ),
 		esc_attr( $ds ? $ds->classes_for( 'tile', array( 'element' => 'checkmark-persistent' ) ) : 'cds--tile__checkmark cds--tile__checkmark--persistent' ),
 		$checkbox_svg, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static plugin-authored SVG.
 		esc_attr( $ds ? $ds->classes_for( 'tile', array( 'element' => 'selectable-content' ) ) : 'cds--tile-content' ),
-		$content // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- inner-block markup, escaped by each inner block on render.
+		$content, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- inner-block markup, escaped by each inner block on render.
+		$name_attr // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_attr() above.
 	);
 	return;
 }

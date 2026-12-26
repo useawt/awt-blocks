@@ -11,6 +11,15 @@ import {
 	ToggleControl,
 } from '@wordpress/components';
 import LinkField from '../shared/link-field';
+import classesFor from '../shared/classes-for';
+import { componentOptions, withSavedValue } from '../shared/component-settings';
+
+const KIND_OPTIONS = [
+	{ value: 'primary', label: __( 'Primary', 'awt-blocks' ) },
+	{ value: 'secondary', label: __( 'Secondary', 'awt-blocks' ) },
+	{ value: 'tertiary', label: __( 'Tertiary', 'awt-blocks' ) },
+	{ value: 'ghost', label: __( 'Ghost', 'awt-blocks' ) },
+];
 
 export default function Edit( { attributes, setAttributes } ) {
 	const {
@@ -35,6 +44,15 @@ export default function Edit( { attributes, setAttributes } ) {
 		.join( ' ' );
 
 	const blockProps = useBlockProps( { className: classes } );
+	// The button's styles, after the filter the Button block uses
+	// (src/shared/component-settings.js): a kind the active design system does
+	// not have is left out here too.
+	const kindChoices = componentOptions(
+		'button',
+		'kind',
+		KIND_OPTIONS,
+		attributes
+	);
 
 	return (
 		<>
@@ -78,29 +96,20 @@ export default function Edit( { attributes, setAttributes } ) {
 							setAttributes( { pricePeriod: v } )
 						}
 					/>
-					<SelectControl
-						label={ __( 'Button style', 'awt-blocks' ) }
-						value={ ctaKind }
-						options={ [
-							{
-								value: 'primary',
-								label: __( 'Primary', 'awt-blocks' ),
-							},
-							{
-								value: 'secondary',
-								label: __( 'Secondary', 'awt-blocks' ),
-							},
-							{
-								value: 'tertiary',
-								label: __( 'Tertiary', 'awt-blocks' ),
-							},
-							{
-								value: 'ghost',
-								label: __( 'Ghost', 'awt-blocks' ),
-							},
-						] }
-						onChange={ ( v ) => setAttributes( { ctaKind: v } ) }
-					/>
+					{ kindChoices && (
+						<SelectControl
+							label={ __( 'Button style', 'awt-blocks' ) }
+							value={ ctaKind }
+							options={ withSavedValue(
+								kindChoices,
+								ctaKind,
+								KIND_OPTIONS
+							) }
+							onChange={ ( v ) =>
+								setAttributes( { ctaKind: v } )
+							}
+						/>
+					) }
 					<LinkField
 						label={ __( 'Button URL', 'awt-blocks' ) }
 						value={ ctaHref }
@@ -153,16 +162,19 @@ export default function Edit( { attributes, setAttributes } ) {
 						'core/link',
 					] }
 				/>
-				{ /* Mirrors render.php → classes_for('button', {kind, size:'lg'}): kind + size
-				     modifier + the cds--layout--size-lg the resolver emits, so the editor CTA
-				     matches the published button exactly (editor previews stay Carbon-styled). */ }
 				{ /* A click on the button text is for editing it, never for
 				     following the link: the canvas is a document of its own, so
 				     following `#` loaded the admin page into it and the editor
 				     lost its canvas (found 2026-12-19). Every other block that
 				     draws a link in the editor already did this. */ }
 				<a
-					className={ `cds--btn cds--btn--${ ctaKind } cds--btn--lg cds--layout--size-lg awt-pricing-tile__cta` }
+					className={ [
+						// As render.php asks (src/shared/classes-for.js).
+						classesFor( 'button', { kind: ctaKind, size: 'lg' } ),
+						'awt-pricing-tile__cta',
+					]
+						.filter( Boolean )
+						.join( ' ' ) }
 					href={ ctaHref }
 					onClick={ ( e ) => e.preventDefault() }
 				>

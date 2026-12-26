@@ -17,6 +17,7 @@ import {
 import IconPicker, { iconMaskImage } from '../shared/icon-picker';
 import looksLikeUrl from '../shared/looks-like-url';
 import LinkField from '../shared/link-field';
+import classesFor from '../shared/classes-for';
 
 // Inline SVGs mirror the four mark variants from render.php so the editor
 // preview shows the same opening quotation glyph the published page renders.
@@ -368,12 +369,23 @@ export default function Edit( { attributes, setAttributes } ) {
 						     address to point at. Not clickable here — a click
 						     in the canvas selects the block. */ }
 						{ href && (
-							<span className="awt-testimonial__source-link cds--link">
+							<span
+								className={ [
+									'awt-testimonial__source-link',
+									classesFor( 'link', {} ),
+								]
+									.filter( Boolean )
+									.join( ' ' ) }
+							>
 								{ linkText ||
 									__( 'Read the full story', 'awt-blocks' ) }
 								{ iconName && (
 									<span
-										className="cds--link__icon"
+										className={
+											classesFor( 'link', {
+												element: 'icon',
+											} ) || undefined
+										}
 										aria-hidden="true"
 									>
 										<span

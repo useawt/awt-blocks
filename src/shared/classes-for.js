@@ -37,22 +37,25 @@ const BUTTON_SIZES = [ 'sm', 'md', 'lg', 'xl', '2xl' ];
  * @return {string} Classes.
  */
 function carbonButton( v ) {
-	if ( v.element === 'icon' ) {
-		return 'cds--btn__icon';
+	switch ( v.element ) {
+		case 'icon':
+			return 'cds--btn__icon';
+		default: {
+			const kind = BUTTON_KINDS.includes( v.kind ) ? v.kind : 'primary';
+			const size = BUTTON_SIZES.includes( v.size ) ? v.size : 'lg';
+			return [
+				'cds--btn',
+				`cds--btn--${ kind }`,
+				`cds--btn--${ size }`,
+				v.expressive ? 'cds--btn--expressive' : null,
+				v.icon_only ? 'cds--btn--icon-only' : null,
+				`cds--layout--size-${ size }`,
+				v.disabled ? 'cds--btn--disabled' : null,
+			]
+				.filter( Boolean )
+				.join( ' ' );
+		}
 	}
-	const kind = BUTTON_KINDS.includes( v.kind ) ? v.kind : 'primary';
-	const size = BUTTON_SIZES.includes( v.size ) ? v.size : 'lg';
-	return [
-		'cds--btn',
-		`cds--btn--${ kind }`,
-		`cds--btn--${ size }`,
-		v.expressive ? 'cds--btn--expressive' : null,
-		v.icon_only ? 'cds--btn--icon-only' : null,
-		`cds--layout--size-${ size }`,
-		v.disabled ? 'cds--btn--disabled' : null,
-	]
-		.filter( Boolean )
-		.join( ' ' );
 }
 
 /**
