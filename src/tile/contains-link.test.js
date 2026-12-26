@@ -43,7 +43,7 @@ describe( 'containsLink', () => {
 		expect(
 			containsLink( [
 				block( 'awt/menu-button', {
-					items: [ { label: 'One' }, { label: 'Two', href: '/y' } ],
+					items: [ { label: 'One' }, { label: 'Two', link: '/y' } ],
 				} ),
 			] )
 		).toBe( true );

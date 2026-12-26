@@ -233,6 +233,10 @@ test( 'a clickable tile with a link in it is drawn plain, with a warning', async
 		],
 		[ '<!-- wp:awt/button {"text":"B","href":"/y"} /-->', false ],
 		[
+			'<!-- wp:awt/menu-button {"label":"M","items":[{"label":"One","link":"/y"}]} /-->',
+			false,
+		],
+		[
 			'<!-- wp:awt/link {"text":"L","href":"/y","disabled":true} /-->',
 			false,
 		],

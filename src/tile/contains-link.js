@@ -16,7 +16,8 @@ const LINK_TAG = /<a[\s>]/i;
 
 /**
  * Whether a setting's value holds a link: rich text with one in it, or an
- * address in a setting named for one (`href`, `primaryHref`), at any depth.
+ * address in a setting named for one (`href`, `primaryHref`, a Menu button
+ * item's `link`), at any depth.
  *
  * @param {*}      value The setting's value.
  * @param {string} name  The setting's name.
@@ -24,7 +25,7 @@ const LINK_TAG = /<a[\s>]/i;
  */
 function valueHasLink( value, name = '' ) {
 	if ( typeof value === 'string' ) {
-		return /href$/i.test( name )
+		return /^link$|href$/i.test( name )
 			? looksLikeUrl( value )
 			: LINK_TAG.test( value );
 	}
