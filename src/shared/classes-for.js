@@ -938,6 +938,48 @@ function carbonSideNav( v ) {
 	}
 }
 
+/**
+ * Carbon's Tile classes, as `classes_tile()` in carbon.php. Tile group asks for
+ * `group` and `group-label`. Editor only: `link`, true when the tile is a link
+ * on the page, which Carbon's classes do not tell.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonTile( v ) {
+	switch ( v.element ) {
+		case 'summary':
+			return 'cds--tile__summary';
+		case 'summary-text':
+			return 'cds--tile__summary-text';
+		case 'chevron':
+			return 'cds--tile__chevron';
+		case 'content':
+			return 'cds--tile__content';
+		case 'selectable-content':
+			// One dash, not the two underscores above: Carbon has both.
+			return 'cds--tile-content';
+		case 'checkmark':
+			return 'cds--tile__checkmark';
+		case 'checkmark-persistent':
+			return 'cds--tile__checkmark cds--tile__checkmark--persistent';
+		case 'group':
+			return 'cds--tile-group';
+		case 'group-label':
+			return 'cds--label';
+		default:
+			return [
+				'cds--tile',
+				v.variant === 'clickable' && 'cds--tile--clickable',
+				v.variant === 'selectable' && 'cds--tile--selectable',
+				v.variant === 'selectable' && v.radio && 'cds--tile--radio',
+				v.variant === 'expandable' && 'cds--tile--expandable',
+			]
+				.filter( Boolean )
+				.join( ' ' );
+	}
+}
+
 const CARBON = {
 	accordion: carbonAccordion,
 	breadcrumb: carbonBreadcrumb,
@@ -969,6 +1011,7 @@ const CARBON = {
 	'header-action': carbonHeaderAction,
 	footer: carbonFooter,
 	'side-nav': carbonSideNav,
+	tile: carbonTile,
 };
 
 /**

@@ -2,8 +2,15 @@ import { __ } from '@wordpress/i18n';
 import {
 	useBlockProps,
 	useInnerBlocksProps,
+	InspectorControls,
 	RichText,
 } from '@wordpress/block-editor';
+import { PanelBody } from '@wordpress/components';
+import classesFor from '../shared/classes-for';
+import {
+	hasComponentNotes,
+	ComponentNotes,
+} from '../shared/component-settings';
 
 const ALLOWED = [ 'awt/tile' ];
 
@@ -25,7 +32,11 @@ const TEMPLATE = [
 
 export default function Edit( { attributes, setAttributes } ) {
 	const { label } = attributes;
-	const blockProps = useBlockProps( { className: 'cds--tile-group' } );
+	// Both classes come from the active design system, as in render.php
+	// (src/shared/classes-for.js); an empty answer leaves the attribute out.
+	const blockProps = useBlockProps( {
+		className: classesFor( 'tile', { element: 'group' } ) || undefined,
+	} );
 	// Destructure `children` so the legend can be rendered BEFORE the tiles.
 	// Wrapping the inner blocks in an extra element instead would make the
 	// editor's structure differ from the server's, which is the exact class of
@@ -37,18 +48,38 @@ export default function Edit( { attributes, setAttributes } ) {
 	} );
 
 	return (
-		<fieldset { ...innerProps }>
-			<RichText
-				identifier="label"
-				tagName="legend"
-				className="cds--label"
-				value={ label }
-				onChange={ ( v ) => setAttributes( { label: v } ) }
-				allowedFormats={ [] }
-				placeholder={ __( 'What is this choice about?', 'awt-blocks' ) }
-				disableLineBreaks
-			/>
-			{ children }
-		</fieldset>
+		<>
+			{ /* No settings of its own, so a panel only for a note. */ }
+			{ hasComponentNotes( 'tile-group', attributes ) && (
+				<InspectorControls>
+					<PanelBody title={ __( 'Tile group', 'awt-blocks' ) }>
+						<ComponentNotes
+							component="tile-group"
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+						/>
+					</PanelBody>
+				</InspectorControls>
+			) }
+			<fieldset { ...innerProps }>
+				<RichText
+					identifier="label"
+					tagName="legend"
+					className={
+						classesFor( 'tile', { element: 'group-label' } ) ||
+						undefined
+					}
+					value={ label }
+					onChange={ ( v ) => setAttributes( { label: v } ) }
+					allowedFormats={ [] }
+					placeholder={ __(
+						'What is this choice about?',
+						'awt-blocks'
+					) }
+					disableLineBreaks
+				/>
+				{ children }
+			</fieldset>
+		</>
 	);
 }

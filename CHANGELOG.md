@@ -60,6 +60,9 @@
 - When two Modals have the same ID, a button opens only the first one, and the accessibility checks
   in the editor flag the other.
 - The page behind a Modal stays still when a second modal opened from it is closed.
+- The editor warns about every kind of link inside a clickable Tile, and draws the tile as plain, as on
+  the page.
+- A clickable Tile stays in one piece when a link inside it has no address.
 
 ## 2026.12.5 (2026-12-22)
 

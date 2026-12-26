@@ -49,7 +49,10 @@ $default_open = ! empty( $attributes['defaultOpen'] );
 // holds a link is a plain tile: everything inside it still works, including
 // that link, and nothing is thrown away. It also stops looking clickable,
 // because it is not. The editor says so while the author is still there.
-if ( $variant === 'clickable' && preg_match( '/<a\s[^>]*href=/i', (string) $content ) ) {
+//
+// Any `<a>`, with an address or not: a disabled Link, or a Button nobody gave
+// an address, split the tile just the same (found 2026-12-26).
+if ( $variant === 'clickable' && preg_match( '/<a[\s>]/i', (string) $content ) ) {
 	$variant = 'default';
 }
 

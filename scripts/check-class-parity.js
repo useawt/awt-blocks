@@ -72,6 +72,8 @@ const ALLOWED = {
 	tile: {
 		'cds--tile-input':
 			'The published page pairs a real <input type="radio"> with the tile as its <label>, so the browser supplies exclusive selection, arrow keys, one tab stop and a submitted value. The editor preview has neither that input nor a group around it: a <label> there would label nothing and a lone role="radio" would announce a radio button belonging to no group — the very defect this markup fixed. The preview is a <div> carrying the same tile classes, so everything theme.css styles is identical; only the invisible input is absent.',
+		'cds--tile--is-selected':
+			'Runtime state: view.js sets it when a visitor picks the tile. The editor previews a tile nobody has picked.',
 	},
 	'side-nav': {
 		'cds--side-nav--ux':
