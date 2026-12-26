@@ -64,6 +64,9 @@ describe( 'containsLink', () => {
 				// Prose typed into the address field: the page drops it.
 				block( 'awt/button', { href: 'see the page' } ),
 				block( 'core/button', { tagName: 'button' } ),
+				block( 'awt/menu-button', {
+					items: [ { label: 'Off', link: '/y', disabled: true } ],
+				} ),
 				block( 'core/image', { url: 'https://example.com/a.png' } ),
 				block( 'core/heading', { content: rich( 'Hi' ), level: 3 } ),
 			] )

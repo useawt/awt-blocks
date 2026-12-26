@@ -3,7 +3,7 @@
  * The theme's patterns use settings the blocks have.
  *
  * A setting under a wrong name does nothing and nobody is told. The three
- * cards of "Page: Documentation index" were meant to be links and had
+ * cards of "AWT page: Documentation index" were meant to be links and had
  * `"clickable":true`, which Tile never had, so they went nowhere (reported
  * 2026-12-26).
  *

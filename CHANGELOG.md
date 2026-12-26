@@ -68,6 +68,7 @@
 - A clickable Tile with no address is a plain tile.
 - Two Tile groups are two separate choices, also when their tiles have the same group name.
 - The Spacing setting works on tiles in a Tile group.
+- A Tile group can be added inside a Form.
 
 ## 2026.12.5 (2026-12-22)
 

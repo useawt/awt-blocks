@@ -3,7 +3,8 @@
  *
  * The form's allowed list named Text input, Checkbox, Radio button group,
  * Toggle, Button, Paragraph and Heading, so the editor refused to insert Text
- * area, Password input, Select or Dropdown into a form (found 2026-12-22).
+ * area, Password input, Select or Dropdown into a form (found 2026-12-22), nor
+ * a Tile group, whose tiles send a value like radio buttons (2026-12-26).
  *
  * `canInsertBlockType` is the question the editor asks itself before it
  * allows an insert, a duplicate or a drag, so it is the property under test.
@@ -23,6 +24,7 @@ const FIELDS = [
 	'awt/dropdown',
 	'awt/checkbox',
 	'awt/radio-button-group',
+	'awt/tile-group',
 	'awt/toggle',
 	'awt/button',
 ];

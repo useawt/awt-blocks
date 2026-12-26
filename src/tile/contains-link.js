@@ -36,6 +36,10 @@ function valueHasLink( value, name = '' ) {
 	if ( typeof value.toHTMLString === 'function' ) {
 		return LINK_TAG.test( value.toHTMLString() );
 	}
+	// A disabled Menu button item is a button on the page, address or not.
+	if ( name !== '' && value.disabled ) {
+		return false;
+	}
 	return Object.entries( value ).some( ( [ key, one ] ) =>
 		valueHasLink( one, key )
 	);

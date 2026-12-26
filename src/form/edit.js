@@ -35,8 +35,8 @@ const METHOD_OPTIONS = [
 ];
 
 // Every field block, the button, and a little text. Text area, Password
-// input, Select and Dropdown were missing until 2026-12-22, so the editor
-// refused to put them in a form.
+// input, Select and Dropdown were missing until 2026-12-22, and Tile group
+// until 2026-12-26, so the editor refused to put them in a form.
 const ALLOWED = [
 	'awt/text-input',
 	'awt/text-area',
@@ -45,6 +45,7 @@ const ALLOWED = [
 	'awt/dropdown',
 	'awt/checkbox',
 	'awt/radio-button-group',
+	'awt/tile-group',
 	'awt/toggle',
 	'awt/button',
 	'core/paragraph',
