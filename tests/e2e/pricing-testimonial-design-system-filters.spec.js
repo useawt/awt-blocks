@@ -56,7 +56,10 @@ test( 'the pricing button and the testimonial link follow the filters', async ( 
 		);
 		addFilter( 'awt.componentOptions', 'gate/both', ( options, ctx ) =>
 			ctx.component === 'button' && ctx.setting === 'kind'
-				? options.filter( ( o ) => o.value === 'primary' )
+				? [
+						{ label: 'Gate main', value: 'primary' },
+						{ label: 'Gate start', value: 'start' },
+				  ]
 				: options
 		);
 	} );
@@ -69,10 +72,11 @@ test( 'the pricing button and the testimonial link follow the filters', async ( 
 	await expect( button ).toHaveClass(
 		'gate-button-tertiary awt-pricing-tile__cta'
 	);
-	// The saved kind stays in the list.
+	// With the filter's label. A kind the page would print as Primary is not
+	// offered, and the saved one stays in the list.
 	await expect( kind ).toHaveValue( 'tertiary' );
 	await expect( kind.locator( 'option' ) ).toHaveText( [
-		'Primary',
+		'Gate main',
 		'Tertiary',
 	] );
 } );

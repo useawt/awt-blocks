@@ -44,15 +44,15 @@ export default function Edit( { attributes, setAttributes } ) {
 		.join( ' ' );
 
 	const blockProps = useBlockProps( { className: classes } );
+	const isKind = ( kind ) => KIND_OPTIONS.some( ( o ) => o.value === kind );
 	// The button's styles, after the filter the Button block uses
 	// (src/shared/component-settings.js): a kind the active design system does
-	// not have is left out here too.
-	const kindChoices = componentOptions(
-		'button',
-		'kind',
-		KIND_OPTIONS,
-		attributes
-	);
+	// not have is left out here too, and one it adds, which render.php would
+	// print as Primary, is not offered.
+	const kindChoices =
+		componentOptions( 'button', 'kind', KIND_OPTIONS, attributes )?.filter(
+			( { value } ) => isKind( value )
+		) ?? null;
 
 	return (
 		<>
@@ -170,7 +170,10 @@ export default function Edit( { attributes, setAttributes } ) {
 				<a
 					className={ [
 						// As render.php asks (src/shared/classes-for.js).
-						classesFor( 'button', { kind: ctaKind, size: 'lg' } ),
+						classesFor( 'button', {
+							kind: isKind( ctaKind ) ? ctaKind : 'primary',
+							size: 'lg',
+						} ),
 						'awt-pricing-tile__cta',
 					]
 						.filter( Boolean )
