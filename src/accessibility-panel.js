@@ -13,7 +13,7 @@
  */
 
 import { __ } from '@wordpress/i18n';
-import { addFilter } from '@wordpress/hooks';
+import { addFilter, applyFilters } from '@wordpress/hooks';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import { Fragment, useState } from '@wordpress/element';
 import { InspectorControls } from '@wordpress/block-editor';
@@ -24,6 +24,8 @@ import {
 	ComboboxControl,
 } from '@wordpress/components';
 import { LANGUAGE_OPTIONS } from './shared/language-tags';
+import plain from './shared/plain-text';
+import toggletipButtonName from './toggletip/button-name';
 
 const PREFIX = 'awt/';
 
@@ -89,15 +91,16 @@ const LANG_PLACEHOLDER = __( 'Search languages…', 'awt-blocks' );
 // Simplified per-block-type accessible-name computation (spec §4 precedence).
 // The name is the one the panel's own fields replace: a field's, a button's or
 // a link's, so each case reads the attribute that names that element.
-// Text as a screen reader gets it: tags dropped, entities (`&amp;`) decoded.
-const plain = ( s ) => {
-	const box = document.createElement( 'textarea' );
-	box.innerHTML = ( s || '' ).replace( /<[^>]*>/g, '' );
-	return box.value.trim();
-};
 function computeAccessibleName( name, attrs ) {
 	if ( name === 'awt/icon' && attrs.decorative ) {
 		return '';
+	}
+	// The button adds the label to its default name. With no description there
+	// is no button, only the label.
+	if ( name === 'awt/toggletip' ) {
+		return ( attrs.description || '' ).trim()
+			? toggletipButtonName( attrs.ariaLabel, attrs.label )
+			: plain( attrs.label );
 	}
 	const aria = ( attrs.ariaLabel || '' ).trim();
 	if ( aria ) {
@@ -140,6 +143,8 @@ function computeAccessibleName( name, attrs ) {
 			return plain( attrs.caption );
 		case 'awt/radio-button-group':
 			return plain( attrs.legend );
+		case 'awt/tooltip':
+			return plain( attrs.triggerText );
 		case 'awt/tile':
 			return attrs.variant === 'expandable' ? plain( attrs.summary ) : '';
 		case 'awt/header-brand':
@@ -150,6 +155,18 @@ function computeAccessibleName( name, attrs ) {
 		default:
 			return '';
 	}
+}
+
+// The name the panel shows. Another design system can name a block's element
+// differently: `awt.accessibleName` receives the name above and
+// `{ block, attributes }`, and returns the one its page has.
+function accessibleName( block, attributes ) {
+	const own = computeAccessibleName( block, attributes );
+	const result = applyFilters( 'awt.accessibleName', own, {
+		block,
+		attributes,
+	} );
+	return typeof result === 'string' ? result : own;
 }
 
 // Blocks with nothing a name could go on, or whose name comes from elsewhere
@@ -261,7 +278,7 @@ const withAccessibilityPanel = createHigherOrderComponent( ( BlockEdit ) => {
 			awtRole = '',
 			awtLang = '',
 		} = attributes;
-		const computed = computeAccessibleName( name, attributes );
+		const computed = accessibleName( name, attributes );
 		const labelledByActive = !! ariaLabelledby;
 		const note = nameNote( name, attributes );
 

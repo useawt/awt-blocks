@@ -34,6 +34,29 @@ if ( \AWT\Blocks\Render\is_blank( $trigger_text ) ) {
 	return;
 }
 
+// A button may hold only text and inline formatting: the editor offers bold
+// and italic, and anything else (a link pasted in the code editor) would put
+// one control inside another.
+$trigger_html = wp_kses(
+	$trigger_text,
+	array(
+		'strong' => array(),
+		'em'     => array(),
+		'b'      => array(),
+		'i'      => array(),
+	)
+);
+
+// No description: a button would open an empty box, so the text is plain.
+if ( \AWT\Blocks\Render\is_blank( $description ) ) {
+	printf(
+		'<div %1$s>%2$s</div>',
+		get_block_wrapper_attributes( array( 'class' => 'awt-block-wrap' ) ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- output is pre-escaped by core.
+		$trigger_html // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above with wp_kses().
+	);
+	return;
+}
+
 $tooltip_id = unique_id( 'awt-tooltip' );
 
 $ds = function_exists( '\AWT\Theme\DesignSystem\get_active' ) ? \AWT\Theme\DesignSystem\get_active() : null;
@@ -76,19 +99,6 @@ $trigger_attrs = html_attrs(
 		'data-wp-on--keydown'     => 'actions.keydown',
 		'data-wp-on--pointerdown' => 'actions.press',
 		'data-wp-on--click'       => 'actions.toggle',
-	)
-);
-
-// A button may hold only text and inline formatting: the editor offers bold
-// and italic, and anything else (a link pasted in the code editor) would put
-// one control inside another.
-$trigger_html = wp_kses(
-	$trigger_text,
-	array(
-		'strong' => array(),
-		'em'     => array(),
-		'b'      => array(),
-		'i'      => array(),
 	)
 );
 

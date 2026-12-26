@@ -40,6 +40,8 @@
 - A clickable or selectable Tile with only a picture in it is named by the picture's alt text and
   caption.
 - Tabs scroll without motion for visitors who prefer reduced motion.
+- A Toggletip or Tooltip with no description shows only its text, with no button that opens an empty
+  box.
 
 ### [New]
 
@@ -49,6 +51,7 @@
 
 - The Footer section and Side nav section blocks no longer show an Icon setting, which had no effect.
 - A Side nav link set to always be marked as the current page is marked in the editor too.
+- The Accessibility panel shows the accessible name that a Toggletip and a Tooltip have on the page.
 - The accessibility checks in the editor now flag a Link block that shows only an icon and has no
   accessible name.
 - The Pagination block's preview in the editor shows the same page links as the published page.
@@ -71,6 +74,8 @@
 - Two Tile groups are two separate choices, also when their tiles have the same group name.
 - The Spacing setting works on tiles in a Tile group.
 - A Tile group can be added inside a Form.
+- The Placement setting of the Toggletip block lists its choices in plain words.
+- Pressing Enter in a Toggletip's label no longer adds a line break.
 
 ## 2026.12.5 (2026-12-22)
 

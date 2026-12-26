@@ -983,6 +983,56 @@ function carbonTile( v ) {
 	}
 }
 
+/**
+ * Carbon's Toggletip classes, as `classes_toggletip()` in carbon.php.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonToggletip( v ) {
+	switch ( v.element ) {
+		case 'label':
+			return 'cds--toggletip-label';
+		case 'button':
+			return 'cds--toggletip-button';
+		case 'popover':
+			return 'cds--popover';
+		case 'popover-content':
+			return 'cds--popover-content';
+		case 'content':
+			return 'cds--toggletip-content';
+		case 'caret':
+			return 'cds--popover-caret';
+		default:
+			return [
+				'cds--popover-container',
+				'cds--popover--caret',
+				'cds--popover--high-contrast',
+				`cds--popover--${ v.align ?? 'bottom' }`,
+				'cds--toggletip',
+			].join( ' ' );
+	}
+}
+
+/**
+ * Carbon's Tooltip classes, as `classes_tooltip()` in carbon.php.
+ *
+ * @param {Object} v Variants.
+ * @return {string} Classes.
+ */
+function carbonTooltip( v ) {
+	switch ( v.element ) {
+		case 'trigger':
+			return 'cds--definition-term';
+		case 'content':
+			return 'cds--tooltip__content';
+		default:
+			return [ 'cds--tooltip', v.align && `cds--tooltip--${ v.align }` ]
+				.filter( Boolean )
+				.join( ' ' );
+	}
+}
+
 const CARBON = {
 	accordion: carbonAccordion,
 	breadcrumb: carbonBreadcrumb,
@@ -1015,6 +1065,8 @@ const CARBON = {
 	footer: carbonFooter,
 	'side-nav': carbonSideNav,
 	tile: carbonTile,
+	toggletip: carbonToggletip,
+	tooltip: carbonTooltip,
 };
 
 /**

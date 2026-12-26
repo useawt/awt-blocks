@@ -36,6 +36,7 @@ class Test_Starts_Empty extends WP_UnitTestCase {
 			'menu, no items'    => array( '<!-- wp:awt/menu-button {"label":"Actions","items":[]} /-->' ),
 			'menu, blank items' => array( '<!-- wp:awt/menu-button {"label":"Actions","items":[{"label":"","value":"a"},{"label":" ","link":"/b"}]} /-->' ),
 			'tooltip'           => array( '<!-- wp:awt/tooltip {"triggerText":""} /-->' ),
+			'toggletip'         => array( '<!-- wp:awt/toggletip {"label":"","description":" "} /-->' ),
 			'notification'      => array( '<!-- wp:awt/notification {"title":""} /-->' ),
 			'statistic'         => array( '<!-- wp:awt/stat {"value":"","heading":""} /-->' ),
 			'inline set, empty' => array( '<!-- wp:awt/inline-set --><!-- wp:awt/button {"text":""} /--><!-- wp:awt/tag {"text":""} /--><!-- /wp:awt/inline-set -->' ),
@@ -68,6 +69,41 @@ class Test_Starts_Empty extends WP_UnitTestCase {
 		$this->assertSame( 2, substr_count( $html, 'role="menuitem"' ) );
 		$this->assertStringContainsString( 'data-value="edit"', $html );
 		$this->assertStringContainsString( 'data-value="zero"', $html );
+	}
+
+	/**
+	 * A tooltip or toggletip with no description has nothing to open: its text
+	 * is left, with no button.
+	 */
+	public function test_no_description_leaves_the_text() {
+		foreach ( array( '', ' ', '<br>' ) as $description ) {
+			$tooltip = do_blocks(
+				'<!-- wp:awt/tooltip ' . wp_json_encode(
+					array(
+						'triggerText' => 'Our <strong>plan</strong>',
+						'description' => $description,
+						'defaultOpen' => true,
+						'anchor'      => 'plan',
+					)
+				) . ' /-->'
+			);
+			$this->assertStringContainsString( '>Our <strong>plan</strong></div>', $tooltip );
+			$this->assertStringContainsString( 'id="plan"', $tooltip );
+			$toggletip = do_blocks(
+				'<!-- wp:awt/toggletip ' . wp_json_encode(
+					array(
+						'label'       => 'Storage limits',
+						'description' => $description,
+					)
+				) . ' /-->'
+			);
+			$this->assertStringContainsString( '<span class="cds--toggletip-label">Storage limits</span></span>', $toggletip );
+			foreach ( array( $tooltip, $toggletip ) as $html ) {
+				$this->assertStringNotContainsString( '<button', $html );
+				$this->assertStringNotContainsString( 'data-wp-', $html );
+				$this->assertStringNotContainsString( 'aria-', $html );
+			}
+		}
 	}
 
 	/**

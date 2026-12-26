@@ -34,6 +34,13 @@ if ( ! in_array( $align, $allowed_aligns, true ) ) {
 	$align = 'bottom';
 }
 
+// No description: a button would open an empty box, so only the label is
+// left, and nothing when that is blank too.
+$has_description = ! \AWT\Blocks\Render\is_blank( $description );
+if ( ! $has_description && \AWT\Blocks\Render\is_blank( $label ) ) {
+	return;
+}
+
 $popover_id = unique_id( 'awt-toggletip' );
 
 // The button names what it explains: left at the default it was "More
@@ -58,15 +65,24 @@ $content_class   = $ds ? $ds->classes_for( 'toggletip', array( 'element' => 'pop
 $body_class      = $ds ? $ds->classes_for( 'toggletip', array( 'element' => 'content' ) ) : 'cds--toggletip-content';
 $caret_class     = $ds ? $ds->classes_for( 'toggletip', array( 'element' => 'caret' ) ) : 'cds--popover-caret';
 
+$label_html = $label !== ''
+	? sprintf( '<span class="%s">%s</span>', esc_attr( $label_class ), wp_kses_post( $label ) )
+	: '';
+
+if ( ! $has_description ) {
+	printf(
+		'<span %1$s>%2$s</span>',
+		get_block_wrapper_attributes(), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- output is pre-escaped by core.
+		$label_html // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with all dynamic parts escaped.
+	);
+	return;
+}
+
 $wrapper_attrs = get_block_wrapper_attributes(
 	array(
 		'data-wp-interactive' => 'awt/toggletip',
 	)
 );
-
-$label_html = $label !== ''
-	? sprintf( '<span class="%s">%s</span>', esc_attr( $label_class ), wp_kses_post( $label ) )
-	: '';
 
 // Information icon SVG, inline — matches Carbon's `information` 16px icon.
 $info_icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false">'
