@@ -369,3 +369,31 @@ test( 'the Accessibility panel gives the names the page has', async ( {
 	}
 	expect( pageSays ).toEqual( NAMES );
 } );
+
+test( 'line breaks typed in a description show', async ( {
+	admin,
+	editor,
+	page,
+	requestUtils,
+} ) => {
+	const created = await requestUtils.createPage( {
+		title: 'gate: toggletip and tooltip line breaks',
+		content: `<!-- wp:awt/toggletip {"label":"T","description":"One.\\nTwo."} /-->
+<!-- wp:awt/tooltip {"triggerText":"T","description":"One.\\nTwo.","defaultOpen":true} /-->`,
+		status: 'publish',
+	} );
+	await page.goto( `/?page_id=${ created.id }` );
+	await page.locator( 'main .cds--toggletip-button' ).click();
+	const shown = ( root, selector ) =>
+		root.locator( selector ).evaluate( ( el ) => el.innerText );
+	expect( await shown( page, 'main .cds--toggletip-content > p' ) ).toBe(
+		'One.\nTwo.'
+	);
+	expect( await shown( page, 'main [role="tooltip"]' ) ).toBe( 'One.\nTwo.' );
+
+	await admin.editPost( created.id );
+	await editor.canvas.locator( '[role="tooltip"]' ).waitFor();
+	expect( await shown( editor.canvas, '[role="tooltip"]' ) ).toBe(
+		'One.\nTwo.'
+	);
+} );
