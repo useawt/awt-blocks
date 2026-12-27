@@ -112,6 +112,29 @@ test.describe( 'Header collapse', () => {
 		await expect.poll( () => collapsed( page ) ).toBe( false );
 	} );
 
+	// Carbon's short line between the site name and the menu stood at the edge
+	// of the phone menu, halfway down (found 2026-12-27).
+	test( 'the line beside the menu is there in the row and not in the phone menu', async ( {
+		page,
+	} ) => {
+		const line = () =>
+			page
+				.locator( '.cds--header__nav' )
+				.first()
+				.evaluate(
+					( nav ) =>
+						window.getComputedStyle( nav, '::before' ).display
+				);
+		await page.setViewportSize( { width: 1200, height: 700 } );
+		await page.goto( '/' );
+		await expect.poll( () => collapsed( page ) ).toBe( false );
+		expect( await line() ).toBe( 'block' );
+
+		await page.setViewportSize( { width: 375, height: 700 } );
+		await expect.poll( () => collapsed( page ) ).toBe( true );
+		expect( await line() ).toBe( 'none' );
+	} );
+
 	// A contained header is padded in to the content width, and the row has to
 	// be measured against the width it actually has. `scrollWidth` on a box
 	// that overflows visibly counts only what escapes the PADDING box, so the

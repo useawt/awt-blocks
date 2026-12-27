@@ -515,18 +515,26 @@ ${ placements.map( ( align ) => tip( align, align ) ).join( '\n' ) }
 <!-- wp:paragraph --><p><a href="tel:+4670123">${ number }</a></p><!-- /wp:paragraph -->
 <!-- wp:awt/link {"text":"${ number }","href":"tel:+4670123","iconName":"phone"} /-->
 <!-- wp:awt/button {"text":"${ number }","href":"tel:+4670123"} /-->
+<!-- wp:awt/tile {"variant":"clickable","href":"tel:+4670123"} -->
+<!-- wp:heading --><h2 class="wp-block-heading">${ number }</h2><!-- /wp:heading -->
+<!-- /wp:awt/tile -->
 <!-- wp:awt/hero {"eyebrow":"New","heading":"Heading"} /-->
 `,
 			status: 'publish',
 		} );
 		await open( page, id, 'rtl' );
 		const links = page.locator( 'main a[href^="tel:"]' );
-		await expect( links ).toHaveCount( 3 );
+		await expect( links ).toHaveCount( 4 );
 		for ( const link of await links.all() ) {
 			const [ plus, last ] = await link.evaluate( ( el ) => {
-				const text = document
-					.createTreeWalker( el, window.NodeFilter.SHOW_TEXT )
-					.nextNode();
+				const texts = document.createTreeWalker(
+					el,
+					window.NodeFilter.SHOW_TEXT
+				);
+				let text = texts.nextNode();
+				while ( ! text.data.trim() ) {
+					text = texts.nextNode();
+				}
 				return [ 0, text.length - 1 ].map( ( i ) => {
 					const range = document.createRange();
 					range.setStart( text, i );
@@ -536,6 +544,18 @@ ${ placements.map( ( align ) => tip( align, align ) ).join( '\n' ) }
 			} );
 			expect( plus ).toBeLessThan( last );
 		}
+		// The heading of a Tile still starts on the right.
+		const gaps = await page
+			.locator( 'main .cds--tile h2' )
+			.evaluate( ( el ) => {
+				const range = document.createRange();
+				range.selectNodeContents( el );
+				const text = range.getBoundingClientRect();
+				const box = el.getBoundingClientRect();
+				return [ text.left - box.left, box.right - text.right ];
+			} );
+		expect( gaps[ 0 ] ).toBeGreaterThan( 100 );
+		expect( gaps[ 1 ] ).toBeLessThan( 2 );
 		const spacing = () =>
 			page
 				.locator( '.awt-hero__eyebrow, main .cds--btn' )

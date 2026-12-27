@@ -64,6 +64,7 @@ const read = ( page ) =>
 	}, ROOT );
 
 test.describe( 'Vertical tabs', () => {
+	let pageId;
 	let url;
 
 	test.beforeAll( async ( { requestUtils } ) => {
@@ -72,7 +73,8 @@ test.describe( 'Vertical tabs', () => {
 			content: CONTENT,
 			status: 'publish',
 		} );
-		url = `/?page_id=${ created.id }`;
+		pageId = created.id;
+		url = `/?page_id=${ pageId }`;
 	} );
 
 	// 673 and 1056 are the first width of each of Carbon's two vertical
@@ -140,6 +142,43 @@ test.describe( 'Vertical tabs', () => {
 		const resting = await indicator();
 		await open.hover();
 		expect( await indicator() ).toBe( resting );
+	} );
+
+	// In the editor the first tab is drawn as the open one. It had the line of
+	// a horizontal tab, below it (found 2026-12-27).
+	test( 'mark the open tab at its side in the editor too, also while hovered', async ( {
+		admin,
+		editor,
+		page,
+	} ) => {
+		const look = ( tab ) =>
+			tab.evaluate( ( li ) => {
+				const item = window.getComputedStyle( li );
+				const link = window.getComputedStyle(
+					li.querySelector( '.cds--tabs__nav-link' )
+				);
+				return {
+					mark: item.boxShadow,
+					edge: item.borderInlineEndWidth,
+					background: item.backgroundColor,
+					below: link.borderBlockEndWidth,
+				};
+			} );
+		await page.setViewportSize( { width: 1440, height: 900 } );
+		await page.goto( url );
+		const published = page
+			.locator( `${ ROOT } .cds--tabs__nav-item` )
+			.first();
+		await published.waitFor();
+		const want = await look( published );
+		expect( want.mark ).toContain( ' 3px 0px 0px 0px inset' );
+
+		await admin.editPost( pageId );
+		const first = editor.canvas.locator( '.wp-block-awt-tab' ).first();
+		await first.waitFor();
+		expect( await look( first ) ).toEqual( want );
+		await first.hover();
+		expect( await look( first ) ).toEqual( want );
 	} );
 
 	test( 'follow the window as it is resized', async ( { page } ) => {
