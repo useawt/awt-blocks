@@ -6,6 +6,9 @@
  * own button on the page and Carbon's in the editor. They ask
  * `awt.classesFor` now, for `button` and `link`; the Pricing tile's Button
  * style offers the kinds the Button block does after `awt.componentOptions`.
+ *
+ * The Testimonial's own lists go through `awt.componentOptions` too, and its
+ * sidebar shows `awt.componentNotes`.
  */
 
 const { test, expect } = require( './fixtures' );
@@ -38,7 +41,25 @@ test( 'the pricing button and the testimonial link follow the filters', async ( 
 	await editor.openDocumentSettingsSidebar();
 	const kind = page.getByLabel( 'Button style', { exact: true } );
 
+	const sidebar = page.locator( '.block-editor-block-inspector' );
+	const list = ( label ) =>
+		sidebar.getByLabel( label, { exact: true } ).locator( 'option' );
+
 	// Carbon, with no filter.
+	await page.evaluate( SELECT, 1 );
+	await expect( list( 'Quote size' ) ).toHaveText( [
+		'Medium (24px)',
+		'Large (36px, default)',
+		'Extra large (48px)',
+	] );
+	for ( const [ label, count ] of [
+		[ 'Quotation mark', 4 ],
+		[ 'Kind', 2 ],
+		[ 'Attribution layout', 2 ],
+		[ 'Alignment', 2 ],
+	] ) {
+		await expect( list( label ), label ).toHaveCount( count );
+	}
 	await expect( button ).toHaveClass(
 		'cds--btn cds--btn--tertiary cds--btn--lg cds--layout--size-lg awt-pricing-tile__cta'
 	);
@@ -54,6 +75,19 @@ test( 'the pricing button and the testimonial link follow the filters', async ( 
 				? `gate-${ c }-${ v.element || v.kind || 'root' }`
 				: classes
 		);
+		addFilter( 'awt.componentNotes', 'gate/both', ( notes, ctx ) =>
+			ctx.component === 'testimonial'
+				? [ ...notes, { message: 'Note for testimonial.' } ]
+				: notes
+		);
+		addFilter( 'awt.componentOptions', 'gate/tm', ( options, ctx ) => {
+			if ( ctx.component !== 'testimonial' ) {
+				return options;
+			}
+			return ctx.setting === 'quoteSize'
+				? [ { label: 'Gate small', value: 'md' } ]
+				: null;
+		} );
 		addFilter( 'awt.componentOptions', 'gate/both', ( options, ctx ) =>
 			ctx.component === 'button' && ctx.setting === 'kind'
 				? [
@@ -68,6 +102,19 @@ test( 'the pricing button and the testimonial link follow the filters', async ( 
 		'awt-testimonial__source-link gate-link-root'
 	);
 	await expect( link.locator( '> span' ) ).toHaveClass( 'gate-link-icon' );
+	await expect( sidebar.getByText( 'Note for testimonial.' ) ).toBeVisible();
+	await expect( list( 'Quote size' ) ).toHaveText( [
+		'Gate small',
+		'Large (36px, default)',
+	] );
+	for ( const label of [
+		'Quotation mark',
+		'Kind',
+		'Attribution layout',
+		'Alignment',
+	] ) {
+		await expect( list( label ), label ).toHaveCount( 0 );
+	}
 	await page.evaluate( SELECT, 0 );
 	await expect( button ).toHaveClass(
 		'gate-button-tertiary awt-pricing-tile__cta'

@@ -18,6 +18,53 @@ import IconPicker, { iconMaskImage } from '../shared/icon-picker';
 import looksLikeUrl from '../shared/looks-like-url';
 import LinkField from '../shared/link-field';
 import classesFor from '../shared/classes-for';
+import {
+	componentOptions,
+	withSavedValue,
+	ComponentNotes,
+} from '../shared/component-settings';
+
+const QUOTE_SIZE_OPTIONS = [
+	{ value: 'md', label: __( 'Medium (24px)', 'awt-blocks' ) },
+	{ value: 'lg', label: __( 'Large (36px, default)', 'awt-blocks' ) },
+	{ value: 'xl', label: __( 'Extra large (48px)', 'awt-blocks' ) },
+];
+const MARK_OPTIONS = [
+	{
+		value: 'double-curved',
+		label: __( 'Double curly “ ” (default)', 'awt-blocks' ),
+	},
+	{
+		value: 'double-straight',
+		label: __( 'Double straight " "', 'awt-blocks' ),
+	},
+	{
+		value: 'single-curved',
+		label: __( 'Single curly ‘ ’', 'awt-blocks' ),
+	},
+	{ value: 'none', label: __( 'None', 'awt-blocks' ) },
+];
+const KIND_OPTIONS = [
+	{ value: 'plain', label: __( 'Plain (no background)', 'awt-blocks' ) },
+	{ value: 'card', label: __( 'Card (shaded background)', 'awt-blocks' ) },
+];
+const ATTRIBUTION_OPTIONS = [
+	{
+		value: 'stacked',
+		label: __(
+			'Stacked (name / role / org on separate lines)',
+			'awt-blocks'
+		),
+	},
+	{
+		value: 'inline',
+		label: __( 'Inline (name · role · org)', 'awt-blocks' ),
+	},
+];
+const ALIGN_OPTIONS = [
+	{ value: 'start', label: __( 'Start', 'awt-blocks' ) },
+	{ value: 'center', label: __( 'Center', 'awt-blocks' ) },
+];
 
 // Inline SVGs mirror the four mark variants from render.php so the editor
 // preview shows the same opening quotation glyph the published page renders.
@@ -85,124 +132,65 @@ export default function Edit( { attributes, setAttributes } ) {
 		className: `awt-testimonial awt-testimonial--${ kind } awt-testimonial--${ quoteSize } awt-testimonial--align-${ align } awt-testimonial--mark-${ markStyle } awt-testimonial--attr-${ attributionStyle }`,
 	} );
 
+	// One of the settings with a list, after `awt.componentOptions`
+	// (src/shared/component-settings.js); `null` leaves it out.
+	const choice = ( setting, label, all ) => {
+		const options = componentOptions(
+			'testimonial',
+			setting,
+			all,
+			attributes
+		);
+		return (
+			options && (
+				<SelectControl
+					label={ label }
+					value={ attributes[ setting ] }
+					options={ withSavedValue(
+						options,
+						attributes[ setting ],
+						all
+					) }
+					onChange={ ( v ) => setAttributes( { [ setting ]: v } ) }
+				/>
+			)
+		);
+	};
+
 	return (
 		<>
 			<InspectorControls>
 				<PanelBody title={ __( 'Testimonial', 'awt-blocks' ) }>
-					<SelectControl
-						label={ __( 'Quote size', 'awt-blocks' ) }
-						value={ quoteSize }
-						options={ [
-							{
-								value: 'md',
-								label: __( 'Medium (24px)', 'awt-blocks' ),
-							},
-							{
-								value: 'lg',
-								label: __(
-									'Large (36px, default)',
-									'awt-blocks'
-								),
-							},
-							{
-								value: 'xl',
-								label: __( 'Extra large (48px)', 'awt-blocks' ),
-							},
-						] }
-						onChange={ ( v ) => setAttributes( { quoteSize: v } ) }
+					<ComponentNotes
+						component="testimonial"
+						attributes={ attributes }
+						setAttributes={ setAttributes }
 					/>
-					<SelectControl
-						label={ __( 'Quotation mark', 'awt-blocks' ) }
-						help={ __(
-							'Shown at the start of the quote.',
-							'awt-blocks'
-						) }
-						value={ markStyle }
-						options={ [
-							{
-								value: 'double-curved',
-								label: __(
-									'Double curly “ ” (default)',
-									'awt-blocks'
-								),
-							},
-							{
-								value: 'double-straight',
-								label: __(
-									'Double straight " "',
-									'awt-blocks'
-								),
-							},
-							{
-								value: 'single-curved',
-								label: __( 'Single curly ‘ ’', 'awt-blocks' ),
-							},
-							{
-								value: 'none',
-								label: __( 'None', 'awt-blocks' ),
-							},
-						] }
-						onChange={ ( v ) => setAttributes( { markStyle: v } ) }
-					/>
-					<SelectControl
-						label={ __( 'Kind', 'awt-blocks' ) }
-						value={ kind }
-						options={ [
-							{
-								value: 'plain',
-								label: __(
-									'Plain (no background)',
-									'awt-blocks'
-								),
-							},
-							{
-								value: 'card',
-								label: __(
-									'Card (shaded background)',
-									'awt-blocks'
-								),
-							},
-						] }
-						onChange={ ( v ) => setAttributes( { kind: v } ) }
-					/>
-					<SelectControl
-						label={ __( 'Attribution layout', 'awt-blocks' ) }
-						value={ attributionStyle }
-						options={ [
-							{
-								value: 'stacked',
-								label: __(
-									'Stacked (name / role / org on separate lines)',
-									'awt-blocks'
-								),
-							},
-							{
-								value: 'inline',
-								label: __(
-									'Inline (name · role · org)',
-									'awt-blocks'
-								),
-							},
-						] }
-						onChange={ ( v ) =>
-							setAttributes( { attributionStyle: v } )
-						}
-					/>
-					<SelectControl
-						label={ __( 'Alignment', 'awt-blocks' ) }
-						value={ align }
-						options={ [
-							{
-								value: 'start',
-								label: __( 'Start', 'awt-blocks' ),
-							},
-							{
-								value: 'center',
-								label: __( 'Center', 'awt-blocks' ),
-							},
-						] }
-						onChange={ ( v ) => setAttributes( { align: v } ) }
-					/>
+					{ choice(
+						'quoteSize',
+						__( 'Quote size', 'awt-blocks' ),
+						QUOTE_SIZE_OPTIONS
+					) }
+					{ choice(
+						'markStyle',
+						__( 'Quotation mark', 'awt-blocks' ),
+						MARK_OPTIONS
+					) }
+					{ choice(
+						'kind',
+						__( 'Kind', 'awt-blocks' ),
+						KIND_OPTIONS
+					) }
+					{ choice(
+						'attributionStyle',
+						__( 'Attribution layout', 'awt-blocks' ),
+						ATTRIBUTION_OPTIONS
+					) }
+					{ choice(
+						'align',
+						__( 'Alignment', 'awt-blocks' ),
+						ALIGN_OPTIONS
+					) }
 				</PanelBody>
 				<PanelBody
 					title={ __( 'Source link', 'awt-blocks' ) }
