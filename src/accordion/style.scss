@@ -6,3 +6,21 @@
 @use '../shared/carbon-config';
 
 @use '@carbon/styles/scss/components/accordion';
+
+// Right to left, with the arrow before the title. Carbon spaces this one in its
+// own way, and lets a long title run to the edge of the button. The spaces here
+// are the ones of a left-to-right page, on the other sides.
+[dir='rtl'] .cds--accordion--start {
+	.cds--accordion__heading {
+		padding-inline: 0 var(--cds-layout-density-padding-inline-local);
+	}
+
+	.cds--accordion__arrow {
+		margin: 2px var(--cds-layout-density-padding-inline-local) 0 0;
+	}
+
+	.cds--accordion__title {
+		padding-inline-start: 1rem;
+		margin-inline-end: 1rem;
+	}
+}

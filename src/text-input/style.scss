@@ -8,3 +8,11 @@
 @use '@carbon/styles/scss/components/text-input';
 @use '@carbon/styles/scss/components/fluid-text-input';
 @use '@carbon/styles/scss/components/form';
+@use '@carbon/styles/scss/spacing' as *;
+
+// Right to left. Carbon's wider space on the side of the fluid field's icon
+// is on the right on every page. The same selector and the same weight (see
+// scripts/split-shared-css.js).
+.cds--text-input--fluid .cds--form-requirement:where(:dir(rtl)) {
+	padding: $spacing-03 $spacing-05 $spacing-03 2.5rem;
+}

@@ -20,6 +20,7 @@
  */
 
 import { store, getElement } from '@wordpress/interactivity';
+import { isRightToLeft } from '../shared/direction';
 import { installOutsideDismiss } from '../shared/floating-ui';
 
 const OPEN_CLASSES = [ 'cds--toggletip--open', 'cds--popover--open' ];
@@ -84,7 +85,6 @@ function bestAlign( root, trigger, content, author ) {
 	const { width: w, height: h } = content.getBoundingClientRect();
 	const vw = window.innerWidth;
 	const vh = window.innerHeight;
-	const rtl = getComputedStyle( root ).direction === 'rtl';
 
 	if ( side === 'left' || side === 'right' ) {
 		const fitsLeft = t.left - GAP - w >= VIEW_PAD;
@@ -106,6 +106,7 @@ function bestAlign( root, trigger, content, author ) {
 		suffix = '';
 	}
 
+	const rtl = isRightToLeft( root );
 	const centerX = t.left + t.width / 2;
 	const overLeft = centerX - w / 2 < VIEW_PAD;
 	const overRight = centerX + w / 2 > vw - VIEW_PAD;

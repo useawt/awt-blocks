@@ -13,6 +13,7 @@
  */
 
 import { store, getElement, withSyncEvent } from '@wordpress/interactivity';
+import { isRightToLeft } from '../shared/direction';
 
 function getRoot( ref ) {
 	return ref.closest( '.awt-content-switcher' );
@@ -103,11 +104,16 @@ store( 'awt/content-switcher', {
 			// focus stayed on the segment before.
 			const all = getSegments( root ).filter( isEnabled );
 			let idx = all.indexOf( seg );
-			if ( event.key === 'ArrowLeft' ) {
-				idx = ( idx - 1 + all.length ) % all.length;
-			}
-			if ( event.key === 'ArrowRight' ) {
+			// The arrows follow the screen: from right to left the next
+			// segment is the one on the left.
+			const forward = isRightToLeft( root ) ? 'ArrowLeft' : 'ArrowRight';
+			if ( event.key === forward ) {
 				idx = ( idx + 1 ) % all.length;
+			} else if (
+				event.key === 'ArrowLeft' ||
+				event.key === 'ArrowRight'
+			) {
+				idx = ( idx - 1 + all.length ) % all.length;
 			}
 			if ( event.key === 'Home' ) {
 				idx = 0;

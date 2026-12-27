@@ -380,19 +380,15 @@ add_action(
 			if ( ! file_exists( $file ) ) {
 				continue;
 			}
-			$handle = 'awt-' . $name;
+			// The file name carries a hash of its contents, so the browser
+			// re-fetches when it changes and never otherwise. One file for both
+			// directions: Carbon turns itself on a right-to-left page.
 			wp_register_style(
-				$handle,
+				'awt-' . $name,
 				plugins_url( 'build/shared-css/' . $name . '.css', __FILE__ ),
 				array(),
 				AWT_BLOCKS_VERSION
 			);
-			// The file name carries a hash of its contents, so the browser
-			// re-fetches when it changes and never otherwise.
-			if ( is_rtl() && file_exists( __DIR__ . '/build/shared-css/' . $name . '-rtl.css' ) ) {
-				wp_style_add_data( $handle, 'rtl', 'replace' );
-				wp_style_add_data( $handle, 'suffix', '' );
-			}
 		}
 	},
 	5

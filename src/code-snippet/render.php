@@ -82,8 +82,10 @@ $code_dir = ' dir="ltr"';
 // most screen readers do not announce on the button you are on, and showed no
 // text (reported by the outside accessibility review, 2026-10-15). Carbon
 // shows the tooltip but renames the button; here the name stays "Copy". The
-// tooltip opens to the left of a block snippet's button, inside the snippet,
-// and below an inline one's.
+// tooltip opens beside a block snippet's button, inside the snippet: to the
+// left, or to the right on a right-to-left page, where the button is at the left
+// end (Carbon's "left" and "right" are the same side on every page). Below an
+// inline one's.
 $copy_with_tip = static function ( string $button_class, string $align ) use ( $copy_label, $copied_label ): string {
 	return sprintf(
 		'<span class="cds--popover-container cds--popover--caret cds--popover--high-contrast cds--popover--%1$s cds--tooltip cds--icon-tooltip awt-snippet-copy"><button type="button" class="%2$s" aria-label="%3$s" data-wp-on--click="actions.copy">%4$s</button><span class="cds--popover" aria-hidden="true"><span class="cds--popover-content cds--tooltip-content">%5$s</span><span class="cds--popover-caret"></span></span></span><span class="cds--visually-hidden" role="status"></span>',
@@ -97,7 +99,7 @@ $copy_with_tip = static function ( string $button_class, string $align ) use ( $
 
 $copy_btn = '';
 if ( ! $is_inline && ! $hide_copy_btn ) {
-	$copy_btn = $copy_with_tip( $copy_btn_class, 'left' );
+	$copy_btn = $copy_with_tip( $copy_btn_class, is_rtl() ? 'right' : 'left' );
 }
 
 if ( $is_inline ) {

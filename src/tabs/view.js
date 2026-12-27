@@ -11,6 +11,7 @@
  */
 
 import { store, getElement, withSyncEvent } from '@wordpress/interactivity';
+import { isRightToLeft } from '../shared/direction';
 
 function getRoot( ref ) {
 	return ref.closest( '.cds--tabs' );
@@ -89,8 +90,10 @@ function updateOverflowButtons( root ) {
 		next.classList.add( 'cds--tab--overflow-nav-button--hidden' );
 		return;
 	}
-	const atStart = list.scrollLeft <= 0;
-	const atEnd = list.scrollLeft + list.clientWidth >= list.scrollWidth - 1;
+	// From right to left the list starts at 0 too, and counts down from there.
+	const scrolled = isRightToLeft( list ) ? -list.scrollLeft : list.scrollLeft;
+	const atStart = scrolled <= 0;
+	const atEnd = scrolled + list.clientWidth >= list.scrollWidth - 1;
 	prev.classList.toggle( 'cds--tab--overflow-nav-button--hidden', atStart );
 	next.classList.toggle( 'cds--tab--overflow-nav-button--hidden', atEnd );
 }
@@ -122,7 +125,8 @@ function scrollBy( root, direction ) {
 	if ( ! list ) {
 		return;
 	}
-	const delta = list.clientWidth * 0.8 * direction;
+	const towardsEnd = isRightToLeft( list ) ? -1 : 1;
+	const delta = list.clientWidth * 0.8 * direction * towardsEnd;
 	list.scrollBy( { left: delta, behavior: scrollBehavior( list ) } );
 }
 
@@ -276,8 +280,13 @@ store( 'awt/tabs', {
 			const horizontal = root.classList.contains(
 				'cds--tabs--horizontal'
 			);
-			const prev = horizontal ? 'ArrowLeft' : 'ArrowUp';
-			const next = horizontal ? 'ArrowRight' : 'ArrowDown';
+			// The arrows follow the screen: from right to left the next tab
+			// is the one on the left.
+			const [ back, forward ] = isRightToLeft( root )
+				? [ 'ArrowRight', 'ArrowLeft' ]
+				: [ 'ArrowLeft', 'ArrowRight' ];
+			const prev = horizontal ? back : 'ArrowUp';
+			const next = horizontal ? forward : 'ArrowDown';
 			if ( event.key === prev ) {
 				idx = ( idx - 1 + tabs.length ) % tabs.length;
 			} else if ( event.key === next ) {

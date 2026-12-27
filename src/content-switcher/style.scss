@@ -6,3 +6,17 @@
 @use '../shared/carbon-config';
 
 @use '@carbon/styles/scss/components/content-switcher';
+@use '@carbon/styles/scss/theme' as *;
+
+// Right to left: the first segment is at the right end. Carbon draws the ends
+// for a left-to-right page only. The same selectors and the same weight (see
+// scripts/split-shared-css.js).
+.cds--content-switcher:not(.cds--content-switcher--icon-only)
+	.cds--content-switcher-btn:first-child:where(:dir(rtl)) {
+	box-shadow: inset -0.0625rem 0 0 0 $border-inverse;
+}
+
+.cds--content-switcher:not(.cds--content-switcher--icon-only)
+	.cds--content-switcher-btn:last-child:where(:dir(rtl)) {
+	box-shadow: inset 0.0625rem 0 0 0 $border-inverse;
+}

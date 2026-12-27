@@ -1,4 +1,4 @@
-import { __ } from '@wordpress/i18n';
+import { __, isRTL } from '@wordpress/i18n';
 import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
 import {
 	PanelBody,
@@ -89,10 +89,11 @@ export default function Edit( { attributes, setAttributes } ) {
 	// stays closed. Code reads left to right in every language, on the box
 	// or, inline, on the code itself.
 	const codePart = <code dir={ isInline ? 'ltr' : undefined }>{ code }</code>;
+	const besideButton = isRTL() ? 'right' : 'left';
 	const copyPart = hideCopyBtn ? null : (
 		<span
 			className={ `cds--popover-container cds--popover--caret cds--popover--high-contrast cds--popover--${
-				isInline ? 'bottom' : 'left'
+				isInline ? 'bottom' : besideButton
 			} cds--tooltip cds--icon-tooltip awt-snippet-copy` }
 		>
 			<button

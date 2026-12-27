@@ -42,6 +42,10 @@
 - Tabs scroll without motion for visitors who prefer reduced motion.
 - A Toggletip or Tooltip with no description shows only its text, with no button that opens an empty
   box.
+- On right-to-left sites (Arabic, Hebrew), a Toggle that is on shows its knob, a checked Checkbox
+  shows a whole tick, and a Toggletip and a Code snippet's "Copied" message stay on the screen.
+- On right-to-left sites, the Left and Right arrow keys in Tabs and the Content switcher go the way
+  they point, and the buttons that scroll Tabs work.
 
 ### [New]
 
@@ -76,6 +80,8 @@
 - A Tile group can be added inside a Form.
 - The Placement setting of the Toggletip block lists its choices in plain words.
 - Pressing Enter in a Toggletip's label no longer adds a line break.
+- Spaces and lines in the Accordion, Tabs, Tag, Notification and Text input blocks are on the correct
+  side on right-to-left sites.
 
 ## 2026.12.5 (2026-12-22)
 

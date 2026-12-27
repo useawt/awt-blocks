@@ -28,7 +28,7 @@
 		"test:styles": "npm run env:prepare-tests && playwright test --project=e2e tests/e2e/computed-styles.spec.js",
 		"test:focus": "npm run env:prepare-tests && playwright test --project=e2e tests/e2e/focus-appearance.spec.js",
 		"test:dropdown-keys": "npm run env:prepare-tests && playwright test --project=e2e tests/e2e/dropdown-keyboard.spec.js",
-		"env:prepare-tests": "wp-env run tests-cli -- bash -c 'wp theme activate awt && wp plugin activate awt-blocks safe-svg && wp rewrite structure \"/%postname%/\" --hard && wp rewrite flush --hard'",
+		"env:prepare-tests": "wp-env run tests-cli -- bash -c 'wp theme activate awt && wp plugin activate awt-blocks safe-svg && wp rewrite structure \"/%postname%/\" --hard && wp rewrite flush --hard && mkdir -p wp-content/mu-plugins && cp wp-content/plugins/awt-blocks/tests/e2e/mu-plugins/*.php wp-content/mu-plugins/'",
 		"i18n:pot": "wp i18n make-pot . languages/awt-blocks.pot --exclude=build,tests,scripts --domain=awt-blocks",
 		"check:class-parity": "node scripts/check-class-parity.js",
 		"check:carbon-styles": "node scripts/check-carbon-styles.js",

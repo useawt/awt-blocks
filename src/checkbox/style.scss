@@ -7,3 +7,36 @@
 
 @use '@carbon/styles/scss/components/checkbox';
 @use '@carbon/styles/scss/components/form';
+@use '@carbon/styles/scss/theme' as *;
+
+// Right to left. Carbon's space around the error and warning icon is for a
+// left-to-right page only. The same selector and the same weight (see
+// scripts/split-shared-css.js).
+.cds--checkbox__invalid-icon:where(:dir(rtl)) {
+	margin: 0.0625rem 0.1875rem 0 0.0625rem;
+}
+
+// A tick is the same drawing in every language. Carbon turns its own over in
+// space on a right-to-left page, which leaves it bigger, thicker and slanted.
+// These are the left-to-right values: the short stroke on the left, and as far
+// from the left of the box.
+[dir='rtl'] {
+	.cds--checkbox-label::after {
+		border-inline: 0 solid $icon-inverse;
+		border-inline-end-width: 1.5px;
+		inset-inline-start: 0.375rem;
+		margin-block-start: -0.1875rem;
+		margin-inline-start: 0;
+		transform-origin: bottom right;
+	}
+
+	.cds--checkbox:checked + .cds--checkbox-label::after {
+		transform: scale(1) rotate(-45deg);
+	}
+
+	.cds--checkbox:indeterminate + .cds--checkbox-label::after {
+		border-inline-end-width: 0;
+		inset-inline-start: 0.4375rem;
+		transform: scale(1) rotate(0deg);
+	}
+}

@@ -6,3 +6,13 @@
 @use '../shared/carbon-config';
 
 @use '@carbon/styles/scss/components/notification';
+
+// Right to left. The low contrast frame has no line on the side of the thick
+// colored edge, and Carbon leaves out the left one on every page. The same
+// selectors and the same weight (see scripts/split-shared-css.js).
+.cds--inline-notification--low-contrast:where(:dir(rtl))::before,
+.cds--actionable-notification--low-contrast:not(
+		.cds--actionable-notification--toast
+	):where(:dir(rtl))::before {
+	border-width: 1px 0 1px 1px;
+}

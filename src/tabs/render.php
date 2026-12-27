@@ -200,17 +200,24 @@ $tab_list_html = sprintf(
 	esc_attr( $tab_list_class )
 );
 
+// Each button sits at the end it scrolls towards: on a right-to-left page the
+// first one is on the right.
+$scroll_left  = array( __( 'Scroll tabs left', 'awt-blocks' ), icon( 'chevron--left', 16 ) );
+$scroll_right = array( __( 'Scroll tabs right', 'awt-blocks' ), icon( 'chevron--right', 16 ) );
+$scroll_prev  = is_rtl() ? $scroll_right : $scroll_left;
+$scroll_next  = is_rtl() ? $scroll_left : $scroll_right;
+
 $tab_strip_html = sprintf(
 	'<div class="awt-tabs__strip">' .
 	'<button type="button" class="%6$s" aria-label="%1$s" tabindex="-1" data-wp-on--click="actions.scrollPrev">%2$s</button>' .
 	'%3$s' .
 	'<button type="button" class="%7$s" aria-label="%4$s" tabindex="-1" data-wp-on--click="actions.scrollNext">%5$s</button>' .
 	'</div>',
-	esc_attr__( 'Scroll tabs left', 'awt-blocks' ),
-	icon( 'chevron--left', 16 ),
+	esc_attr( $scroll_prev[0] ),
+	$scroll_prev[1],
 	$tab_list_html,
-	esc_attr__( 'Scroll tabs right', 'awt-blocks' ),
-	icon( 'chevron--right', 16 ),
+	esc_attr( $scroll_next[0] ),
+	$scroll_next[1],
 	esc_attr( $overflow_prev_class ),
 	esc_attr( $overflow_next_class )
 );

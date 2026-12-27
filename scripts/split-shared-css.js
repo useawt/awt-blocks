@@ -98,6 +98,30 @@ function commonPrefix( lists ) {
 	return i;
 }
 
+// --- One stylesheet for both directions -------------------------------------
+
+/*
+ * wp-scripts makes a `-rtl.css` twin of every stylesheet, and WordPress loads
+ * it by its name alone on a right-to-left site. Ours go, along with any an
+ * earlier build left behind.
+ *
+ * Carbon turns itself: it writes start and end instead of left and right, has
+ * its own `[dir=rtl]` and `:dir(rtl)` rules, and marks the rest `rtl:ignore`, a
+ * comment that is gone by the time the twin is made. So a twin turned all of
+ * that a second time: the Toggle's knob left its track, the Checkbox's tick
+ * broke and the Accordion's arrow lost its space (found 2026-12-27).
+ *
+ * The few rules Carbon writes with a plain left or right and does not turn are
+ * turned by hand, in the block's own style.scss: Carbon's selector with
+ * `:where(:dir(rtl))` on it, which adds no weight, so whatever overrides the
+ * rule on a left-to-right page overrides it on a right-to-left one too.
+ */
+for ( const entry of fs.readdirSync( BUILD, { recursive: true } ) ) {
+	if ( entry.endsWith( '-rtl.css' ) ) {
+		fs.rmSync( path.join( BUILD, entry ) );
+	}
+}
+
 // --- Read what webpack emitted ----------------------------------------------
 
 const blocks = fs
@@ -109,27 +133,23 @@ const blocks = fs
 	)
 	.sort();
 
+/** @type {Map<string, string[]>} */
 const sheets = new Map();
 for ( const name of blocks ) {
-	const file = path.join( BUILD, name, 'style-index.css' );
-	const rtlFile = path.join( BUILD, name, 'style-index-rtl.css' );
-	const ltr = splitRules( fs.readFileSync( file, 'utf8' ) );
-	const rtl = fs.existsSync( rtlFile )
-		? splitRules( fs.readFileSync( rtlFile, 'utf8' ) )
-		: null;
-	if ( rtl && rtl.length !== ltr.length ) {
-		console.error(
-			`✗ ${ name }: the right-to-left stylesheet has ${ rtl.length } rules against ${ ltr.length }. ` +
-				'The split works by rule position, so the two have to line up.'
-		);
-		process.exit( 1 );
-	}
-	sheets.set( name, { ltr, rtl } );
+	sheets.set(
+		name,
+		splitRules(
+			fs.readFileSync(
+				path.join( BUILD, name, 'style-index.css' ),
+				'utf8'
+			)
+		)
+	);
 }
 
 // --- Work out the shared prefixes -------------------------------------------
 
-/** @type {Map<string, {ltr: string[], rtl: string[]|null}>} */
+/** @type {Map<string, string[]>} */
 const layers = new Map();
 /** @type {Map<string, {chain: string[], from: number}>} */
 const chains = new Map();
@@ -159,11 +179,11 @@ function lift( members, chain ) {
 	}
 
 	const shared = commonPrefix(
-		members.map( ( m ) => sheets.get( m.name ).ltr.slice( m.pos ) )
+		members.map( ( m ) => sheets.get( m.name ).slice( m.pos ) )
 	);
 	const first = members[ 0 ];
 	const end = first.pos + shared;
-	const candidate = sheets.get( first.name ).ltr.slice( first.at, end );
+	const candidate = sheets.get( first.name ).slice( first.at, end );
 
 	if ( candidate.join( '' ).length >= MIN_LAYER_BYTES ) {
 		const id = crypto
@@ -172,11 +192,7 @@ function lift( members, chain ) {
 			.digest( 'hex' )
 			.slice( 0, 12 );
 		if ( ! layers.has( id ) ) {
-			const rtlSheet = sheets.get( first.name ).rtl;
-			layers.set( id, {
-				ltr: candidate,
-				rtl: rtlSheet ? rtlSheet.slice( first.at, end ) : null,
-			} );
+			layers.set( id, candidate );
 		}
 		chain = [ ...chain, id ];
 		members = members.map( ( m ) => ( {
@@ -195,7 +211,7 @@ function lift( members, chain ) {
 	// Split what is left by the next rule and recurse into each group.
 	const buckets = new Map();
 	for ( const m of members ) {
-		const next = sheets.get( m.name ).ltr[ m.pos ];
+		const next = sheets.get( m.name )[ m.pos ];
 		if ( next === undefined ) {
 			chains.set( m.name, { chain, from: m.at } );
 			continue;
@@ -223,14 +239,8 @@ fs.mkdirSync( SHARED_DIR, { recursive: true } );
 for ( const [ id, layer ] of layers ) {
 	fs.writeFileSync(
 		path.join( SHARED_DIR, `carbon-${ id }.css` ),
-		layer.ltr.join( '' )
+		layer.join( '' )
 	);
-	if ( layer.rtl ) {
-		fs.writeFileSync(
-			path.join( SHARED_DIR, `carbon-${ id }-rtl.css` ),
-			layer.rtl.join( '' )
-		);
-	}
 }
 
 let before = 0;
@@ -246,31 +256,23 @@ for ( const name of blocks ) {
 
 	// The whole point, checked rather than trusted.
 	const rebuilt =
-		chain.map( ( id ) => layers.get( id ).ltr.join( '' ) ).join( '' ) +
-		sheet.ltr.slice( lifted ).join( '' );
-	if ( rebuilt !== sheet.ltr.join( '' ) ) {
+		chain.map( ( id ) => layers.get( id ).join( '' ) ).join( '' ) +
+		sheet.slice( lifted ).join( '' );
+	if ( rebuilt !== sheet.join( '' ) ) {
 		console.error(
 			`✗ ${ name }: the shared files plus what is left do not reassemble into the stylesheet webpack emitted.`
 		);
 		process.exit( 1 );
 	}
 
-	before += sheet.ltr.join( '' ).length;
+	before += sheet.join( '' ).length;
 
-	const writeRemainder = ( rules, file ) => {
-		if ( rules.length ) {
-			fs.writeFileSync( file, rules.join( '' ) );
-		} else if ( fs.existsSync( file ) ) {
-			fs.rmSync( file );
-		}
-	};
-	const remainder = sheet.ltr.slice( lifted );
-	writeRemainder( remainder, path.join( BUILD, name, 'style-index.css' ) );
-	if ( sheet.rtl ) {
-		writeRemainder(
-			sheet.rtl.slice( lifted ),
-			path.join( BUILD, name, 'style-index-rtl.css' )
-		);
+	const remainder = sheet.slice( lifted );
+	const file = path.join( BUILD, name, 'style-index.css' );
+	if ( remainder.length ) {
+		fs.writeFileSync( file, remainder.join( '' ) );
+	} else {
+		fs.rmSync( file );
 	}
 	after += remainder.join( '' ).length;
 
@@ -290,7 +292,7 @@ for ( const name of blocks ) {
 }
 
 const sharedBytes = [ ...layers.values() ].reduce(
-	( n, l ) => n + l.ltr.join( '' ).length,
+	( n, l ) => n + l.join( '' ).length,
 	0
 );
 

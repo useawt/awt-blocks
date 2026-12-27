@@ -114,21 +114,9 @@ test.describe( 'AWT blocks render on the front end', () => {
 	test( 'arrows point and turn the same way on a right-to-left site', async ( {
 		page,
 	} ) => {
-		// What WordPress does on a right-to-left site: each shared block
-		// stylesheet is swapped for its -rtl twin, and the theme's stays as is.
-		let swapped = 0;
-		await page.route( '**/build/shared-css/carbon-*.css*', ( route ) => {
-			swapped++;
-			return route.continue( {
-				url: route
-					.request()
-					.url()
-					.replace( /\.css(\?|$)/, '-rtl.css$1' ),
-			} );
-		} );
-		await page.goto( `/?page_id=${ pageId }` );
-		await page.evaluate( () => ( document.documentElement.dir = 'rtl' ) );
-		expect( swapped ).toBeGreaterThan( 0 );
+		// The test site's switch (mu-plugins/right-to-left.php).
+		await page.goto( `/?page_id=${ pageId }&awt_test_rtl=1` );
+		await expect( page.locator( 'body' ) ).toHaveCSS( 'direction', 'rtl' );
 
 		await expectArrowsToTurn( page );
 	} );

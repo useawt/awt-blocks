@@ -6,3 +6,42 @@
 @use '../shared/carbon-config';
 
 @use '@carbon/styles/scss/components/tabs';
+@use '@carbon/styles/scss/theme' as *;
+
+// Right to left. Carbon draws the line beside vertical tabs, the open tab's
+// mark, the lines between contained tabs and the fade beside the scroll
+// buttons for a left-to-right page only. The same selectors and the same
+// weight (see scripts/split-shared-css.js).
+.cds--tabs.cds--tabs--vertical:where(:dir(rtl)) {
+	box-shadow: inset 1px 0 $border-subtle;
+}
+
+.cds--tabs.cds--tabs--contained .cds--tabs__nav-item:where(:dir(rtl)) {
+	box-shadow: 0.0625rem 0 0 0 $border-strong;
+}
+
+.cds--tabs.cds--tabs--vertical .cds--tabs__nav-item:where(:dir(rtl)) {
+	box-shadow: inset -3px 0 0 0 $border-subtle;
+}
+
+.cds--tabs.cds--tabs--vertical
+	.cds--tabs__nav-item:not(.cds--tabs__nav-item--selected):not(
+		.cds--tabs__nav-item--disabled
+	):not(.cds--tabs__nav-item--hover-off):hover:where(:dir(rtl)) {
+	box-shadow: inset -3px 0 0 0 $border-strong;
+}
+
+.cds--tabs.cds--tabs--vertical
+	.cds--tabs__nav-item.cds--tabs__nav-item--selected:where(:dir(rtl)) {
+	box-shadow: inset -3px 0 0 0 $border-interactive;
+}
+
+.cds--tabs:not(.cds--tabs--contained)
+	.cds--tab--overflow-nav-button--next:where(:dir(rtl))::before {
+	background: linear-gradient(to left, rgba(255, 255, 255, 0), $background);
+}
+
+.cds--tabs:not(.cds--tabs--contained)
+	.cds--tab--overflow-nav-button--previous:where(:dir(rtl))::before {
+	background: linear-gradient(to right, rgba(255, 255, 255, 0), $background);
+}

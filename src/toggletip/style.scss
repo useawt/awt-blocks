@@ -7,3 +7,34 @@
 
 @use '@carbon/styles/scss/components/toggletip';
 @use '@carbon/styles/scss/components/popover';
+
+// Right to left: "start" is the right side, as it is for the Tooltip, for text
+// alignment and in view.js, which picks "start" or "end" when the box would
+// leave the screen. Carbon's popover opens towards the right for "start" and
+// towards the left for "end" on every page, so near the edge of a narrow screen
+// the box ran off it (found 2026-12-27).
+$offset: var(--cds-popover-offset, 0rem);
+$vertical: (
+	'top': calc(-100% - #{$offset}),
+	'bottom': calc(100% + #{$offset}),
+);
+
+@each $side, $y in $vertical {
+	.cds--toggletip.cds--popover--#{$side}-start:not(
+			.cds--popover--auto-align
+		):dir(rtl)
+		> .cds--popover
+		> .cds--popover-content {
+		inset-inline: calc(50% - #{$offset}) auto;
+		transform: translate($offset, $y);
+	}
+
+	.cds--toggletip.cds--popover--#{$side}-end:not(
+			.cds--popover--auto-align
+		):dir(rtl)
+		> .cds--popover
+		> .cds--popover-content {
+		inset-inline: auto calc(50% - #{$offset});
+		transform: translate(calc(-1 * #{$offset}), $y);
+	}
+}
