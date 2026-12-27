@@ -15,6 +15,7 @@
 import { __ } from '@wordpress/i18n';
 import { addFilter, applyFilters } from '@wordpress/hooks';
 import { createHigherOrderComponent } from '@wordpress/compose';
+import { select } from '@wordpress/data';
 import { Fragment, useState } from '@wordpress/element';
 import { InspectorControls } from '@wordpress/block-editor';
 import {
@@ -32,90 +33,158 @@ const PREFIX = 'awt/';
 // Core text blocks that get a Language control (but not the full a11y panel).
 const LANG_CORE_BLOCKS = [ 'core/paragraph', 'core/heading', 'core/list-item' ];
 
-// Role overrides restricted to roles valid for each block's rendered element.
-// `roles()` always leads with "— none —". Blocks not listed fall back to a safe
-// generic-container set. This is a curated subset (not the full WAI-ARIA matrix)
-// chosen to avoid roles that would break a block's built-in semantics.
-const roles = ( ...vals ) => [
-	{ value: '', label: __( 'None', 'awt-blocks' ) },
-	...vals.map( ( v ) => ( { value: v, label: v } ) ),
-];
-const ROLE_GENERIC = roles(
-	'group',
-	'region',
-	'note',
-	'complementary',
-	'presentation'
-);
-const ROLE_BUCKETS = {
-	container: ROLE_GENERIC,
-	region: roles( 'region', 'group', 'complementary', 'note', 'presentation' ),
-	list: roles( 'list', 'group', 'presentation' ),
-	nav: roles( 'navigation', 'presentation' ),
-	button: roles( 'link' ), // a <button> may legitimately announce as a link if it navigates
-	link: roles( 'button' ), // an <a> may announce as a button if it triggers an action
-	// A notification always has a role, so its empty choice is not "None".
-	status: [
-		{ value: '', label: __( 'Automatic', 'awt-blocks' ) },
-		...roles( 'status', 'alert', 'note' ).slice( 1 ),
-	],
-};
-const BLOCK_ROLE_BUCKET = {
-	'awt/list': 'list',
-	'awt/breadcrumb': 'nav',
-	'awt/header-nav': 'nav',
-	'awt/side-nav': 'nav',
-	'awt/button': 'button',
-	'awt/link': 'link',
-	'awt/notification': 'status',
-	'awt/section': 'region',
-	'awt/hero': 'region',
-	'awt/feature-grid': 'region',
-	'awt/stat': 'region',
-	'awt/testimonial': 'region',
-	'awt/tile': 'region',
-	'awt/inline-set': 'region',
-};
-function rolesFor( name ) {
-	const bucket = BLOCK_ROLE_BUCKET[ name ];
-	return bucket ? ROLE_BUCKETS[ bucket ] : ROLE_GENERIC;
-}
-
-// Blocks that work through a role of their own: a tab, a dialog, a checkbox.
-// The page never replaces it (global-controls.php), so the setting did nothing
-// there and is left out. One saved earlier still shows, so it can be cleared.
-const always = () => true;
-const OWN_ROLE = {
-	'awt/tab': always,
-	'awt/tab-panel': always,
-	'awt/content-switcher-item': always,
-	'awt/content-switcher-panel': always,
-	'awt/modal': always,
+// The roles the panel offers: those HTML allows on the element a block prints,
+// and that leave the block working. Until 2026-12-27 many blocks had the
+// general list, so a Modal opener could become a "region" and was no longer
+// announced as a button (found by the AWT Premium session with axe's
+// aria-allowed-role). An empty list leaves the setting out: the block works
+// through a role it has already, such as a tab, a dialog or a link.
+//
+// A function gets the block's attributes, and `{ inAccordion }`. The page
+// ignores a saved role its element cannot have (ELEMENT_ROLES in
+// shared/global-controls.php). role-setting.spec.js holds the two together.
+const GENERIC = [ 'group', 'region', 'note', 'complementary', 'presentation' ];
+const REGION = [ 'region', 'group', 'complementary', 'note', 'presentation' ];
+const NOT_OFFERED = [];
+const ROLES = {
+	'awt/notification': [ 'status', 'alert', 'note' ],
+	'awt/hero': REGION,
+	'awt/feature-grid': REGION,
+	'awt/stat': REGION,
+	'awt/testimonial': REGION,
+	'awt/inline-set': REGION,
+	// A <section> with a name is a region already, and without one is none.
+	'awt/section': ( { tagName } ) =>
+		( {
+			article: [ 'region', 'presentation' ],
+			aside: [ 'region', 'note', 'presentation' ],
+			div: REGION,
+		} )[ tagName ] ?? [ 'group', 'complementary', 'note', 'presentation' ],
+	'awt/tile': ( { variant } ) =>
+		( {
+			clickable: NOT_OFFERED,
+			selectable: NOT_OFFERED,
+			expandable: [ 'group' ],
+		} )[ variant ] ?? REGION,
+	// Their items are list items, so another role leaves those without a list.
+	'awt/list': [ 'list', 'presentation' ],
+	'awt/accordion': [ 'presentation' ],
+	'awt/form': [ 'search' ],
+	'awt/radio-button-group': [ 'radiogroup' ],
+	'awt/tile-group': [ 'radiogroup' ],
+	// A <button> may announce as a link if it navigates, and a link as a button
+	// if it triggers an action.
+	'awt/button': ( { href } ) => ( href ? [ 'button' ] : [ 'link' ] ),
+	'awt/link': ( { disabled } ) => ( disabled ? NOT_OFFERED : [ 'button' ] ),
+	'awt/tag': ( { href } ) => ( href ? NOT_OFFERED : GENERIC ),
 	// Named by its caption, the scrolling box around the table is a group.
-	'awt/data-table': ( { caption } ) => !! caption,
-	'awt/color-scheme-toggle': ( { kind } ) => kind === 'segmented',
-	'awt/tile': ( { variant, groupName } ) =>
-		variant === 'selectable' && ! groupName,
+	'awt/data-table': ( { caption } ) => ( caption ? NOT_OFFERED : GENERIC ),
+	'awt/faq-item': ( attributes, { inAccordion } ) =>
+		inAccordion ? NOT_OFFERED : GENERIC,
+	'awt/accordion-item': NOT_OFFERED,
+	'awt/breadcrumb': NOT_OFFERED,
+	'awt/breadcrumb-item': NOT_OFFERED,
+	'awt/color-scheme-toggle': NOT_OFFERED,
+	'awt/content-switcher-item': NOT_OFFERED,
+	'awt/content-switcher-panel': NOT_OFFERED,
+	'awt/footer-link': NOT_OFFERED,
+	'awt/header-action': NOT_OFFERED,
+	'awt/header-brand': NOT_OFFERED,
+	'awt/header-menu': NOT_OFFERED,
+	'awt/header-nav': NOT_OFFERED,
+	'awt/header-nav-item': NOT_OFFERED,
+	'awt/list-item': NOT_OFFERED,
+	'awt/modal': NOT_OFFERED,
+	'awt/modal-opener': NOT_OFFERED,
+	'awt/pagination': NOT_OFFERED,
+	'awt/side-nav': NOT_OFFERED,
+	'awt/side-nav-divider': NOT_OFFERED,
+	'awt/side-nav-link': NOT_OFFERED,
+	'awt/side-nav-section': NOT_OFFERED,
+	'awt/skip-link': NOT_OFFERED,
+	'awt/tab': NOT_OFFERED,
+	'awt/tab-panel': NOT_OFFERED,
 };
-const hasOwnRole = ( name, attributes ) => !! OWN_ROLE[ name ]?.( attributes );
 
-function roleHelp( name, ownRole ) {
-	if ( ownRole ) {
-		return __(
-			'This block has a role of its own and does not use this one. Choose None to remove it.',
-			'awt-blocks'
-		);
+/**
+ * The Role setting for a block, or null to leave it out.
+ *
+ * Another design system can print a block with another element, or announce it
+ * differently: `awt.roleSetting` receives `{ options, help }`, or null, and
+ * `{ block, attributes, clientId }`, and returns the same.
+ *
+ * @param {string}  block      Block name.
+ * @param {Object}  attributes The block's attributes.
+ * @param {string}  clientId   The block in the editor.
+ * @param {boolean} keep       Show it even with nothing to offer.
+ * @return {?{options: Array, help: string}} What the control shows.
+ */
+function roleSetting( block, attributes, clientId, keep ) {
+	const { getBlockName, getBlockRootClientId } =
+		select( 'core/block-editor' );
+	const offered = ROLES[ block ] ?? GENERIC;
+	const values =
+		typeof offered === 'function'
+			? offered( attributes, {
+					inAccordion:
+						getBlockName( getBlockRootClientId( clientId ) ) ===
+						'awt/accordion',
+			  } )
+			: offered;
+	const isNotification = block === 'awt/notification';
+	const own = values.length
+		? {
+				options: [
+					{
+						value: '',
+						// A notification always has a role.
+						label: isNotification
+							? __( 'Automatic', 'awt-blocks' )
+							: __( 'None', 'awt-blocks' ),
+					},
+					...values.map( ( value ) => ( { value, label: value } ) ),
+				],
+				help: isNotification
+					? __(
+							'Automatic makes an error an alert and every other kind a status. When a notification appears, screen readers read an alert at once and a status when they pause. They do not announce a note.',
+							'awt-blocks'
+					  )
+					: __(
+							'Only roles that suit this block’s element are listed.',
+							'awt-blocks'
+					  ),
+		  }
+		: null;
+	const result = applyFilters( 'awt.roleSetting', own, {
+		block,
+		attributes,
+		clientId,
+	} );
+	const setting =
+		result === null || Array.isArray( result?.options ) ? result : own;
+
+	const { awtRole } = attributes;
+	const known =
+		! awtRole ||
+		setting?.options.some( ( { value } ) => value === awtRole );
+	if ( known && ( setting || ! keep ) ) {
+		return setting;
 	}
-	if ( name === 'awt/notification' ) {
-		return __(
-			'Automatic makes an error an alert and every other kind a status. When a notification appears, screen readers read an alert at once and a status when they pause. They do not announce a note.',
-			'awt-blocks'
-		);
-	}
-	return __(
-		'Only roles that suit this block’s element are listed.',
-		'awt-blocks'
-	);
+	// A role saved before it was left out still shows, so it can be cleared.
+	const options = setting?.options ?? [
+		{ value: '', label: __( 'None', 'awt-blocks' ) },
+	];
+	return {
+		options: known
+			? options
+			: [ ...options, { value: awtRole, label: awtRole } ],
+		help: known
+			? ''
+			: __(
+					'This role does not suit this block. Choose something else to remove it.',
+					'awt-blocks'
+			  ),
+	};
 }
 
 // Help for a leftover name on a block that writes none (see nameNote()).
@@ -269,7 +338,7 @@ addFilter(
 
 const withAccessibilityPanel = createHigherOrderComponent( ( BlockEdit ) => {
 	return ( props ) => {
-		const { name, attributes, setAttributes } = props;
+		const { name, attributes, setAttributes, clientId } = props;
 		// On a block that writes no name, a leftover value keeps its field so
 		// it can be cleared. Decided once, so the field does not vanish (and
 		// take keyboard focus with it) as the last character goes.
@@ -277,6 +346,7 @@ const withAccessibilityPanel = createHigherOrderComponent( ( BlockEdit ) => {
 		const [ keepLabelledby ] = useState(
 			() => !! attributes.ariaLabelledby
 		);
+		const [ keepRole ] = useState( () => !! attributes.awtRole );
 		const isAwt = name && name.indexOf( PREFIX ) === 0;
 		const isLangCore = LANG_CORE_BLOCKS.indexOf( name ) !== -1;
 
@@ -322,7 +392,7 @@ const withAccessibilityPanel = createHigherOrderComponent( ( BlockEdit ) => {
 		const computed = accessibleName( name, attributes );
 		const labelledByActive = !! ariaLabelledby;
 		const note = nameNote( name, attributes );
-		const ownRole = hasOwnRole( name, attributes );
+		const role = roleSetting( name, attributes, clientId, keepRole );
 
 		let accessibleNameNode;
 		if ( labelledByActive ) {
@@ -447,15 +517,15 @@ const withAccessibilityPanel = createHigherOrderComponent( ( BlockEdit ) => {
 								}
 							/>
 						) }
-						{ ( ! ownRole || awtRole ) && (
+						{ role && (
 							<SelectControl
 								label={ __( 'Role', 'awt-blocks' ) }
 								value={ awtRole }
-								options={ rolesFor( name ) }
+								options={ role.options }
 								onChange={ ( v ) =>
 									setAttributes( { awtRole: v } )
 								}
-								help={ roleHelp( name, ownRole ) }
+								help={ role.help }
 							/>
 						) }
 						<ComboboxControl

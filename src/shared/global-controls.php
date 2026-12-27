@@ -553,6 +553,57 @@ function attribute_at( string $html, int $index, string $attr ) {
 }
 
 /**
+ * The roles HTML allows on elements that do not take just any: ARIA in HTML,
+ * as axe's `aria-allowed-role` checks it, and each element's own role.
+ * Another one breaks the element: a `<button>` with the role "region" is no
+ * longer announced as a button. The panel offered such roles until 2026-12-27
+ * (ROLES in accessibility-panel.js), so pages can have them saved.
+ */
+const ELEMENT_ROLES = array(
+	'A'        => array( 'link', 'button', 'checkbox', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'radio', 'switch', 'tab', 'treeitem' ),
+	'ARTICLE'  => array( 'article', 'application', 'document', 'feed', 'main', 'none', 'presentation', 'region' ),
+	'ASIDE'    => array( 'complementary', 'feed', 'none', 'note', 'presentation', 'region', 'search' ),
+	'BUTTON'   => array( 'button', 'checkbox', 'combobox', 'gridcell', 'link', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'radio', 'separator', 'slider', 'switch', 'tab', 'treeitem' ),
+	'DETAILS'  => array( 'group' ),
+	'FIELDSET' => array( 'group', 'none', 'presentation', 'radiogroup' ),
+	'FORM'     => array( 'form', 'none', 'presentation', 'search' ),
+	'LABEL'    => array(),
+	'LI'       => array( 'listitem', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'none', 'option', 'presentation', 'radio', 'separator', 'tab', 'treeitem' ),
+	'NAV'      => array( 'navigation', 'menu', 'menubar', 'none', 'presentation', 'tablist' ),
+	'OL'       => array( 'list', 'group', 'listbox', 'menu', 'menubar', 'none', 'presentation', 'radiogroup', 'tablist', 'toolbar', 'tree' ),
+	'UL'       => array( 'list', 'group', 'listbox', 'menu', 'menubar', 'none', 'presentation', 'radiogroup', 'tablist', 'toolbar', 'tree' ),
+);
+
+/**
+ * Whether an element can have a role.
+ *
+ * @param string $tag  Tag name.
+ * @param string $role The Role setting.
+ */
+function element_takes_role( string $tag, string $role ): bool {
+	$allowed = ELEMENT_ROLES[ strtoupper( $tag ) ] ?? null;
+	return $allowed === null || in_array( strtolower( $role ), $allowed, true );
+}
+
+/**
+ * The name of the nth tag of a block's HTML.
+ *
+ * @param string $html  Rendered block HTML.
+ * @param int    $index Tag index.
+ */
+function tag_at( string $html, int $index ): string {
+	$p = new \WP_HTML_Tag_Processor( $html );
+	$i = 0;
+	while ( $p->next_tag() ) {
+		if ( $i === $index ) {
+			return (string) $p->get_tag();
+		}
+		++$i;
+	}
+	return '';
+}
+
+/**
  * Where the Role or Language setting goes: the first tag, the name target,
  * or the entry's own candidates.
  *
@@ -603,6 +654,7 @@ function merge_ids( string ...$lists ): string {
  *   element that has a name, because browsers ignore it there anyway.
  * - Role and Language go on the first tag (or see `role` and `lang`) and
  *   never replace a role or lang the block already set.
+ * - A Role the element cannot have (ELEMENT_ROLES) is left out.
  * - A Role and a name set together stay together: the author is naming the
  *   group or region they made, as the panel always did, so the name goes
  *   where the Role goes rather than to the control inside.
@@ -642,8 +694,11 @@ function apply_panel_attributes( string $content, string $name, array $attrs ): 
 	}
 	$role_index = setting_index( $content, $entry['role'] ?? null, $name_target );
 	$lang_index = setting_index( $content, $entry['lang'] ?? null, $name_target );
-	$hiding     = in_array( strtolower( $role ), array( 'presentation', 'none' ), true );
-	$naming     = $name_target !== null && ( $label !== '' || $labelledby !== '' );
+	if ( $role !== '' && ! element_takes_role( tag_at( $content, $role_index ), $role ) ) {
+		$role = '';
+	}
+	$hiding = in_array( strtolower( $role ), array( 'presentation', 'none' ), true );
+	$naming = $name_target !== null && ( $label !== '' || $labelledby !== '' );
 	if ( $naming && $role !== '' && ! $hiding && $role_index !== $name_target['index']
 		&& attribute_at( $content, $role_index, 'role' ) === null ) {
 		$name_target = array(

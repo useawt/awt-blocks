@@ -641,10 +641,10 @@ HTML;
 	}
 
 	/**
-	 * A tile in a radio group takes Role and Language on the `<label>` that
-	 * is the tile, never on the radio button before it.
+	 * A tile in a radio group takes Language on the `<label>` that is the
+	 * tile, never on the radio button before it. A label can have no role.
 	 */
-	public function test_radio_tile_role_and_language_go_on_the_tile() {
+	public function test_radio_tile_language_goes_on_the_tile() {
 		$html = $this->render(
 			'awt/tile',
 			array(
@@ -655,8 +655,81 @@ HTML;
 			),
 			'<!-- wp:paragraph --><p>x</p><!-- /wp:paragraph -->'
 		);
-		$this->assertMatchesRegularExpression( '/<label\b(?=[^>]*\srole="group")(?=[^>]*\slang="fr")/', $html );
-		$this->assertDoesNotMatchRegularExpression( '/<input\b[^>]*\s(role|lang)=/', $html );
+		$this->assertMatchesRegularExpression( '/<label\b(?=[^>]*\slang="fr")/', $html );
+		$this->assertDoesNotMatchRegularExpression( '/<(input|label)\b[^>]*\srole=/', $html );
+		$this->assertDoesNotMatchRegularExpression( '/<input\b[^>]*\slang=/', $html );
+	}
+
+	/**
+	 * Saved roles and the elements they were saved for.
+	 *
+	 * @return array[] [ block, attrs, role, whether the page has it ].
+	 */
+	public function saved_roles(): array {
+		$p = '<!-- wp:paragraph --><p>x</p><!-- /wp:paragraph -->';
+		return array(
+			'button as a link'          => array( 'awt/button', array( 'text' => 'Go' ), 'link', true ),
+			'button as a region'        => array( 'awt/button', array( 'text' => 'Go' ), 'region', false ),
+			'link as a button'          => array(
+				'awt/link',
+				array(
+					'text' => 'Go',
+					'href' => '/go',
+				),
+				'button',
+				true,
+			),
+			'modal opener as a region'  => array(
+				'awt/modal-opener',
+				array(
+					'text'    => 'Open',
+					'modalId' => 'm',
+				),
+				'region',
+				false,
+			),
+			'article as a region'       => array( 'awt/section', array( 'tagName' => 'article' ), 'region', true, $p ),
+			'article as a group'        => array( 'awt/section', array( 'tagName' => 'article' ), 'group', false, $p ),
+			'section as a group'        => array( 'awt/section', array(), 'group', true, $p ),
+			'form as a search'          => array( 'awt/form', array(), 'search', true, $p ),
+			'form as a note'            => array( 'awt/form', array(), 'note', false, $p ),
+			'expandable tile as a note' => array( 'awt/tile', array( 'variant' => 'expandable' ), 'note', false, $p ),
+			'accordion as a region'     => array( 'awt/accordion', array(), 'region', false, '<!-- wp:awt/accordion-item {"title":"A"} -->' . $p . '<!-- /wp:awt/accordion-item -->' ),
+		);
+	}
+
+	/**
+	 * The page leaves out a role the element cannot have.
+	 *
+	 * @dataProvider saved_roles
+	 *
+	 * @param string $name  Block name.
+	 * @param array  $attrs Block attributes.
+	 * @param string $role  The saved role.
+	 * @param bool   $has   Whether the page should have it.
+	 * @param string $inner Inner markup.
+	 */
+	public function test_a_role_the_element_cannot_have_is_left_out( string $name, array $attrs, string $role, bool $has, string $inner = '' ) {
+		$html = $this->render( $name, $attrs + array( 'awtRole' => $role ), $inner );
+		$this->assertNotSame( '', trim( $html ) );
+		$tag = new WP_HTML_Tag_Processor( $html );
+		$tag->next_tag();
+		$this->assertSame( $has ? $role : null, $tag->get_attribute( 'role' ) );
+	}
+
+	/**
+	 * A List keeps its own role when the saved one does not suit it.
+	 */
+	public function test_list_keeps_its_role() {
+		$items = '<!-- wp:awt/list-item {"content":"a"} /-->';
+		foreach ( array(
+			'region'       => 'list',
+			'presentation' => 'presentation',
+		) as $saved => $role ) {
+			$tag = new WP_HTML_Tag_Processor( $this->render( 'awt/list', array( 'awtRole' => $saved ), $items ) );
+			$tag->next_tag();
+			$this->assertSame( $role, $tag->get_attribute( 'role' ), $saved );
+		}
 	}
 
 	/**

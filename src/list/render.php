@@ -61,8 +61,9 @@ $list_attrs = array( 'class' => $class );
 // "list, 3 items" or where it ends (reported by the outside accessibility
 // review, 2026-10-15). `role="list"` gives it back, as for the header menus.
 // The native numbered type keeps its markers and needs nothing. A Role set in
-// the Accessibility panel wins.
-if ( $list_type !== 'ordered-native' && trim( (string) ( $attributes['awtRole'] ?? '' ) ) === '' ) {
+// the Accessibility panel wins, when a list can have it.
+$own_role = trim( (string) ( $attributes['awtRole'] ?? '' ) );
+if ( $list_type !== 'ordered-native' && ( $own_role === '' || ! \AWT\Blocks\GlobalControls\element_takes_role( 'UL', $own_role ) ) ) {
 	$list_attrs['role'] = 'list';
 }
 $wrapper_attrs = get_block_wrapper_attributes( $list_attrs );
