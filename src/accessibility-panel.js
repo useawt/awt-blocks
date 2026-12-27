@@ -51,7 +51,6 @@ const ROLES = {
 	'awt/hero': REGION,
 	'awt/feature-grid': REGION,
 	'awt/stat': REGION,
-	'awt/testimonial': REGION,
 	'awt/inline-set': REGION,
 	// A <section> with a name is a region already, and without one is none.
 	'awt/section': ( { tagName } ) =>
@@ -104,6 +103,9 @@ const ROLES = {
 	'awt/skip-link': NOT_OFFERED,
 	'awt/tab': NOT_OFFERED,
 	'awt/tab-panel': NOT_OFFERED,
+	// A figure with a caption, its source: HTML allows it no other role, which
+	// axe does not check.
+	'awt/testimonial': NOT_OFFERED,
 };
 
 /**

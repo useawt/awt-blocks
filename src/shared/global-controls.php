@@ -579,8 +579,13 @@ const ELEMENT_ROLES = array(
  *
  * @param string $tag  Tag name.
  * @param string $role The Role setting.
+ * @param string $html The element, for a `<figure>`: with a `<figcaption>` it
+ *                     is a figure and nothing else (axe does not check this).
  */
-function element_takes_role( string $tag, string $role ): bool {
+function element_takes_role( string $tag, string $role, string $html = '' ): bool {
+	if ( strtoupper( $tag ) === 'FIGURE' && stripos( $html, '<figcaption' ) !== false ) {
+		return strtolower( $role ) === 'figure';
+	}
 	$allowed = ELEMENT_ROLES[ strtoupper( $tag ) ] ?? null;
 	return $allowed === null || in_array( strtolower( $role ), $allowed, true );
 }
@@ -694,7 +699,7 @@ function apply_panel_attributes( string $content, string $name, array $attrs ): 
 	}
 	$role_index = setting_index( $content, $entry['role'] ?? null, $name_target );
 	$lang_index = setting_index( $content, $entry['lang'] ?? null, $name_target );
-	if ( $role !== '' && ! element_takes_role( tag_at( $content, $role_index ), $role ) ) {
+	if ( $role !== '' && ! element_takes_role( tag_at( $content, $role_index ), $role, $content ) ) {
 		$role = '';
 	}
 	$hiding = in_array( strtolower( $role ), array( 'presentation', 'none' ), true );

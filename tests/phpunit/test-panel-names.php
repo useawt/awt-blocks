@@ -694,6 +694,24 @@ HTML;
 			'form as a search'          => array( 'awt/form', array(), 'search', true, $p ),
 			'form as a note'            => array( 'awt/form', array(), 'note', false, $p ),
 			'expandable tile as a note' => array( 'awt/tile', array( 'variant' => 'expandable' ), 'note', false, $p ),
+			'testimonial with a source' => array(
+				'awt/testimonial',
+				array(
+					'quote'      => 'Good.',
+					'authorName' => 'Ada',
+				),
+				'group',
+				false,
+			),
+			'testimonial without one'   => array(
+				'awt/testimonial',
+				array(
+					'quote'      => 'Good.',
+					'authorName' => '',
+				),
+				'group',
+				true,
+			),
 			'accordion as a region'     => array( 'awt/accordion', array(), 'region', false, '<!-- wp:awt/accordion-item {"title":"A"} -->' . $p . '<!-- /wp:awt/accordion-item -->' ),
 		);
 	}

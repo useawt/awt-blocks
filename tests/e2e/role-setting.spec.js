@@ -44,7 +44,6 @@ const OFFERS = [
 	[ 'stat', 'stat', { value: '98%', heading: 'Uptime' }, null ],
 	[ 'table without a caption', 'data-table', { caption: '' }, null ],
 	[ 'tag', 'tag', { text: 'Beta' }, null ],
-	[ 'testimonial', 'testimonial', { quote: 'Good.', name: 'Ada' }, null ],
 	[ 'text input', 'text-input', { label: 'Name', name: 'name' }, null ],
 	[ 'tile', 'tile', {}, P ],
 	[ 'tile that opens', 'tile', { variant: 'expandable', summary: 'S' }, P ],
@@ -75,6 +74,12 @@ const LEFT_OUT = [
 	[ 'tag with an address', 'tag', { text: 'News', href: '/news' }, null ],
 	[ 'tile that is a link', 'tile', { variant: 'clickable', href: '/a' }, P ],
 	[ 'tile to tick', 'tile', { variant: 'selectable' }, P ],
+	[
+		'testimonial',
+		'testimonial',
+		{ quote: 'Good.', authorName: 'Ada' },
+		null,
+	],
 	[
 		'tile in a radio group',
 		'tile-group',
