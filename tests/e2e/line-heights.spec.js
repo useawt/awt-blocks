@@ -121,3 +121,55 @@ test( 'and in the editor', async ( { admin, editor, requestUtils } ) => {
 		)
 	).toEqual( [] );
 } );
+
+test( 'a line height set in Styles wins', async ( { page, requestUtils } ) => {
+	const { id } = await requestUtils.createPage( {
+		title: 'gate: line heights from Styles',
+		content: CORE,
+		status: 'publish',
+	} );
+	await page.goto( `/?page_id=${ id }` );
+
+	const lines = ( name ) =>
+		page
+			.locator( `main .wp-block-${ name }` )
+			.first()
+			.evaluate( ( el ) => {
+				const { lineHeight, fontSize } =
+					el.ownerDocument.defaultView.getComputedStyle( el );
+				return (
+					Math.round(
+						( 10 * parseFloat( lineHeight ) ) /
+							parseFloat( fontSize )
+					) / 10
+				);
+			} );
+	const names = [
+		'list',
+		'quote',
+		'table',
+		'file',
+		'details',
+		'latest-posts',
+		'categories',
+		'archives',
+		'page-list',
+	];
+	for ( const name of names ) {
+		expect( await lines( name ), name ).toBe( 1.5 );
+	}
+
+	// The rule WordPress prints for it, ahead of the theme's own CSS.
+	await page.evaluate( ( all ) => {
+		const style = document.createElement( 'style' );
+		style.textContent = all
+			.map(
+				( name ) => `:root :where(.wp-block-${ name }){line-height:1.8}`
+			)
+			.join( '' );
+		document.head.prepend( style );
+	}, names );
+	for ( const name of names ) {
+		expect( await lines( name ), name ).toBe( 1.8 );
+	}
+} );
