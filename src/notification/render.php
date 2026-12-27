@@ -92,15 +92,27 @@ $kind_labels = array(
 );
 $kind_label  = $kind_labels[ $kind ] ?? $kind_labels['info'];
 
-$is_alert          = $kind === 'error';
-$notification_role = $is_alert ? 'alert' : 'status';
-$aria_live         = $is_alert ? 'assertive' : 'polite';
+// The Role chosen in the Accessibility panel, or the kind's own. The panel's
+// choice did nothing until 2026-12-27: the filter that writes it
+// (global-controls.php) never replaces a role the block has set. A note is
+// text beside the page's own and is not announced when it appears.
+$live_of           = array(
+	'alert'  => 'assertive',
+	'status' => 'polite',
+	'note'   => '',
+);
+$notification_role = isset( $attributes['awtRole'] ) ? (string) $attributes['awtRole'] : '';
+if ( ! isset( $live_of[ $notification_role ] ) ) {
+	$notification_role = $kind === 'error' ? 'alert' : 'status';
+}
 
 $wrapper_extra = array(
-	'class'     => $root_class,
-	'role'      => $notification_role,
-	'aria-live' => $aria_live,
+	'class' => $root_class,
+	'role'  => $notification_role,
 );
+if ( $live_of[ $notification_role ] !== '' ) {
+	$wrapper_extra['aria-live'] = $live_of[ $notification_role ];
+}
 if ( ! $hide_close ) {
 	// The close button dismisses via the Interactivity API (view.js). The
 	// reactive `hidden` binding takes the whole notification out of the

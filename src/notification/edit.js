@@ -103,8 +103,12 @@ const closeName = ( title, subtitle ) => {
 		: __( 'Close notification', 'awt-blocks' );
 };
 
+// How each role is announced, as render.php prints it. A note is not.
+const LIVE_OF = { alert: 'assertive', status: 'polite', note: undefined };
+
 export default function Edit( { attributes, setAttributes } ) {
 	const {
+		awtRole,
 		kind,
 		title,
 		subtitle,
@@ -113,6 +117,9 @@ export default function Edit( { attributes, setAttributes } ) {
 		hideCloseButton,
 		variant,
 	} = attributes;
+	// The Role chosen in the Accessibility panel, or the kind's own.
+	const ownRole = kind === 'error' ? 'alert' : 'status';
+	const role = awtRole in LIVE_OF ? awtRole : ownRole;
 	// The settings this sidebar shows, after the `awt.componentOptions`
 	// filter (src/shared/component-settings.js). `null` leaves a control out.
 	const kindChoices = componentOptions(
@@ -309,11 +316,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					</PanelBody>
 				) }
 			</InspectorControls>
-			<div
-				{ ...blockProps }
-				role={ kind === 'error' ? 'alert' : 'status' }
-				aria-live={ kind === 'error' ? 'assertive' : 'polite' }
-			>
+			<div { ...blockProps } role={ role } aria-live={ LIVE_OF[ role ] }>
 				{ layout( parts ) }
 			</div>
 		</>

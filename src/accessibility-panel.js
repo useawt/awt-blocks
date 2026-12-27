@@ -54,7 +54,11 @@ const ROLE_BUCKETS = {
 	nav: roles( 'navigation', 'presentation' ),
 	button: roles( 'link' ), // a <button> may legitimately announce as a link if it navigates
 	link: roles( 'button' ), // an <a> may announce as a button if it triggers an action
-	status: roles( 'status', 'alert', 'note' ),
+	// A notification always has a role, so its empty choice is not "None".
+	status: [
+		{ value: '', label: __( 'Automatic', 'awt-blocks' ) },
+		...roles( 'status', 'alert', 'note' ).slice( 1 ),
+	],
 };
 const BLOCK_ROLE_BUCKET = {
 	'awt/list': 'list',
@@ -75,6 +79,43 @@ const BLOCK_ROLE_BUCKET = {
 function rolesFor( name ) {
 	const bucket = BLOCK_ROLE_BUCKET[ name ];
 	return bucket ? ROLE_BUCKETS[ bucket ] : ROLE_GENERIC;
+}
+
+// Blocks that work through a role of their own: a tab, a dialog, a checkbox.
+// The page never replaces it (global-controls.php), so the setting did nothing
+// there and is left out. One saved earlier still shows, so it can be cleared.
+const always = () => true;
+const OWN_ROLE = {
+	'awt/tab': always,
+	'awt/tab-panel': always,
+	'awt/content-switcher-item': always,
+	'awt/content-switcher-panel': always,
+	'awt/modal': always,
+	// Named by its caption, the scrolling box around the table is a group.
+	'awt/data-table': ( { caption } ) => !! caption,
+	'awt/color-scheme-toggle': ( { kind } ) => kind === 'segmented',
+	'awt/tile': ( { variant, groupName } ) =>
+		variant === 'selectable' && ! groupName,
+};
+const hasOwnRole = ( name, attributes ) => !! OWN_ROLE[ name ]?.( attributes );
+
+function roleHelp( name, ownRole ) {
+	if ( ownRole ) {
+		return __(
+			'This block has a role of its own and does not use this one. Choose None to remove it.',
+			'awt-blocks'
+		);
+	}
+	if ( name === 'awt/notification' ) {
+		return __(
+			'Automatic makes an error an alert and every other kind a status. When a notification appears, screen readers read an alert at once and a status when they pause. They do not announce a note.',
+			'awt-blocks'
+		);
+	}
+	return __(
+		'Only roles that suit this block’s element are listed.',
+		'awt-blocks'
+	);
 }
 
 // Help for a leftover name on a block that writes none (see nameNote()).
@@ -281,6 +322,7 @@ const withAccessibilityPanel = createHigherOrderComponent( ( BlockEdit ) => {
 		const computed = accessibleName( name, attributes );
 		const labelledByActive = !! ariaLabelledby;
 		const note = nameNote( name, attributes );
+		const ownRole = hasOwnRole( name, attributes );
 
 		let accessibleNameNode;
 		if ( labelledByActive ) {
@@ -405,18 +447,17 @@ const withAccessibilityPanel = createHigherOrderComponent( ( BlockEdit ) => {
 								}
 							/>
 						) }
-						<SelectControl
-							label={ __( 'Role', 'awt-blocks' ) }
-							value={ awtRole }
-							options={ rolesFor( name ) }
-							onChange={ ( v ) =>
-								setAttributes( { awtRole: v } )
-							}
-							help={ __(
-								'Only roles that suit this block’s element are listed.',
-								'awt-blocks'
-							) }
-						/>
+						{ ( ! ownRole || awtRole ) && (
+							<SelectControl
+								label={ __( 'Role', 'awt-blocks' ) }
+								value={ awtRole }
+								options={ rolesFor( name ) }
+								onChange={ ( v ) =>
+									setAttributes( { awtRole: v } )
+								}
+								help={ roleHelp( name, ownRole ) }
+							/>
+						) }
 						<ComboboxControl
 							label={ __( 'Language (lang)', 'awt-blocks' ) }
 							value={ awtLang }

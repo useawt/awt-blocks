@@ -56,6 +56,9 @@
 - The Footer section and Side nav section blocks no longer show an Icon setting, which had no effect.
 - A Side nav link set to always be marked as the current page is marked in the editor too.
 - The Accessibility panel shows the accessible name that a Toggletip and a Tooltip have on the page.
+- The Role setting in the Accessibility panel works for Notifications. It is no longer shown on blocks
+  that need their own role: Modal, Tab and its panel, the parts of a Content switcher, and some kinds
+  of Data table, Tile and Color scheme toggle.
 - The accessibility checks in the editor now flag a Link block that shows only an icon and has no
   accessible name.
 - The Pagination block's preview in the editor shows the same page links as the published page.
