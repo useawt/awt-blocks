@@ -78,6 +78,7 @@
 - Two Tile groups are two separate choices, also when their tiles have the same group name.
 - The Spacing setting works on tiles in a Tile group.
 - A Tile group, a Toggletip and WordPress's Details block can be added inside a Form.
+- The Submit button in a new Form sends the form.
 - Sending a Form opens a Details block that has a field to fix in it.
 - The Placement setting of the Toggletip block lists its choices in plain words.
 - Pressing Enter in a Toggletip's label no longer adds a line break.

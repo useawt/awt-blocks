@@ -40,7 +40,7 @@ const TEMPLATE = [
 		'awt/text-input',
 		{ label: 'Email', type: 'email', name: 'email', required: true },
 	],
-	[ 'awt/button', { text: 'Submit', kind: 'primary' } ],
+	[ 'awt/button', { text: 'Submit', kind: 'primary', type: 'submit' } ],
 ];
 
 export default function Edit( { attributes, setAttributes } ) {
