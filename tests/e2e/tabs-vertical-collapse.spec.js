@@ -181,6 +181,49 @@ test.describe( 'Vertical tabs', () => {
 		expect( await look( first ) ).toEqual( want );
 	} );
 
+	// The page opens the first tab that is not disabled. The editor marked the
+	// first one whatever its state (found 2026-12-27).
+	test( 'the editor marks the tab the page opens, when the first is disabled', async ( {
+		admin,
+		editor,
+		page,
+		requestUtils,
+	} ) => {
+		const tabs = ( orientation ) => `
+<!-- wp:awt/tabs {"orientation":"${ orientation }","ariaLabel":"${ orientation }"} -->
+<!-- wp:awt/tab {"label":"One","disabled":true} /-->
+<!-- wp:awt/tab {"label":"Two"} /-->
+<!-- wp:awt/tab {"label":"Three"} /-->
+<!-- wp:awt/tab-panel --><!-- wp:paragraph --><p>One.</p><!-- /wp:paragraph --><!-- /wp:awt/tab-panel -->
+<!-- wp:awt/tab-panel --><!-- wp:paragraph --><p>Two.</p><!-- /wp:paragraph --><!-- /wp:awt/tab-panel -->
+<!-- wp:awt/tab-panel --><!-- wp:paragraph --><p>Three.</p><!-- /wp:paragraph --><!-- /wp:awt/tab-panel -->
+<!-- /wp:awt/tabs -->`;
+		const created = await requestUtils.createPage( {
+			title: 'gate: first tab disabled',
+			content: tabs( 'horizontal' ) + tabs( 'vertical' ),
+			status: 'publish',
+		} );
+		// The labels in bold, which is how the open tab is written.
+		const marked = ( links ) =>
+			links.evaluateAll( ( all ) =>
+				all
+					.filter(
+						( el ) =>
+							window.getComputedStyle( el ).fontWeight === '600'
+					)
+					.map( ( el ) => el.textContent.trim() )
+			);
+		await page.goto( `/?page_id=${ created.id }` );
+		const published = page.locator( 'main .cds--tabs__nav-link' );
+		await expect
+			.poll( () => marked( published ) )
+			.toEqual( [ 'Two', 'Two' ] );
+		await admin.editPost( created.id );
+		const canvas = editor.canvas.locator( '.cds--tabs__nav-link' );
+		await expect( canvas ).toHaveCount( 6 );
+		await expect.poll( () => marked( canvas ) ).toEqual( [ 'Two', 'Two' ] );
+	} );
+
 	test( 'follow the window as it is resized', async ( { page } ) => {
 		await page.setViewportSize( { width: 1440, height: 900 } );
 		await page.goto( url );

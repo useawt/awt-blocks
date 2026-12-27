@@ -617,3 +617,45 @@ test( 'the editor’s canvas is the mirror image of the left-to-right one', asyn
 	expect( seen.ltr.length ).toBeGreaterThan( 200 );
 	expect( differences( seen.ltr, seen.rtl ) ).toEqual( [] );
 } );
+
+test( 'a phone number in a clickable Tile reads the same in the editor', async ( {
+	admin,
+	editor,
+	requestUtils,
+} ) => {
+	const { id } = await requestUtils.createPage( {
+		title: 'gate: right to left, phone number in the editor',
+		content: `
+<!-- wp:awt/tile {"variant":"clickable","href":"tel:+4670123"} -->
+<!-- wp:heading --><h2 class="wp-block-heading">+46 70 123</h2><!-- /wp:heading -->
+<!-- /wp:awt/tile -->
+`,
+		status: 'publish',
+	} );
+	await admin.visitAdminPage(
+		'post.php',
+		`post=${ id }&action=edit&awt_test_rtl=1`
+	);
+	const heading = editor.canvas.locator( '.wp-block-awt-tile h2' );
+	await heading.waitFor();
+	const [ plus, last, start ] = await heading.evaluate( ( el ) => {
+		const text = el.ownerDocument
+			.createTreeWalker( el, window.NodeFilter.SHOW_TEXT )
+			.nextNode();
+		const at = ( i ) => {
+			const range = el.ownerDocument.createRange();
+			range.setStart( text, i );
+			range.setEnd( text, i + 1 );
+			return range.getBoundingClientRect();
+		};
+		const end = at( text.length - 1 );
+		return [
+			at( 0 ).left,
+			end.left,
+			el.getBoundingClientRect().right - end.right,
+		];
+	} );
+	expect( plus ).toBeLessThan( last );
+	// And it still starts on the right.
+	expect( start ).toBeLessThan( 2 );
+} );

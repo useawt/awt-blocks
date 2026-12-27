@@ -130,7 +130,12 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	]
 		.filter( Boolean )
 		.join( ' ' );
-	const blockProps = useBlockProps( { className: classes || undefined } );
+	const blockProps = useBlockProps( {
+		className: classes || undefined,
+		// The tile is no link here, so this tells theme.css that a phone number
+		// in it reads from left to right on a right-to-left site too.
+		'data-awt-tel': link && /^\s*tel:/i.test( href ) ? '' : undefined,
+	} );
 	const innerProps = useInnerBlocksProps( {}, { template: TEMPLATE } );
 
 	// The preview's parts, each null when not drawn, and free's own
