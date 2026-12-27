@@ -18,6 +18,7 @@ import {
 	withSavedValue,
 	ComponentNotes,
 } from '../shared/component-settings';
+import { ALLOWED } from './allowed-blocks';
 
 // The Legend's heading level. h2 by default; under a section with its own
 // h2, the form's title belongs a level below it.
@@ -32,24 +33,6 @@ const LEVEL_OPTIONS = [
 const METHOD_OPTIONS = [
 	{ label: 'POST', value: 'post' },
 	{ label: 'GET', value: 'get' },
-];
-
-// Every field block, the button, and a little text. Text area, Password
-// input, Select and Dropdown were missing until 2026-12-22, and Tile group
-// until 2026-12-26, so the editor refused to put them in a form.
-const ALLOWED = [
-	'awt/text-input',
-	'awt/text-area',
-	'awt/password-input',
-	'awt/select',
-	'awt/dropdown',
-	'awt/checkbox',
-	'awt/radio-button-group',
-	'awt/tile-group',
-	'awt/toggle',
-	'awt/button',
-	'core/paragraph',
-	'core/heading',
 ];
 
 const TEMPLATE = [

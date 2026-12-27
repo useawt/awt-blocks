@@ -77,7 +77,8 @@
 - A clickable Tile with no address is a plain tile.
 - Two Tile groups are two separate choices, also when their tiles have the same group name.
 - The Spacing setting works on tiles in a Tile group.
-- A Tile group can be added inside a Form.
+- A Tile group, a Toggletip and WordPress's Details block can be added inside a Form.
+- Sending a Form opens a Details block that has a field to fix in it.
 - The Placement setting of the Toggletip block lists its choices in plain words.
 - Pressing Enter in a Toggletip's label no longer adds a line break.
 - Spaces and lines in the Accordion, Tabs, Tag, Notification and Text input blocks are on the correct

@@ -177,6 +177,12 @@ const FORMS = `
      label falls back to the word the field used to start with, so the
      field still has a name. -->
 <!-- wp:awt/text-input {"label":"","name":"nolabel"} /-->
+<!-- Help with a field, as text that opens. -->
+<!-- wp:details -->
+<details class="wp-block-details"><summary>Where do I find my account id?</summary><!-- wp:paragraph -->
+<p>It is on your invoice.</p>
+<!-- /wp:paragraph --></details>
+<!-- /wp:details -->
 <!-- wp:awt/button {"text":"Create account","type":"submit","size":"md"} /-->
 <!-- wp:awt/button {"text":"Cancel","kind":"secondary","size":"md"} /-->
 <!-- wp:awt/button {"text":"Delete","kind":"danger","size":"md"} /-->

@@ -263,6 +263,12 @@ const PROBES = [
 	/* --- Forms --- */
 	{ page: 'forms', key: 'form-title', sel: '.cds--form__title' },
 	{ page: 'forms', key: 'form-description', sel: '.cds--form__description' },
+	{
+		page: 'forms',
+		key: 'form-details',
+		sel: '.cds--form > .wp-block-details',
+		box: true,
+	},
 	/* The three probes that hold difference D8. `fontSize`, `lineHeight` and
 	   `color` are recorded on every probe, so the label, the hint (helper-text
 	   below) and the error message (invalid-text further down) each freeze the
